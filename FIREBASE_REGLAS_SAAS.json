@@ -11,6 +11,7 @@
             ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/) && $loteId.matches(/^[a-zA-Z0-9_-]{1,40}$/) && (!newData.exists() || !newData.hasChild('estado') || newData.child('estado').val().matches(/^(Disponible|Separado|Vendido|disponible|separado|vendido)$/))"
           }
         },
+        "config": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)" },
         "estudio_plano": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)" },
         "cobranzas": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)" },
         "analitica": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)" },

@@ -1552,7 +1552,7 @@ const listaIdx = Object.keys(listaProyectos).map(k => ({
 }));
 const defId = (listaIdx.length > 0) ? listaIdx[0].id : "";
   const indiceContenido = "const LISTA_SUBPROYECTOS = " + JSON.stringify(listaIdx, null, 2) + ";\nconst PROYECTO_DEFECTO = " + JSON.stringify(defId) + ";\n";
-const res = await fetch("/api/guardar-config", {
+if (!location.hostname.endsWith("github.io")) { const res = await fetch("/api/guardar-config", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -1561,7 +1561,7 @@ const res = await fetch("/api/guardar-config", {
     indiceContenido: indiceContenido
   })
 });
-if (res.ok) guardadoDisco = true;
+if (res.ok) guardadoDisco = true; }
 } catch (e) {}
 let guardadoNube = false;
 if (proy.urlFirebase && typeof NubeInmobiliaria !== "undefined") {
