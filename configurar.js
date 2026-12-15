@@ -4267,3 +4267,84 @@ window.generarPinSeguroCfg = function(id, len) {
   inp.value = String(Math.floor(min + Math.random() * (max - min + 1)));
   inp.type = "text";
 };
+
+
+// === DOBLE CLIC EN CAPTURA SOBRE LOTES DIBUJADOS + PERSISTENCIA DE POLIGONOS EN NUBE ===
+(function() {
+  function puntoEnPoli(x, y, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+      const inter = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi);
+      if (inter) inside = !inside;
+    }
+    return inside;
+  }
+
+  document.addEventListener("dblclick", function(e) {
+    const cnv = document.getElementById("canvas-estudio-plano");
+    if (!cnv || (e.target !== cnv && !cnv.contains(e.target))) return;
+    if (typeof ESTUDIO_LINEA_ACTIVA !== "undefined" && Array.isArray(ESTUDIO_LINEA_ACTIVA) && ESTUDIO_LINEA_ACTIVA.length > 0) return;
+    if (typeof ESTUDIO_POLIGONOS === "undefined" || !Array.isArray(ESTUDIO_POLIGONOS) || !ESTUDIO_POLIGONOS.length) return;
+
+    const r = cnv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (cnv.width / (r.width || 1));
+    const y = (e.clientY - r.top) * (cnv.height / (r.height || 1));
+
+    for (let i = ESTUDIO_POLIGONOS.length - 1; i >= 0; i--) {
+      const pol = ESTUDIO_POLIGONOS[i];
+      if (pol && Array.isArray(pol.puntos) && pol.puntos.length >= 3 && puntoEnPoli(x, y, pol.puntos)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof abrirMiniPanelLoteEstudio === "function") {
+          abrirMiniPanelLoteEstudio(i);
+          const m = document.getElementById("modal-minipanel-lote");
+          if (m) m.style.display = "flex";
+        }
+        return;
+      }
+    }
+  }, true);
+
+  if (typeof guardarTodoSistema === "function" && !window._wrapGuardarPolisNube) {
+    window._wrapGuardarPolisNube = true;
+    const _origGuardar = guardarTodoSistema;
+    window.guardarTodoSistema = async function(silencioso = false) {
+      const res = await _origGuardar.apply(this, arguments);
+      try {
+        const proy = (typeof listaProyectos !== "undefined" && typeof idActivo !== "undefined") ? listaProyectos[idActivo] : null;
+        if (proy && proy.urlFirebase && typeof NubeInmobiliaria !== "undefined" && typeof ESTUDIO_POLIGONOS !== "undefined") {
+          await NubeInmobiliaria.subirDatos("estudio_plano", {
+            poligonos: ESTUDIO_POLIGONOS,
+            svgPlano: proy.svgPlano || "",
+            actualizado: Date.now()
+          }, proy.urlFirebase);
+        }
+      } catch (_) {}
+      return res;
+    };
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(async () => {
+      try {
+        const proy = (typeof listaProyectos !== "undefined" && typeof idActivo !== "undefined") ? listaProyectos[idActivo] : null;
+        const fbUrl = (document.getElementById("inp-fb-url") && document.getElementById("inp-fb-url").value.trim())
+          || (proy && proy.urlFirebase)
+          || "https://firebaseio.com";
+        if (!fbUrl || !fbUrl.startsWith("http")) return;
+        const slug = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
+        const r = await fetch(fbUrl.replace(/\/+$/, "") + "/inmobiliaria/" + encodeURIComponent(slug) + "/estudio_plano.json?t=" + Date.now());
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d && Array.isArray(d.poligonos) && d.poligonos.length > 0) {
+          if (typeof ESTUDIO_POLIGONOS !== "undefined" && (!ESTUDIO_POLIGONOS.length || ESTUDIO_POLIGONOS.length < d.poligonos.length)) {
+            ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length, ...d.poligonos);
+            if (proy && d.svgPlano) proy.svgPlano = d.svgPlano;
+            if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
+          }
+        }
+      } catch (_) {}
+    }, 900);
+  });
+})();
