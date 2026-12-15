@@ -3050,6 +3050,7 @@ function enlazarControladorCanvasUnificado() {
       const nom = prompt("Nombre de la calle o avenida (Ej. AV. PRINCIPAL):");
       if (!nom) return;
       ESTUDIO_CALLES.push({ x: raw.x, y: raw.y, texto: nom.toUpperCase(), angulo: 0, tamano: 16, fuente: "sans-serif", color: "#38bdf8", efecto: "capsula" });
+      if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
       abrirEditorCalle(ESTUDIO_CALLES.length - 1);
       return;
     }
@@ -4314,6 +4315,20 @@ window.generarPinSeguroCfg = function(id, len) {
   inp.type = "text";
 };
 
+
+// === AUTOSAVE AL EDITAR O MOVER CALLES/TEXTOS ===
+(function() {
+  document.addEventListener("input", function(e) {
+    if (e.target && String(e.target.id || "").startsWith("calle-")) {
+      if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
+    }
+  }, true);
+  window.addEventListener("mouseup", function() {
+    if (typeof ESTUDIO_CALLES !== "undefined" && ESTUDIO_CALLES.length && typeof programarAutoSavePlano === "function") {
+      programarAutoSavePlano();
+    }
+  });
+})();
 
 // === DOBLE CLIC EN CAPTURA SOBRE LOTES DIBUJADOS + PERSISTENCIA DE POLIGONOS EN NUBE ===
 (function() {
