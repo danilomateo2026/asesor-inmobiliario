@@ -2042,7 +2042,7 @@ function redibujarEstudioPlano() {
     if (p.esParque || String(p.id || "").startsWith("PARQUE-")) { dibujarParqueEnCanvas(ctx, p); return; }
     ctx.beginPath(); ctx.moveTo(p.puntos[0].x, p.puntos[0].y); p.puntos.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y)); ctx.closePath();
     ctx.fillStyle = p.estado === "VENDIDO" ? "rgba(239, 68, 68, 0.48)" : (p.estado === "SEPARADO" ? "rgba(234, 179, 8, 0.48)" : "rgba(34, 197, 94, 0.42)");
-    ctx.fill(); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.setLineDash([]); ctx.fill(); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
     p.puntos.forEach(v => { ctx.fillStyle = "#0284c7"; ctx.beginPath(); ctx.arc(v.x, v.y, 4, 0, Math.PI * 2); ctx.fill(); });
     const cx = Math.round(p.puntos.reduce((s, pt) => s + pt.x, 0) / p.puntos.length), cy = Math.round(p.puntos.reduce((s, pt) => s + pt.y, 0) / p.puntos.length);
     ctx.fillStyle = "#0f172a"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("LOTE " + p.lote, cx, cy);
@@ -3037,6 +3037,29 @@ function enlazarControladorCanvasUnificado() {
 
   canvas.ondblclick = (e) => {
     const pt = coordRaw(e);
+    if (sinTrazoEnCurso() && Array.isArray(ESTUDIO_POLIGONOS)) {
+      const puntoEnPoligono = (x, y, poly) => {
+        let dentro = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+          const intersecta = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi);
+          if (intersecta) dentro = !dentro;
+        }
+        return dentro;
+      };
+      for (let i = ESTUDIO_POLIGONOS.length - 1; i >= 0; i--) {
+        const pol = ESTUDIO_POLIGONOS[i];
+        if (pol && Array.isArray(pol.puntos) && pol.puntos.length >= 3 && puntoEnPoligono(pt.x, pt.y, pol.puntos)) {
+          e.preventDefault(); e.stopPropagation();
+          if (typeof abrirMiniPanelLoteEstudio === "function") {
+            abrirMiniPanelLoteEstudio(i);
+          } else if (typeof abrirEditorLoteLbl === "function") {
+            abrirEditorLoteLbl(i);
+          }
+          return;
+        }
+      }
+    }
     if (sinTrazoEnCurso() && typeof buscarEtiquetaLoteEnPunto === "function") {
       const hitLbl = buscarEtiquetaLoteEnPunto(pt.x, pt.y);
       if (hitLbl !== -1) {
