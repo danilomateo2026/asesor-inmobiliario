@@ -53,7 +53,7 @@ const INFO_PROY_ACTIVO = _ENCONTRADO_LOCAL
 
 const PROYECTO_ACTUAL_ID = String(INFO_PROY_ACTIVO.id || "proyecto-ejemplo-1").trim();
 const RUTA_PROYECTO = INFO_PROY_ACTIVO.carpeta ? (String(INFO_PROY_ACTIVO.carpeta).replace(/\/+$/, "") + "/") : "";
-const _URL_FB_MAESTRA = "https://proyectos-inmobiliarios-Asesor-default-rtdb.firebaseio.com";
+const _URL_FB_MAESTRA = "https://firebaseio.com";
 
 window.PROYECTO = window.PROYECTO || {
   id: PROYECTO_ACTUAL_ID,

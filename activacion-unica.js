@@ -33,7 +33,8 @@
     if (guardado && guardado.codigo && guardado.deviceId === devId) {
       if (!cfgUrl) return;
       try {
-        const rem = await fbCheck(cfgUrl, "licencia_llave_mano", "GET");
+        const urlCheck = (guardado && guardado.firebaseUrl) ? guardado.firebaseUrl : cfgUrl;
+        const rem = await fbCheck(urlCheck, "licencia_llave_mano", "GET");
         if (rem && rem.codigo === guardado.codigo && rem.deviceId === devId) return;
         if (rem && rem.deviceId && rem.deviceId !== devId) {
           mostrarBloqueoCopia("Esta licencia (" + guardado.codigo + ") ya fue activada en otro dispositivo o entorno.");
