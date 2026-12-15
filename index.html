@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Centro de Configuracion - Sistema Inmobiliario</title>
+  <script>document.write('<script src="PROYECTOS_INDEX.js?t=' + Date.now() + '"><\/script>');</script>
+  <script src="cargador-proyecto.js?v=222"></script>
+  <script src="MARCA_ASESOR.js?v=320"></script>
+  <script src="nube.js?v=222"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: #060d1b;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(16, 185, 129, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.14) 0%, transparent 48%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='240' height='240' viewBox='0 0 240 240'><defs><pattern id='grid' width='40' height='40' patternUnits='userSpaceOnUse'><path d='M 40 0 L 0 0 0 40' fill='none' stroke='%2338bdf8' stroke-width='0.5' stroke-opacity='0.11'/></pattern></defs><rect width='240' height='240' fill='url(%23grid)'/><path d='M0 45 Q 60 20, 120 45 T 240 45' fill='none' stroke='%2310b981' stroke-width='0.8' stroke-opacity='0.14'/><path d='M0 125 Q 75 95, 145 125 T 240 115' fill='none' stroke='%2338bdf8' stroke-width='0.8' stroke-opacity='0.13'/><path d='M0 195 Q 50 220, 120 190 T 240 205' fill='none' stroke='%2338bdf8' stroke-width='0.7' stroke-opacity='0.10'/><path d='M116 120 H124 M120 116 V124' stroke='%237dd3fc' stroke-width='0.9' stroke-opacity='0.22'/><rect x='22' y='22' width='36' height='24' rx='2' fill='none' stroke='%2338bdf8' stroke-width='0.6' stroke-opacity='0.12'/><rect x='164' y='152' width='48' height='30' rx='2' fill='none' stroke='%2310b981' stroke-width='0.6' stroke-opacity='0.12'/></svg>");
+      background-attachment: fixed;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 50px;
+    }
+    .card {
+      background: rgba(13, 22, 39, 0.84) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.22) !important;
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    }
+    header { position: sticky; top: 0; z-index: 100; background: rgba(11, 18, 33, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .marca { display: flex; align-items: center; gap: 12px; }
+    .marca-logo-box { width: 56px; height: 56px; border-radius: 13px; background: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); border: 1.5px solid rgba(16, 185, 129, 0.6); flex-shrink: 0; } .marca-logo-box img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.48); }
+    .marca-emp { font-size: 0.72rem; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.06em; }
+    .marca-proy { font-size: 1.05rem; font-weight: 900; color: #ffffff; }
+    .nav-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-top { background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #334155 100%); color: #e0f2fe; border: 1px solid rgba(56,189,248,0.45); padding: 8px 13px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-guardar { background: linear-gradient(135deg, #065f46 0%, #059669 55%, #10b981 100%); border-color: rgba(167,243,208,0.6); color: #fff; }
+    .btn-salir { background: linear-gradient(135deg, #881337 0%, #be123c 55%, #e11d48 100%); border-color: rgba(253,164,175,0.5); color: #fff; }
+    .contenedor { max-width: 1140px; margin: 0 auto; padding: 18px 16px; }
+    .barra-proy { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #0f172a; border: 1px solid rgba(56,189,248,0.3); border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
+    .barra-proy select { background: #070d19; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 8px; padding: 8px 12px; font-weight: 800; font-size: 0.85rem; }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn { flex: 1; min-width: 220px; background: #0f172a; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); padding: 13px 16px; border-radius: 12px; font-weight: 900; font-size: 0.9rem; cursor: pointer; text-align: center; }
+    .tab-btn.activo { background: linear-gradient(135deg, #0369a1 0%, #0284c7 55%, #38bdf8 100%); color: #fff; border-color: #7dd3fc; box-shadow: 0 6px 16px rgba(2,132,199,0.35); }
+    .seccion { display: none; }
+    .seccion.activo { display: block; }
+    .card { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .card h3 { font-size: 0.98rem; font-weight: 900; color: #38bdf8; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .campo { display: flex; flex-direction: column; justify-content: flex-end; }
+    .campo label { display: block; font-size: 0.74rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+    .campo input, .campo select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #ffffff; font-size: 0.86rem; font-weight: 600; }
+    .campo input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
+    .preview-box { background: #070d19; border: 1px dashed rgba(56,189,248,0.45); border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .nota-ayuda { background: rgba(2,132,199,0.14); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd; padding: 12px 14px; border-radius: 11px; font-size: 0.8rem; line-height: 1.45; margin-top: 10px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(4,9,20,0.92); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .modal-box { background: #0f172a; border: 1.5px solid rgba(16,185,129,0.5); border-radius: 18px; padding: 28px 24px; width: 100%; max-width: 390px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); text-align: center; }
+    .modal-box h2 { font-size: 1.2rem; color: #38bdf8; margin-bottom: 8px; }
+    .modal-box input { width: 100%; padding: 11px; margin: 12px 0; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 0.95rem; text-align: center; font-weight: 700; }
+    .cal-stage { overflow: auto; background: #040812; border: 1px solid #334155; border-radius: 14px; padding: 20px; display: flex; justify-content: center; align-items: center; }
+    #cal-wrapper { position: relative; overflow: hidden; border: 2px solid #38bdf8; border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,0.75); flex-shrink: 0; } #cal-lienzo { position: absolute; top: 0; left: 0; overflow: hidden; transform-origin: 0 0; }
+    #cal-img-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    #cal-img-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: center center; opacity: 0.88; pointer-events: none; } #cal-img-svg svg { width: 100%; height: 100%; overflow: visible; }
+    .input-con-check { display: flex; align-items: center; gap: 6px; }
+    .input-con-check input { flex: 1; }
+    .btn-chk-banco { width: 38px; height: 38px; border-radius: 9px; border: 1px solid #10b981; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 900; font-size: 0.95rem; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .btn-chk-banco.off { border-color: #ef4444; background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .input-con-check input.desactivado { opacity: 0.42; background: #0f172a; }
+  
+    input, select, textarea { font-size: max(16px, 1em); }
+  </style>
+  <script src="MARCA_ASESOR.js?v=222"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    .btn-herr-activa {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+      color: #ffffff !important;
+      border-color: #bae6fd !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 6px 16px rgba(2, 132, 199, 0.45) !important;
+      transform: translateY(-1px);
+    }
+    @media (max-width: 640px) {
+      body { padding: 8px !important; }
+      header, .top-bar { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+      .card { padding: 12px !important; }
+      input, select, button { font-size: 16px !important; }
+    }
+  </style>
+  <link rel="stylesheet" href="https://googleapis.com" />
+</head>
+<body>
+  <div id="modal-login-cfg" class="modal-bg">
+    <div class="modal-box">
+      <div style="width:190px; height:190px; margin:0 auto 16px; border-radius:24px; background:#f8fafc; overflow:hidden; display:flex; align-items:center; justify-content:center; border:2.5px solid rgba(16,185,129,0.75); box-shadow:0 12px 28px rgba(16,185,129,0.28);">
+        <img id="login-logo" src="logo-gerente.png?v=10" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%27http://w3.org viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%231e293b%27/><text x=%2732%27 y=%2740%27 font-size=%2726%27 text-anchor=%27middle%27 fill=%27%2338bdf8%27>🏢</text></svg>'" style="width:100%; height:100%; object-fit:contain; transform:scale(1.28);" />
+      </div>
+      <h2 style="font-size:1.35rem; letter-spacing:0.01em; margin-bottom:8px; color:#38bdf8;">Centro de Configuración</h2>
+      <p style="font-size:0.84rem; color:#94a3b8; margin-bottom:16px;">Acceso Exclusivo para el Asesor</p>
+      <input type="password" id="cfg-pin-input" maxlength="16" placeholder="PIN" style="width:100%; padding:12px; margin:0 0 12px 0; border-radius:10px; border:1px solid #475569; background:#1e293b; color:#fff; font-size:0.95rem; text-align:center; font-weight:700;" />
+      <button type="button" class="btn-top btn-guardar" style="width:100%; justify-content:center; padding:12px; font-size:0.95rem; border-radius:10px;" onclick="ingresarConfig()">Ingresar</button>
+    </div>
+  </div>
+  <header>
+    <div class="marca">
+      <div class="marca-logo-box"><img id="hdr-logo" src="logo-gerente.png?v=15" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%27http://w3.org viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%231e293b%27/><text x=%2732%27 y=%2740%27 font-size=%2726%27 text-anchor=%27middle%27 fill=%27%2338bdf8%27>🏢</text></svg>'" alt="Logo" /></div>
+      <div>
+        <div class="marca-emp" id="hdr-emp">TU INMOBILIARIA — PORTAFOLIO OFICIAL</div>
+        <div class="marca-proy">Panel de Configuración Integral</div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button type="button" class="btn-top btn-guardar" onclick="guardarTodoSistema()">💾 Guardar y Sincronizar</button>
+      <select class="btn-top" style="background:#1e293b;color:#f8fafc;border-color:#475569;cursor:pointer;font-weight:700;" onchange="if(this.value==='plano')window.open('index.html','_blank');else if(this.value==='asesor')window.open('asesor.html','_blank');else if(this.value==='gerente')window.open('gerente.html','_blank');else if(this.value==='cfg')descargarConfiguracionJS();else if(this.value==='marca')descargarMarcaAsesorJS();this.value='';">
+        <option value="">⚙️ Vistas y Respaldos ▾</option>
+        <option value="plano">🗺️ Ver Plano Cliente</option>
+        <option value="asesor">🧑‍💼 Ver Panel Asesor</option>
+        <option value="gerente">📊 Ver Panel Gerencia</option>
+        <option value="cfg">📥 Descargar CONFIGURACION.js</option>
+        <option value="marca">📥 Descargar MARCA_ASESOR.js</option>
+      </select>
+      <button type="button" class="btn-top btn-salir" onclick="salirConfig()">Salir</button>
+    </div>
+  </header>
+  <div class="contenedor">
+    <div class="barra-proy">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:0.82rem; font-weight:800; color:#94a3b8;">Proyecto en edicion:</span>
+        <select id="sel-proyecto-cfg"></select>
+        <button type="button" class="btn-top" onclick="crearNuevoProyecto()">+ Nuevo Proyecto</button>
+        <button type="button" class="btn-top" style="background:linear-gradient(135deg,#059669,#10b981); border-color:#6ee7b7; color:#fff;" onclick="publicarProyectoActual()">🚀 Publicar</button>
+        <button type="button" class="btn-top" style="background:rgba(239,68,68,0.18); border-color:rgba(248,113,113,0.55); color:#fca5a5;" onclick="borrarProyectoActual()">🗑️ Borrar</button>
+      </div>
+      <span id="estado-guardado" style="font-size:0.8rem; font-weight:800; color:#4ade80;">Listo para editar</span>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn activo" onclick="abrirTabCfg('basica', this)">🏢 Configuracion Basica (Empresa, Nube y Lotes)</button>
+      <button type="button" class="tab-btn" onclick="abrirTabCfg('avanzada', this)">🎨 Configuracion Avanzada (Colores, Planos y Calibrador)</button>
+    </div>
+    <div id="sec-basica" class="seccion activo">
+      <div class="card">
+        <h3>🏢 Identidad Empresarial y Accesos</h3>
+        <div class="grid-2">
+          <div class="campo"><label>Nombre de la Empresa</label><input type="text" id="cfg-empresa" /></div>
+          <div class="campo"><label>Nombre del Proyecto</label><input type="text" id="cfg-proyecto" /></div>
+          <div class="campo"><label>Tipo de Inmueble</label><select id="cfg-tipo-inmueble"><option value="Lote">Lotes (Lotización)</option><option value="Terreno">Terrenos (Macrolotes / Chacras)</option><option value="Departamento">Departamentos (Edificio / Multifamiliar)</option></select></div>
+          <div class="campo"><label>📍 Ubicación Comercial / Distrito</label><input type="text" id="cfg-ubicacion" placeholder="Ej. Concepción, Junín — Valle del Mantaro" /></div>
+          <div class="campo">
+            <label>Galería de Fotos del Proyecto</label>
+            <input type="file" id="inp-subir-fotos" accept="image/*" multiple style="display:none;" onchange="procesarFotosSubidas(this.files)" />
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="document.getElementById('inp-subir-fotos').click()" style="background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; border:none; border-radius:9px; padding:9px 14px; font-weight:800; font-size:0.82rem; cursor:pointer;">+ Agregar Fotos</button>
+              <span id="lbl-conteo-fotos" style="font-size:0.76rem; color:#94a3b8; font-weight:700;">0 fotos cargadas</span>
+            </div>
+            <div id="grid-miniaturas-gal" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
+          </div>
+          <div class="campo"><label>WhatsApp Central (con 51)</label><input type="text" id="cfg-wsp" /></div>
+          <div class="campo"><label>Enlace Google Maps del Proyecto (largo o corto maps.app.goo.gl)</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="cfg-maps" placeholder="https://goo.gl..." onchange="resolverCoordenadasMaps(this.value)" onblur="resolverCoordenadasMaps(this.value)" style="flex:1;" /><button type="button" class="btn-top" style="padding:8px 10px;border-color:#0284c7;white-space:nowrap;" onclick="probarEnlaceMapsCfg()">🗺️ Probar</button></div></div>
+          <div class="campo"><label>📍 Coordenadas Exactas Satélite (Latitud, Longitud)</label><input type="text" id="cfg-coords-maps" placeholder="Ej. -11.91845, -75.31210 (se detecta automático)" /></div>
+          <div class="campo">
+            <label>🎥 Video Dron / Tour 360° (URL YouTube o subir .mp4)</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="cfg-video-tour" placeholder="https://youtu.be... o galeria/video.mp4" style="flex:1;" /><button type="button" class="btn-top" style="padding:8px 10px;border-color:#38bdf8;white-space:nowrap;" onclick="probarVideoTourCfg()">▶️ Probar</button>
+              <label style="background:#7c3aed; color:#fff; padding:9px 12px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap; margin:0;">
+                📤 Subir MP4
+                <input type="file" id="cfg-video-file" accept="video/mp4,video/webm" onchange="subirVideoProyecto(this)" style="display:none;" />
+              </label>
+            </div>
+            <span id="lbl-estado-video" style="font-size:0.74rem; color:#a78bfa; font-weight:700;"></span>
+          </div>
+          <div class="campo"><label>PIN Inicial de Asesores</label><div style="display:flex;gap:6px;align-items:center;"><input type="password" id="cfg-pin-asesor" style="flex:1;" /><button type="button" class="btn-top" style="padding:8px 9px;" onclick="toggleVerPinCfg('cfg-pin-asesor')" title="Mostrar / Ocultar PIN">👁️</button><button type="button" class="btn-top" style="padding:8px 9px;border-color:#38bdf8;" onclick="generarPinSeguroCfg('cfg-pin-asesor', 4)" title="Generar PIN aleatorio de 4 dígitos">🎲</button></div></div>
+          <div class="campo"><label>PIN Maestro de Gerencia</label><div style="display:flex;gap:6px;align-items:center;"><input type="password" id="cfg-pin-gerente" style="flex:1;" /><button type="button" class="btn-top" style="padding:8px 9px;" onclick="toggleVerPinCfg('cfg-pin-gerente')" title="Mostrar / Ocultar PIN">👁️</button><button type="button" class="btn-top" style="padding:8px 9px;border-color:#f59e0b;" onclick="generarPinSeguroCfg('cfg-pin-gerente', 6)" title="Generar PIN aleatorio de 6 dígitos">🎲</button></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">☁️ Sincronización en la Nube (Firebase Realtime Database)</h3>
+          <span id="badge-sync-nube" style="font-size:0.74rem;color:#94a3b8;font-weight:700;">Sincroniza cambios entre celular y computadora</span>
+        </div>
+        <div class="grid-2">
+          <div class="campo"><label>URL Base de Firebase Realtime Database</label><input type="text" id="cfg-firebase-url" placeholder="" /></div>
+          <div class="campo" style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-top" style="height:40px;" onclick="probarConexionFirebase()">🔌 Probar</button>
+            <button type="button" class="btn-top" style="height:40px;border-color:#38bdf8;" onclick="traerLotesDeNube()">⬇️ Traer de Nube</button>
+            <button type="button" class="btn-top btn-guardar" style="height:40px;" onclick="subirLotesANube()">⬆️ Subir a Nube</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; border:none; padding:0;">📊 Hoja Maestra de Lotes</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-top" style="border-color:#f59e0b;" onclick="calcularPreciosMasivoM2()">⚡ Precio por m²</button>
+            <button type="button" class="btn-top" style="border-color:#10b981;" onclick="exportarCsvHojaMaestra()">📥 Exportar CSV</button>
+            <button type="button" class="btn-top" style="border-color:#38bdf8;" onclick="agregarFilaLoteExcel()">+ Agregar Lote</button>
+          </div>
+        </div>
+        <div id="kpi-hoja-maestra" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.76rem;font-weight:800;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <input type="text" id="filtro-excel-texto" placeholder="🔍 Buscar lote o manzana (Ej. A-04, B)..." oninput="filtrarTablaHojaMaestra()" style="flex:1;min-width:200px;padding:7px 11px;border-radius:8px;border:1px solid #334155;background:#0b1221;color:#fff;font-size:0.8rem;" />
+          <select id="filtro-excel-estado" onchange="filtrarTablaHojaMaestra()" style="padding:7px 11px;border-radius:8px;border:1px solid #334155;background:#0b1221;color:#fff;font-size:0.8rem;font-weight:700;">
+            <option value="TODOS">Todos los estados</option>
+            <option value="DISPONIBLE">🟢 Solo Disponibles</option>
+            <option value="SEPARADO">🟡 Solo Separados</option>
+            <option value="VENDIDO">🔴 Solo Vendidos</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto; border:1px solid #334155; border-radius:10px;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+            <thead style="background:#1e293b; color:#94a3b8;">
+              <tr><th style="padding:9px;">ID Plano</th><th style="padding:9px;">Mz</th><th style="padding:9px;">Lote</th><th style="padding:9px;">Area</th><th style="padding:9px;">Precio (S/)</th><th style="padding:9px;">Estado</th><th style="padding:9px;">Medidas</th><th style="padding:9px;"></th></tr>
+            </thead>
+            <tbody id="tbody-excel-lotes"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">🏦 Cuentas Bancarias Oficiales y Recaudación</h3>
+          <span style="font-size:0.74rem;color:#94a3b8;">Activa solo las cuentas que aparecerán en la Proforma PNG y Constancia de Separación</span>
+        </div>
+        <div class="grid-2">
+          <div class="campo"><label>Titular de las Cuentas (Razón Social o Gerente)</label><input type="text" id="cfg-titular" placeholder="Ej. Inmobiliaria Arcocasas E.I.R.L." /></div>
+          <div class="campo"><label>Número de RUC (11 dígitos)</label><input type="text" id="cfg-ruc" maxlength="11" placeholder="Ej. 20600000001" /></div>
+          <div class="campo"><label>Cuenta BCP Soles + CCI</label><div class="input-con-check"><input type="text" id="cfg-bcp" placeholder="Cta: 355-... | CCI: 002-..." /><button type="button" class="btn-chk-banco" id="chk-bcp" style="min-width:76px;height:38px;padding:0 12px;border-radius:10px;font-size:0.74rem;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Mostrar u ocultar cuenta" onclick="toggleBancoCfg('bcp')">● Activo</button></div></div>
+          <div class="campo"><label>Cuenta Interbank Soles + CCI</label><div class="input-con-check"><input type="text" id="cfg-interbank" placeholder="Cta: 898-... | CCI: 003-..." /><button type="button" class="btn-chk-banco" id="chk-interbank" style="min-width:76px;height:38px;padding:0 12px;border-radius:10px;font-size:0.74rem;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Mostrar u ocultar cuenta" onclick="toggleBancoCfg('interbank')">● Activo</button></div></div>
+          <div class="campo"><label>Cuenta BBVA / Scotiabank / Caja Regional</label><div class="input-con-check"><input type="text" id="cfg-caja" placeholder="Ej. Caja Huancayo / BBVA + CCI" /><button type="button" class="btn-chk-banco" id="chk-caja" style="min-width:76px;height:38px;padding:0 12px;border-radius:10px;font-size:0.74rem;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Mostrar u ocultar cuenta" onclick="toggleBancoCfg('caja')">● Activo</button></div></div>
+          <div class="campo"><label>Cuenta en Dólares (USD $) + CCI (Opcional)</label><input type="text" id="cfg-usd" placeholder="Ej. BCP USD: 191-... | CCI: 002-..." /></div>
+          <div class="campo"><label>Número Yape / Plin Oficial</label><div class="input-con-check"><input type="text" id="cfg-yape" placeholder="Ej. 964 910 011" /><button type="button" class="btn-chk-banco" id="chk-yape" style="min-width:76px;height:38px;padding:0 12px;border-radius:10px;font-size:0.74rem;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Mostrar u ocultar Yape/Plin" onclick="toggleBancoCfg('yape')">● Activo</button></div></div>
+          <div class="campo">
+            <label>Código QR Yape / Plin (Opcional)</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" id="cfg-yape-qr" placeholder="documentos/qr-yape.png" style="flex:1;" />
+              <input type="file" id="file-yape-qr" accept="image/*" style="display:none;" onchange="subirPdfLegalDirecto(this, 'cfg-yape-qr', 'documentos/qr-yape.png')" />
+              <button type="button" class="btn-top" style="padding:7px 11px;border-color:#16a34a;white-space:nowrap;" onclick="document.getElementById('file-yape-qr').click()">📤 Subir QR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">📁 Expediente Legal del Proyecto (PDF)</h3>
+          <span style="font-size:0.74rem;color:#94a3b8;">Sube los archivos oficiales (PDF o imagen) o pulsa <b>Ocultar</b> si aún están en trámite</span>
+        </div>
+        <div class="grid-2">
+          <div class="campo" style="background:rgba(15,23,42,0.75);border:1px solid #1e293b;border-radius:12px;padding:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;color:#e2e8f0;">Partida Registral SUNARP</label>
+              <span id="badge-cfg-doc-sunarp" style="font-size:0.68rem;font-weight:800;color:#4ade80;">● Activo</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="cfg-doc-sunarp" placeholder="documentos/partida-sunarp.pdf" oninput="actualizarEstadoDocLegal('cfg-doc-sunarp')" style="flex:1;font-size:0.8rem;" />
+              <input type="file" id="file-cfg-doc-sunarp" accept=".pdf,image/*" style="display:none;" onchange="subirPdfLegalDirecto(this, 'cfg-doc-sunarp', 'documentos/partida-sunarp.pdf')" />
+              <button type="button" class="btn-top" style="padding:7px 10px;border-color:#0284c7;white-space:nowrap;" onclick="document.getElementById('file-cfg-doc-sunarp').click()" title="Subir archivo PDF">📤 Subir</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#475569;" onclick="verPdfLegal('cfg-doc-sunarp')" title="Vista previa del documento">👁️</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#ef4444;color:#fca5a5;" onclick="limpiarDocLegal('cfg-doc-sunarp', 'documentos/partida-sunarp.pdf')" title="Ocultar documento al público">Ocultar</button>
+            </div>
+          </div>
+          <div class="campo" style="background:rgba(15,23,42,0.75);border:1px solid #1e293b;border-radius:12px;padding:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;color:#e2e8f0;">Habilitación Urbana</label>
+              <span id="badge-cfg-doc-hab" style="font-size:0.68rem;font-weight:800;color:#4ade80;">● Activo</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="cfg-doc-hab" placeholder="documentos/habilitacion-urbana.pdf" oninput="actualizarEstadoDocLegal('cfg-doc-hab')" style="flex:1;font-size:0.8rem;" />
+              <input type="file" id="file-cfg-doc-hab" accept=".pdf,image/*" style="display:none;" onchange="subirPdfLegalDirecto(this, 'cfg-doc-hab', 'documentos/habilitacion-urbana.pdf')" />
+              <button type="button" class="btn-top" style="padding:7px 10px;border-color:#0284c7;white-space:nowrap;" onclick="document.getElementById('file-cfg-doc-hab').click()" title="Subir archivo PDF">📤 Subir</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#475569;" onclick="verPdfLegal('cfg-doc-hab')" title="Vista previa del documento">👁️</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#ef4444;color:#fca5a5;" onclick="limpiarDocLegal('cfg-doc-hab', 'documentos/habilitacion-urbana.pdf')" title="Ocultar documento al público">Ocultar</button>
+            </div>
+          </div>
+          <div class="campo" style="background:rgba(15,23,42,0.75);border:1px solid #1e293b;border-radius:12px;padding:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;color:#e2e8f0;">Plano Perimétrico</label>
+              <span id="badge-cfg-doc-plano" style="font-size:0.68rem;font-weight:800;color:#4ade80;">● Activo</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="cfg-doc-plano" placeholder="documentos/plano-perimetrico.pdf" oninput="actualizarEstadoDocLegal('cfg-doc-plano')" style="flex:1;font-size:0.8rem;" />
+              <input type="file" id="file-cfg-doc-plano" accept=".pdf,image/*" style="display:none;" onchange="subirPdfLegalDirecto(this, 'cfg-doc-plano', 'documentos/plano-perimetrico.pdf')" />
+              <button type="button" class="btn-top" style="padding:7px 10px;border-color:#0284c7;white-space:nowrap;" onclick="document.getElementById('file-cfg-doc-plano').click()" title="Subir archivo PDF">📤 Subir</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#475569;" onclick="verPdfLegal('cfg-doc-plano')" title="Vista previa del documento">👁️</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#ef4444;color:#fca5a5;" onclick="limpiarDocLegal('cfg-doc-plano', 'documentos/plano-perimetrico.pdf')" title="Ocultar documento al público">Ocultar</button>
+            </div>
+          </div>
+          <div class="campo" style="background:rgba(15,23,42,0.75);border:1px solid #1e293b;border-radius:12px;padding:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label style="margin:0;color:#e2e8f0;">Contrato de Separación</label>
+              <span id="badge-cfg-doc-contrato" style="font-size:0.68rem;font-weight:800;color:#4ade80;">● Activo</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="cfg-doc-contrato" placeholder="documentos/contrato-separacion.pdf" oninput="actualizarEstadoDocLegal('cfg-doc-contrato')" style="flex:1;font-size:0.8rem;" />
+              <input type="file" id="file-cfg-doc-contrato" accept=".pdf,image/*" style="display:none;" onchange="subirPdfLegalDirecto(this, 'cfg-doc-contrato', 'documentos/contrato-separacion.pdf')" />
+              <button type="button" class="btn-top" style="padding:7px 10px;border-color:#0284c7;white-space:nowrap;" onclick="document.getElementById('file-cfg-doc-contrato').click()" title="Subir archivo PDF">📤 Subir</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#475569;" onclick="verPdfLegal('cfg-doc-contrato')" title="Vista previa del documento">👁️</button>
+              <button type="button" class="btn-top" style="padding:7px 9px;border-color:#ef4444;color:#fca5a5;" onclick="limpiarDocLegal('cfg-doc-contrato', 'documentos/contrato-separacion.pdf')" title="Ocultar documento al público">Ocultar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">💰 Reglas Comerciales y Financiamiento Directo</h3>
+          <span style="font-size:0.74rem;color:#94a3b8;">Define las condiciones que se muestran en la Proforma PNG y Calculadora</span>
+        </div>
+        <div class="grid-3">
+          <div class="campo"><label>Monto Separación Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-sep" value="500" /><button type="button" class="btn-chk-banco" id="chk-promo-sep" style="min-width:76px;height:38px;padding:0 12px;border-radius:10px;font-size:0.74rem;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Mostrar u ocultar en proforma" onclick="toggleReglaCfg('promo-sep')">● Activo</button></div></div>
+          <div class="campo"><label>Bono Descuento Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-desc" value="5000" /><button type="button" class="btn-chk-banco" id="chk-promo-desc" style="min-width:76px;height:38px;padding:0 12px;border-radius:10px;font-size:0.74rem;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Mostrar u ocultar en proforma" onclick="toggleReglaCfg('promo-desc')">● Activo</button></div></div>
+          <div class="campo"><label>Plazo Máximo Financiamiento (Meses)</label><div class="input-con-check"><input type="number" id="cfg-tiempo-fin" value="24" /><button type="button" class="btn-chk-banco" id="chk-tiempo-fin" style="min-width:76px;height:38px;padding:0 12px;border-radius:10px;font-size:0.74rem;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;" title="Mostrar u ocultar en proforma" onclick="toggleReglaCfg('tiempo-fin')">● Activo</button></div></div>
+          <div class="campo"><label>Cuota Inicial Mínima (%)</label><input type="number" id="cfg-inicial-min" value="20" min="0" max="90" placeholder="Ej. 20" /></div>
+          <div class="campo">
+            <label>Esquema de Interés del Proyecto</label>
+            <select id="cfg-modo-interes" onchange="actualizarCamposInteresCfg()">
+              <option value="sin_interes">🟢 0% Sin Intereses (Todo el plazo)</option>
+              <option value="mixto">🟡 Sin interés primeros meses (TEA luego)</option>
+              <option value="desde_mes_1">🔵 Con interés desde el Mes 1</option>
+            </select>
+          </div>
+          <div class="campo" id="wrap-meses-sin-interes" style="display:none;"><label>Meses Sin Interés (Ej. 12)</label><input type="number" id="cfg-meses-sin-interes" value="12" min="1" max="60" /></div>
+          <div class="campo" id="wrap-tasa-tea" style="display:none;"><label id="lbl-tasa-tea">Tasa de Interés Anual (TEA %)</label><input type="number" id="cfg-tasa-tea" value="12" min="0" max="60" step="0.5" /></div>
+          <div class="campo">
+            <label>🔍 Barra de Filtros en el Plano (para +20 lotes)</label>
+            <select id="cfg-mostrar-filtros" style="width:100%;height:38px;padding:0 10px;border-radius:10px;">
+              <option value="false">○ Oculta (ideal para 6 a 20 lotes)</option>
+              <option value="true">● Visible (para lotizaciones grandes)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="sec-avanzada" class="seccion">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">🏢 Logotipo Corporativo y Vista Previa</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span style="font-size:0.72rem;color:#94a3b8;font-weight:800;">Encuadre:</span>
+            <button type="button" class="btn-top" style="padding:4px 8px;font-size:0.73rem;" onclick="aplicarEncuadreLogoCorp('cuadrado')">⬜ Cuadrado</button>
+            <button type="button" class="btn-top" style="padding:4px 8px;font-size:0.73rem;" onclick="aplicarEncuadreLogoCorp('circular')">⭕ Circular</button>
+            <button type="button" class="btn-top" style="padding:4px 8px;font-size:0.73rem;" onclick="aplicarEncuadreLogoCorp('horizontal')">✨ Horizontal</button>
+            <button type="button" class="btn-top" style="padding:4px 9px;font-size:0.73rem;border-color:#38bdf8;" onclick="aplicarLogoComoFavicon()">🌐 Usar como Favicon</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="campo"><label>Archivo de Logo en Carpeta</label><input type="text" id="cfg-logo-ruta" value="logo.png" oninput="actualizarVistaPrevia()" /></div>
+          <div class="campo"><label>Subir Logotipo Oficial (PNG, JPG o SVG)</label><input type="file" id="cfg-logo-file" accept="image/*" onchange="subirYPrevisualizarLogoCorp(this)" /></div>
+        </div>
+        <div class="preview-box" id="box-preview-tema">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="prev-logo-img" src="" style="height:48px; border-radius:8px; background:#fff; padding:3px;" />
+            <div><div id="prev-emp-txt" style="font-size:0.75rem; font-weight:800; color:#38bdf8;">INMOBILIARIA</div><div id="prev-proy-txt" style="font-size:1rem; font-weight:900;">Proyecto</div></div>
+          </div>
+          <button type="button" id="prev-btn-muestra" style="padding:10px 16px; border-radius:10px; border:none; color:#fff; font-weight:800; background:#0284c7;">Boton de Muestra</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">👤 Marca Personal del Asesor (Vitrina y Portadas)</h3>
+          <span style="font-size:0.74rem;color:#94a3b8;">Se refleja en tu Vitrina Pública, Portadas y Proformas PNG</span>
+        </div>
+        <datalist id="lista-slogans-pe">
+          <option value="Construye hoy tu mejor inversión."></option>
+          <option value="Invierte en tierra propia con respaldo SUNARP."></option>
+          <option value="Tu patrimonio familiar en la mejor ubicación."></option>
+          <option value="Plusvalía asegurada desde el primer día."></option>
+          <option value="Lotes con habilitación urbana y financiamiento directo."></option>
+        </datalist>
+        <div class="grid-2">
+          <div class="campo"><label>Nombre del Asesor Titular</label><input type="text" id="cfg-marca-nombre" placeholder="Ej. Nombre del Asesor" oninput="actualizarMiniPreviewAsesor()" /></div>
+          <div class="campo"><label>Cargo / Subtítulo Portadas</label><input type="text" id="cfg-marca-cargo" placeholder="Ej. Asesor Inmobiliario" oninput="actualizarMiniPreviewAsesor()" /></div>
+          <div class="campo"><label>Subtítulo Catálogo Público</label><input type="text" id="cfg-marca-sub" placeholder="Ej. Asesor Inmobiliario — Portafolio Oficial" oninput="actualizarMiniPreviewAsesor()" /></div>
+          <div class="campo"><label>Slogan del Catálogo (o elige sugerencia)</label><input type="text" id="cfg-marca-slogan" list="lista-slogans-pe" placeholder="Ej. Construye hoy tu mejor inversión." oninput="actualizarMiniPreviewAsesor()" /></div>
+          <div class="campo">
+            <label>Logo / Foto Personal</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" id="cfg-marca-logo" placeholder="logo-gerente.png" oninput="actualizarMiniPreviewAsesor()" style="flex:1;" />
+              <input type="file" id="inp-subir-logo-asesor" accept="image/*" style="display:none;" onchange="subirFotoMarcaAsesor(this.files[0])" />
+              <button type="button" class="btn-top" style="border-color:#38bdf8;white-space:nowrap;padding:8px 11px;" onclick="document.getElementById('inp-subir-logo-asesor').click()">📸 Subir Foto</button>
+            </div>
+          </div>
+                    <div class="campo" style="grid-column:1 / -1;">
+            <label>💬 Mensaje Prellenado que te enviará el Cliente al abrir WhatsApp (Vitrina y Catálogo)</label>
+            <input type="text" id="cfg-marca-wsp" list="lista-wsp-pe" placeholder="Ej. Hola Asesor, vi tu portafolio oficial y deseo información sobre los lotes disponibles." />
+            <datalist id="lista-wsp-pe">
+              <option value="Hola, vi tu portafolio oficial y deseo información sobre los lotes disponibles."></option>
+              <option value="Hola, me interesa agendar una visita guiada al proyecto y conocer el financiamiento directo."></option>
+              <option value="Hola, quisiera recibir la proforma y ubicación exacta en Google Maps."></option>
+            </datalist>
+          </div>
+          <div id="mini-preview-asesor" style="background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">🎨 Paleta de Colores, Garantías y Tipografía</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span style="font-size:0.72rem;color:#94a3b8;font-weight:800;">Psicología Inmobiliaria:</span>
+            <button type="button" class="btn-top" style="padding:4px 9px;font-size:0.74rem;border-color:#0284c7;" title="Seguridad jurídica, seriedad y respaldo SUNARP" onclick="aplicarTemaMarcaPreset('confianza')">🛡️ Confianza Legal</button>
+            <button type="button" class="btn-top" style="padding:4px 9px;font-size:0.74rem;border-color:#10b981;" title="Crecimiento patrimonial, bienestar y lotes campestres" onclick="aplicarTemaMarcaPreset('eco')">🌿 Eco-Inversión</button>
+            <button type="button" class="btn-top" style="padding:4px 9px;font-size:0.74rem;border-color:#f59e0b;" title="Estatus, lujo, exclusividad y alta plusvalía" onclick="aplicarTemaMarcaPreset('plusvalia')">👑 Plusvalía VIP</button>
+            <button type="button" class="btn-top" style="padding:4px 9px;font-size:0.74rem;border-color:#ea580c;" title="Calidez familiar, hogar propio y cercanía" onclick="aplicarTemaMarcaPreset('hogar')">🧱 Hogar y Familia</button>
+          </div>
+        </div>
+        <datalist id="lista-garantias-pe">
+          <option value="📜 Título Independizado SUNARP"></option>
+          <option value="⚡ Servicios Básicos: Luz y Agua"></option>
+          <option value="📐 Habilitación Urbana Aprobada"></option>
+          <option value="🏦 Crédito Directo Sin Inicial"></option>
+          <option value="🛣️ Pistas, Veredas y Alumbrado"></option>
+          <option value="🌳 Parques y Áreas Recreativas"></option>
+        </datalist>
+        <div class="grid-3">
+          <div class="campo"><label>Color Primario</label><input type="color" id="cfg-col-primario" value="#0284c7" oninput="actualizarVistaPrevia();actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Color Botones WhatsApp</label><input type="color" id="cfg-col-secundario" value="#16a34a" oninput="actualizarVistaPrevia();actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Color Fondo Pantalla</label><input type="color" id="cfg-col-fondo" value="#070d19" oninput="actualizarVistaPrevia();actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Color Lote Disponible</label><input type="color" id="cfg-col-disp" value="#4ade80" oninput="actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Color Lote Separado</label><input type="color" id="cfg-col-sep" value="#facc15" oninput="actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Color Lote Vendido</label><input type="color" id="cfg-col-vend" value="#fb7185" oninput="actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Garantía 1 (o elige sugerencia)</label><input type="text" id="cfg-badge-1" list="lista-garantias-pe" oninput="actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Garantía 2 (o elige sugerencia)</label><input type="text" id="cfg-badge-2" list="lista-garantias-pe" oninput="actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Garantía 3 (o elige sugerencia)</label><input type="text" id="cfg-badge-3" list="lista-garantias-pe" oninput="actualizarMiniPreviewMarca()" /></div>
+          <div class="campo"><label>Tipografía</label><select id="cfg-fuente" onchange="this.style.fontFamily=this.value;actualizarVistaPrevia();actualizarMiniPreviewMarca()" style="font-family:'Plus Jakarta Sans', sans-serif;">
+  <option value="'Plus Jakarta Sans', sans-serif" style="font-family:'Plus Jakarta Sans', sans-serif;font-size:0.95rem;">Plus Jakarta Sans (Moderna)</option>
+  <option value="Montserrat, sans-serif" style="font-family:'Montserrat', sans-serif;font-size:0.95rem;">Montserrat (Geométrica)</option>
+  <option value="Poppins, sans-serif" style="font-family:'Poppins', sans-serif;font-size:0.95rem;">Poppins (Amigable)</option>
+  <option value="Inter, sans-serif" style="font-family:'Inter', sans-serif;font-size:0.95rem;">Inter (Corporativa)</option>
+  <option value="'Playfair Display', serif" style="font-family:'Playfair Display', serif;font-size:0.98rem;">Playfair Display (Lujo / Editorial)</option>
+  <option value="'Oswald', sans-serif" style="font-family:'Oswald', sans-serif;font-size:0.98rem;">Oswald (Impacto / Cartelería)</option>
+  <option value="system-ui, sans-serif" style="font-family:system-ui, sans-serif;font-size:0.95rem;">Sistema Moderno</option>
+</select></div>
+          <div class="campo"><label>Tamaño de Letra</label><select id="cfg-tamano-letra"><option value="16px">Estándar (100%)</option><option value="15px">Compacto (94%)</option><option value="17px">Grande (106%)</option></select></div>
+          <div class="campo"><label>Barra de Filtros</label><select id="cfg-mostrar-filtros"><option value="no">Desactivado</option><option value="si">Activado (Proyectos grandes)</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Planos, Fondos Satelitales y Calibracion Exacta</h3>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="campo"><label>Archivo Plano SVG</label><input type="text" id="cfg-arch-svg" value="plano.svg" /><input type="file" accept=".svg,image/svg+xml" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-svg', 'svg')" /></div>
+          <div class="campo"><label>Fondo Satelital PC (1376x768)</label><input type="text" id="cfg-arch-pc" value="terreno.jpg" /><input type="file" accept="image/*" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-pc', 'pc')" /></div>
+          <div class="campo"><label>Fondo Satelital Movil (800x1200)</label><input type="text" id="cfg-arch-movil" value="terreno-movil.jpg" /><input type="file" accept="image/*" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-movil', 'movil')" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="campo"><label>Transformacion Calibrada PC</label><input type="text" id="cfg-cal-pc" /></div>
+          <div class="campo"><label>Transformacion Calibrada Movil</label><input type="text" id="cfg-cal-movil" /></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button type="button" class="btn-top" onclick="activarCalibradorCfg('pc')">Calibrar Vista PC (1376x768)</button>
+          <button type="button" class="btn-top" onclick="activarCalibradorCfg('movil')">Calibrar Vista Movil (800x1200)</button>
+        </div>
+        <div id="visor-calibrador-cfg" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <strong id="cal-cfg-titulo" style="color:#38bdf8; font-size:0.9rem;">Calibrador Visual</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <label style="font-size:0.75rem; font-weight:800;">X (px): <input type="number" id="cal-num-x" step="1" style="width:76px; padding:6px; border-radius:6px; background:#1e293b; color:#fff; border:1px solid #38bdf8;" oninput="actualizarTransformCal()" /></label>
+              <label style="font-size:0.75rem; font-weight:800;">Y (px): <input type="number" id="cal-num-y" step="1" style="width:76px; padding:6px; border-radius:6px; background:#1e293b; color:#fff; border:1px solid #38bdf8;" oninput="actualizarTransformCal()" /></label>
+              <label style="font-size:0.75rem; font-weight:800;">Rotacion: <input type="number" id="cal-num-r" step="0.5" style="width:76px; padding:6px; border-radius:6px; background:#1e293b; color:#fff; border:1px solid #38bdf8;" oninput="actualizarTransformCal()" /></label>
+              <label style="font-size:0.75rem; font-weight:800;">Escala: <input type="number" id="cal-num-s" step="0.01" style="width:76px; padding:6px; border-radius:6px; background:#1e293b; color:#fff; border:1px solid #38bdf8;" oninput="actualizarTransformCal()" /></label>
+            </div>
+          </div>
+          <div class="cal-stage">
+            <div id="cal-wrapper"><div id="cal-lienzo">
+              <img id="cal-img-fondo" src="" />
+              <div id="cal-img-svg"></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📐 Estudio de Planos (Crear Fondo Modelo, Lotes, Calles y Medidas)</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center;">
+          <input type="file" id="inp-fondo-propio" accept="image/*" style="display:none;" onchange="subirFondoPropioPlano(this.files[0])" />
+          <input type="file" id="inp-pdf-guia" accept="application/pdf,.pdf" style="display:none;" onchange="cargarPdfGuiaEstudio(this.files[0])" />
+          <button type="button" class="btn-top" onclick="document.getElementById('inp-fondo-propio').click()">🖼️ Subir Foto Aérea</button>
+          <button type="button" class="btn-top" style="border-color:#f43f5e;" onclick="document.getElementById('inp-pdf-guia').click()">📄 Cargar PDF Guía</button>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.75rem; color:#fda4af; font-weight:700; cursor:pointer;" title="Si lo marcas, el PDF reemplazará también la foto de fondo"><input type="checkbox" id="chk-pdf-como-fondo" /> PDF como fondo</label>
+          <span style="color:#475569;">|</span>
+          <button type="button" class="btn-top" onclick="rotarFondoEstudio()">🔄 Rotar 90°</button>
+          <button type="button" class="btn-top" onclick="ajustarZoomEstudio(0.25)">🔍 +</button>
+          <button type="button" class="btn-top" onclick="ajustarZoomEstudio(-0.25)">🔍 -</button>
+          <button type="button" class="btn-top" id="btn-zoom-reset-est" onclick="ajustarZoomEstudio(0, true)">100%</button>
+          <button type="button" class="btn-top btn-guardar" onclick="guardarPlanoDesdeEstudio()">💾 Guardar Plano SVG</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
+          <button type="button" id="btn-modo-mover" class="btn-top" style="border-color:#38bdf8;" onclick="activarModoDibujo('mover')">✋ Mover Plano</button>
+          <button type="button" id="btn-modo-lote" class="btn-top" style="border-color:#f59e0b;" onclick="activarModoDibujo('lote')">✏️ Dibujar Lote</button>
+          <button type="button" class="btn-top" style="border-color:#38bdf8;" onclick="abrirModalGeneradorManzana()">🏘️ Generar Manzana</button>
+          <button type="button" id="btn-estudio-bloque-mz" class="btn-top" style="border-color:#a855f7;" onclick="toggleModoBloqueManzana()">🔄 Mover/Rotar Manzana</button>
+          <button type="button" id="btn-estudio-parque" class="btn-top" style="border-color:#34d399;" onclick="toggleModoParqueEstudio()">🌳 Crear Parque</button>
+          <div style="display:inline-flex;align-items:center;gap:4px;background:#0f172a;border:1px solid #334155;border-radius:9px;padding:3px 7px;" title="Transparencia del parque">
+            <span style="font-size:0.68rem;color:#6ee7b7;font-weight:700;">👁️</span>
+            <input type="range" min="15" max="100" value="85" oninput="cambiarOpacidadParque(this.value)" style="width:52px;cursor:pointer;" />
+            <span id="lbl-opac-parque" style="font-size:0.7rem;color:#6ee7b7;font-weight:900;min-width:28px;">85%</span>
+          </div>
+          <button type="button" id="btn-estudio-pista" class="btn-top" style="border-color:#38bdf8;" onclick="toggleModoPistaEstudio()">🛣️ Crear Pista</button>
+          <div style="display:inline-flex;align-items:center;gap:4px;background:#0f172a;border:1px solid #334155;border-radius:9px;padding:3px 7px;" title="Ancho de pista y veredas">
+            <span style="font-size:0.7rem;color:#94a3b8;font-weight:700;">Ancho:</span>
+            <input type="range" min="14" max="120" value="26" oninput="cambiarAnchoPistaEstudio(this.value)" style="width:68px;cursor:pointer;" />
+            <span id="lbl-ancho-pista" style="font-size:0.72rem;color:#7dd3fc;font-weight:900;min-width:30px;">26px</span>
+            <span style="color:#475569;">|</span>
+            <span style="font-size:0.68rem;color:#7dd3fc;font-weight:700;">👁️</span>
+            <input type="range" min="15" max="100" value="90" oninput="cambiarOpacidadPista(this.value)" style="width:52px;cursor:pointer;" />
+            <span id="lbl-opac-pista" style="font-size:0.7rem;color:#7dd3fc;font-weight:900;min-width:28px;">90%</span>
+            <button type="button" onclick="borrarPistaSeleccionada()" title="Borrar pista seleccionada o última pista (Supr)" style="background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;border-radius:6px;padding:2px 6px;font-size:0.7rem;font-weight:800;cursor:pointer;margin-left:3px;">🗑️</button>
+          </div>
+          <button type="button" id="btn-modo-editar" class="btn-top" style="border-color:#0ea5e9;" onclick="activarModoDibujo('editar')">🎯 Editar Esquinas</button>
+          <button type="button" id="btn-modo-linea" class="btn-top" style="border-color:#14b8a6;" onclick="if(typeof ESTUDIO_MODO_PISTA!=='undefined'){ESTUDIO_MODO_PISTA=false;const bp=document.getElementById('btn-estudio-pista');if(bp){bp.style.background='#1e293b';bp.style.borderColor='#38bdf8';bp.innerText='🛣️ Crear Pista';}}activarModoDibujo('linea')">〰️ Trazar Línea</button>
+          <button type="button" id="btn-modo-calle" class="btn-top" style="border-color:#a855f7;" onclick="activarModoDibujo('calle')">🛣️ Agregar Calle</button>
+          <button type="button" id="btn-estudio-orto" class="btn-top" style="border-color:#64748b;" onclick="toggleModoOrtoEstudio()">📐 Recto 90°</button>
+          <button type="button" id="btn-estudio-norte" class="btn-top" style="border-color:#38bdf8;" onclick="toggleRosaNorteEstudio()">🧭 Norte y Escala</button>
+          <button type="button" id="btn-estudio-regla" class="btn-top" style="border-color:#f59e0b;" onclick="toggleModoReglaEstudio()">📏 Regla / Calibrar m²</button>
+          <button type="button" id="btn-girar-norte" class="btn-top" style="display:none;border-color:#f87171;color:#fca5a5;" onclick="girarRosaNorteEstudio(15)">🔄 Girar Norte (+15°)</button>
+          <span style="font-size:0.72rem;color:#94a3b8;margin-left:4px;">💡 Atajo: <b>Ctrl+Z</b> deshace punto/lote</span>
+          <span id="badge-autosave-plano" style="margin-left:auto;font-size:0.72rem;font-weight:800;color:#6ee7b7;"></span></div>
+<div id="panel-flotante-bloque-mz" style="display:none;flex-wrap:wrap;gap:8px;align-items:center;background:#1e1b4b;border:1.5px solid #a855f7;border-radius:12px;padding:8px 12px;margin-bottom:10px;">
+          <span style="font-size:0.74rem;font-weight:900;color:#d8b4fe;">🔄 BLOQUE ACTIVO:</span>
+          <select id="sel-bloque-mz" onchange="seleccionarManzanaBloque(this.value)" style="background:#0f172a;border:1px solid #7c3aed;border-radius:8px;padding:5px 8px;color:#fff;font-size:0.76rem;font-weight:800;"></select>
+          <span style="font-size:0.72rem;color:#c4b5fd;">Arrastra en el mapa o ajusta:</span>
+          <div style="display:inline-flex;gap:3px;">
+            <button type="button" onclick="desplazarManzanaBloque(-3,0)" class="btn-top" style="padding:3px 7px;font-size:0.72rem;">⬅️</button>
+            <button type="button" onclick="desplazarManzanaBloque(0,-3)" class="btn-top" style="padding:3px 7px;font-size:0.72rem;">⬆️</button>
+            <button type="button" onclick="desplazarManzanaBloque(0,3)" class="btn-top" style="padding:3px 7px;font-size:0.72rem;">⬇️</button>
+            <button type="button" onclick="desplazarManzanaBloque(3,0)" class="btn-top" style="padding:3px 7px;font-size:0.72rem;">➡️</button>
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:5px;background:#0f172a;border:1px solid #7c3aed;border-radius:8px;padding:4px 8px;">
+            <span style="font-size:0.72rem;color:#d8b4fe;font-weight:800;">Girar:</span>
+            <button type="button" onclick="rotarManzanaBloque(ESTUDIO_MZ_ANGULO_PREV - 1)" style="background:#312e81;border:0;color:#fff;border-radius:5px;padding:2px 6px;cursor:pointer;font-weight:900;">-1°</button>
+            <input id="rng-rotar-mz" type="range" min="-180" max="180" value="0" oninput="rotarManzanaBloque(this.value)" style="width:95px;cursor:pointer;" />
+            <button type="button" onclick="rotarManzanaBloque(ESTUDIO_MZ_ANGULO_PREV + 1)" style="background:#312e81;border:0;color:#fff;border-radius:5px;padding:2px 6px;cursor:pointer;font-weight:900;">+1°</button>
+            <span id="lbl-rotar-mz" style="font-size:0.74rem;color:#fde047;font-weight:900;min-width:34px;">0°</span>
+          </div>
+          <button type="button" onclick="toggleModoBloqueManzana()" style="margin-left:auto;background:#7c3aed;border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:0.74rem;font-weight:900;cursor:pointer;">✅ Fijar Posición</button>
+        </div>
+                <div id="estado-estudio-plano" style="font-size:0.78rem; color:#7dd3fc; margin-bottom:8px; font-weight:700;">💡 Selecciona una herramienta arriba para comenzar.</div>
+        <div id="panel-editor-lote-txt" style="display:none; background:#0f172a; border:1.5px solid #10b981; border-radius:12px; padding:10px 14px; margin-bottom:10px; flex-wrap:wrap; gap:10px; align-items:center; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+          <strong style="font-size:0.78rem; color:#34d399;">🏷️ Editar Etiqueta Lote:</strong>
+          <input type="text" id="lote-edit-texto" oninput="actualizarPropLoteTxt('etiquetaTxt', this.value)" style="padding:5px 9px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.8rem; width:130px;" />
+          <label style="font-size:0.74rem; color:#cbd5e1;">Tamaño: <input type="range" id="lote-edit-tam" min="8" max="42" value="14" oninput="actualizarPropLoteTxt('tamTxt', Number(this.value))" style="width:75px; vertical-align:middle;" /></label>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Giro: <input type="range" id="lote-edit-ang" min="-180" max="180" value="0" oninput="actualizarPropLoteTxt('angTxt', Number(this.value))" style="width:85px; vertical-align:middle;" /></label>
+          <select id="lote-edit-fuente" onchange="actualizarPropLoteTxt('fuenteTxt', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
+            <option value="sans-serif">Sans Moderna</option>
+            <option value="'Arial Black', sans-serif">Impacto Bold</option>
+            <option value="Georgia, serif">Serif Clásica</option>
+            <option value="monospace">Técnica CAD</option>
+          </select>
+          <select id="lote-edit-efecto" onchange="actualizarPropLoteTxt('efectoTxt', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
+            <option value="limpio">Solo Texto Limpio</option>
+            <option value="contorno">Texto + Contorno</option>
+            <option value="capsula">Cápsula Oscura</option>
+            <option value="blanca">Etiqueta Blanca</option>
+            <option value="oculto">Ocultar Texto</option>
+          </select>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Color: <input type="color" id="lote-edit-color" value="#0f172a" oninput="actualizarPropLoteTxt('colorTxt', this.value)" style="width:28px; height:24px; border:none; background:none; cursor:pointer; vertical-align:middle;" /></label>
+          <button type="button" onclick="cerrarEditorLoteTxt()" style="background:#10b981; color:#fff; border:none; border-radius:7px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer;">✓ Listo</button>
+        </div>
+                <div id="panel-editor-lote-lbl" style="display:none; background:#0f172a; border:1.5px solid #22c55e; border-radius:12px; padding:10px 14px; margin-bottom:10px; flex-wrap:wrap; gap:10px; align-items:center; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+          <strong style="font-size:0.78rem; color:#4ade80;">🏷️ Etiqueta Lote:</strong>
+          <input type="text" id="lote-lbl-texto" oninput="actualizarPropLoteLbl('textoLbl', this.value)" style="padding:5px 9px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.8rem; width:130px;" />
+          <label style="font-size:0.74rem; color:#cbd5e1;">Tamaño: <input type="range" id="lote-lbl-tam" min="8" max="42" value="14" oninput="actualizarPropLoteLbl('tamanoLbl', Number(this.value))" style="width:75px; vertical-align:middle;" /></label>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Giro: <input type="range" id="lote-lbl-ang" min="-180" max="180" value="0" oninput="actualizarPropLoteLbl('anguloLbl', Number(this.value))" style="width:85px; vertical-align:middle;" /></label>
+          <select id="lote-lbl-fuente" onchange="actualizarPropLoteLbl('fuenteLbl', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
+            <option value="sans-serif">Sans Moderna</option>
+            <option value="'Arial Black', sans-serif">Impacto Bold</option>
+            <option value="Georgia, serif">Serif Clásica</option>
+            <option value="monospace">Técnica CAD</option>
+          </select>
+          <select id="lote-lbl-efecto" onchange="actualizarPropLoteLbl('efectoLbl', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
+            <option value="contorno">Texto + Contorno</option>
+            <option value="limpio">Solo Texto Limpio</option>
+            <option value="sombra">Texto + Sombra 3D</option>
+            <option value="capsula">Cápsula Oscura</option>
+          </select>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Color: <input type="color" id="lote-lbl-color" value="#ffffff" oninput="actualizarPropLoteLbl('colorLbl', this.value)" style="width:28px; height:24px; border:none; background:none; cursor:pointer; vertical-align:middle;" /></label>
+          <button type="button" onclick="cerrarEditorLoteLbl()" style="background:#334155; color:#cbd5e1; border:none; border-radius:7px; padding:5px 9px; font-size:0.75rem; font-weight:800; cursor:pointer;">✓ Listo</button>
+        </div>
+        <div id="panel-editor-calle" style="display:none; background:#0f172a; border:1.5px solid #38bdf8; border-radius:12px; padding:10px 14px; margin-bottom:10px; flex-wrap:wrap; gap:10px; align-items:center; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
+          <strong style="font-size:0.78rem; color:#38bdf8;">🛣️ Editar Texto:</strong>
+          <input type="text" id="calle-edit-texto" oninput="actualizarPropCalle('texto', this.value)" style="padding:5px 9px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.8rem; width:160px;" />
+          <label style="font-size:0.74rem; color:#cbd5e1;">Tamaño: <input type="range" id="calle-edit-tam" min="10" max="48" value="15" oninput="actualizarPropCalle('tamano', Number(this.value))" style="width:75px; vertical-align:middle;" /></label>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Giro: <input type="range" id="calle-edit-ang" min="-180" max="180" value="0" oninput="actualizarPropCalle('angulo', Number(this.value))" style="width:85px; vertical-align:middle;" /></label>
+          <select id="calle-edit-fuente" onchange="actualizarPropCalle('fuente', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
+            <option value="sans-serif">Sans Moderna</option>
+            <option value="'Arial Black', sans-serif">Impacto Bold</option>
+            <option value="Georgia, serif">Serif Clásica</option>
+            <option value="monospace">Técnica CAD</option>
+          </select>
+          <select id="calle-edit-efecto" onchange="actualizarPropCalle('efecto', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
+            <option value="capsula">Cápsula Oscura</option>
+            <option value="contorno">Solo Texto + Contorno</option>
+            <option value="sombra">Texto + Sombra 3D</option>
+            <option value="blanca">Etiqueta Blanca</option>
+          </select>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Color: <input type="color" id="calle-edit-color" value="#38bdf8" oninput="actualizarPropCalle('color', this.value)" style="width:28px; height:24px; border:none; background:none; cursor:pointer; vertical-align:middle;" /></label>
+          <button type="button" onclick="eliminarCalleSeleccionada()" style="background:#ef4444; color:#fff; border:none; border-radius:7px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer;">🗑️ Quitar</button>
+          <button type="button" onclick="cerrarEditorCalle()" style="background:#334155; color:#cbd5e1; border:none; border-radius:7px; padding:5px 9px; font-size:0.75rem; font-weight:800; cursor:pointer;">✓ Listo</button>
+        </div>
+        <div style="display:none;" id="old-estado" style="font-size:0.78rem; color:#7dd3fc; margin-bottom:8px; font-weight:700;">💡 Haz clic en cada esquina del lote (las esquinas existentes tienen imán para que no se sobrepongan) y vuelve a hacer clic en el primer punto para cerrarlo.</div>
+        <div style="position:relative; width:100%; max-height:540px; overflow:auto; border:1.5px solid #334155; border-radius:14px; background:#090f1d;">
+          <canvas id="canvas-estudio-plano" width="1400" height="900" style="display:block; width:100%; height:auto; transform-origin:0 0; cursor:crosshair;"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script>document.write('<script src="configurar.js?v=20261212flt' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="admin-saas.js?v=' + Date.now() + '"><\/script>');</script>
+  <script src="activacion-unica.js?v=1"></script>
+</body>
+</html>

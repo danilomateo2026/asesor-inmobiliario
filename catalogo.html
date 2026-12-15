@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nombre del Asesor — Portafolio Inmobiliario Exclusivo</title>
+  <script>document.write('<script src="PROYECTOS_INDEX.js?t=' + Date.now() + '"><\/script>');</script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #040812; background-image: radial-gradient(circle at 18% 12%, rgba(2, 132, 199, 0.24) 0%, transparent 42%), radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.16) 0%, transparent 44%), radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.12) 0%, transparent 50%), linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px; color: #f8fafc; min-height: 100vh; overflow-x: hidden; }
+    .bg-glow { position: fixed; top: -140px; left: 50%; transform: translateX(-50%); width: 1050px; height: 540px; background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.26) 0%, rgba(16, 185, 129, 0.12) 48%, transparent 74%); filter: blur(18px); pointer-events: none; z-index: 0; }
+    header { position: sticky; top: 0; z-index: 100; background: rgba(7, 13, 25, 0.88); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(56, 189, 248, 0.22); padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .perfil { display: flex; align-items: center; gap: 13px; }
+    .perfil-foto { width: 54px; height: 54px; border-radius: 14px; background: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(56, 189, 248, 0.65); box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25); flex-shrink: 0; }
+    .perfil-foto img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.45); }
+    .perfil-tit { font-size: 1.08rem; font-weight: 900; color: #fff; }
+    .perfil-sub { font-size: 0.72rem; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.07em; }
+    .hdr-acciones { display: flex; align-items: center; gap: 8px; }
+    .btn-portal { background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(125,211,252,0.28); padding: 8px 13px; border-radius: 10px; font-size: 0.76rem; font-weight: 800; text-decoration: none; transition: all 0.2s; }
+    .btn-portal:hover { background: #0284c7; color: #fff; border-color: #7dd3fc; }
+    .hero { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 36px 18px 18px; text-align: center; }
+    .pill-top { display: inline-flex; align-items: center; gap: 7px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.38); color: #7dd3fc; padding: 6px 15px; border-radius: 99px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(1.65rem, 3.6vw, 2.65rem); font-weight: 900; line-height: 1.15; color: #fff; margin-bottom: 12px; letter-spacing: -0.01em; }
+    .hero h1 span { background: linear-gradient(90deg, #38bdf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 0.98rem; color: #94a3b8; max-width: 650px; margin: 0 auto 20px; line-height: 1.5; }
+    .stats-hero { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat-pill { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 10px 18px; display: flex; align-items: center; gap: 10px; }
+    .stat-num { font-size: 1.15rem; font-weight: 900; color: #4ade80; }
+    .stat-lbl { font-size: 0.76rem; color: #cbd5e1; font-weight: 700; text-align: left; line-height: 1.2; }
+    .badge-colega { display: none; margin: 12px auto 0; background: linear-gradient(135deg, rgba(6,78,59,0.9), rgba(4,120,87,0.85)); border: 1px solid #34d399; color: #ecfdf5; padding: 8px 16px; border-radius: 99px; font-size: 0.82rem; font-weight: 800; width: fit-content; box-shadow: 0 6px 20px rgba(16,185,129,0.25); }
+    .filtros-cat { position: relative; z-index: 1; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px auto 6px; padding: 0 16px; }
+    .chip-cat { background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); padding: 8px 16px; border-radius: 99px; font-size: 0.8rem; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+    .chip-cat.activo { background: linear-gradient(135deg, #0369a1, #0284c7); color: #fff; border-color: #7dd3fc; box-shadow: 0 4px 14px rgba(2,132,199,0.4); }
+    .grid-proyectos { position: relative; z-index: 1; max-width: 1160px; margin: 24px auto 0; padding: 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(345px, 1fr)); gap: 22px; }
+    .card-proy { background: linear-gradient(160deg, #0f172a 0%, #131f35 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.55); display: flex; flex-direction: column; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+    .card-proy:hover { transform: translateY(-6px); border-color: #38bdf8; box-shadow: 0 24px 48px rgba(2,132,199,0.28); }
+    .card-portada { position: relative; height: 215px; background: #0b1221; overflow: hidden; }
+    .card-portada img.bg-terreno { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+    .card-proy:hover .card-portada img.bg-terreno { transform: scale(1.06); }
+    .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,23,42,0.98) 6%, rgba(15,23,42,0.2) 60%, rgba(15,23,42,0.45) 100%); }
+    .tag-tipo { position: absolute; top: 13px; left: 13px; background: rgba(11, 18, 33, 0.9); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.5); padding: 5px 11px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tag-urgencia { position: absolute; top: 13px; right: 13px; background: linear-gradient(135deg, #b45309, #d97706); color: #fff; border: 1px solid rgba(253, 224, 71, 0.6); padding: 5px 11px; border-radius: 99px; font-size: 0.72rem; font-weight: 900; box-shadow: 0 4px 12px rgba(217,119,6,0.4); }
+    .portada-bottom { position: absolute; bottom: 12px; left: 14px; right: 14px; display: flex; align-items: center; gap: 11px; }
+    .logo-inmob { width: 48px; height: 48px; border-radius: 13px; background: #fff; padding: 3px; object-fit: contain; box-shadow: 0 4px 12px rgba(0,0,0,0.5); flex-shrink: 0; }
+    .card-emp { font-size: 0.7rem; font-weight: 800; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-tit { font-size: 1.22rem; font-weight: 900; color: #fff; line-height: 1.2; }
+    .card-body { padding: 16px 18px 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 14px; }
+    .chips-beneficios { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-ben { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); color: #bae6fd; font-size: 0.71rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; }
+    .progreso-box { background: rgba(11, 18, 33, 0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 12px; }
+    .progreso-hdr { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; margin-bottom: 6px; }
+    .progreso-bar { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .progreso-fill { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); border-radius: 99px; }
+    .card-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(74, 222, 128, 0.22); border-radius: 13px; padding: 11px 13px; }
+    .meta-lbl { font-size: 0.69rem; color: #94a3b8; font-weight: 700; display: block; margin-bottom: 2px; }
+    .meta-val { font-size: 1.05rem; font-weight: 900; color: #4ade80; }
+    .card-btns { display: grid; grid-template-columns: 1fr auto; gap: 9px; }
+    .btn-ver-plano { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%); color: #fff; text-decoration: none; padding: 12px 14px; border-radius: 12px; font-weight: 900; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border: 1px solid rgba(186, 230, 253, 0.55); box-shadow: 0 6px 18px rgba(14, 165, 233, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); text-shadow: 0 1px 2px rgba(0,0,0,0.35); transition: transform 0.15s, filter 0.2s; }
+    .btn-ver-plano:hover { filter: brightness(1.1); }
+    .card-tela-lanzamiento::before, .card-tela-lanzamiento::after { content: none !important; display: none !important; }
+    .btn-wsp-card { background: linear-gradient(135deg, #16a34a 0%, #22c55e 65%, #4ade80 100%); color: #fff; text-decoration: none; padding: 12px 14px; border-radius: 12px; font-weight: 900; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border: 1px solid rgba(187, 247, 208, 0.55); box-shadow: 0 6px 18px rgba(34, 197, 94, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35); text-shadow: 0 1px 2px rgba(0,0,0,0.35); transition: transform 0.15s, filter 0.2s; }
+    .banner-cierre { position: relative; z-index: 1; max-width: 1124px; margin: 38px auto 0; padding: 0 18px; }
+    .banner-inner { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 22px; padding: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+    .banner-inner h3 { font-size: 1.15rem; font-weight: 900; color: #fff; margin-bottom: 4px; }
+    .banner-inner p { font-size: 0.85rem; color: #94a3b8; }
+    @media (max-width: 640px) {
+      header { padding: 10px 14px; flex-wrap: nowrap; gap: 8px; }
+      .perfil { gap: 9px; min-width: 0; flex: 1; }
+      .perfil-foto { width: 42px; height: 42px; border-radius: 11px; }
+      .perfil-tit { font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .perfil-sub { font-size: 0.62rem; letter-spacing: 0.04em; line-height: 1.15; }
+      .hdr-acciones { flex-shrink: 0; }
+      .btn-portal { padding: 7px 10px; font-size: 0.72rem; border-radius: 9px; white-space: nowrap; }
+      .hero { padding: 18px 14px 10px; }
+      .pill-top { font-size: 0.66rem; padding: 5px 11px; margin-bottom: 10px; }
+      .hero h1 { font-size: 1.48rem; line-height: 1.18; margin-bottom: 8px; }
+      .hero p { font-size: 0.84rem; margin-bottom: 14px; line-height: 1.42; }
+      .stats-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+      .stat-pill { flex-direction: column; justify-content: center; text-align: center; padding: 8px 4px; gap: 3px; border-radius: 11px; }
+      .stat-num { font-size: 1.05rem; }
+      .stat-lbl { font-size: 0.64rem; text-align: center; line-height: 1.15; }
+    }
+  
+    input, select, textarea { font-size: max(16px, 1em); }
+  </style>
+  <script src="MARCA_ASESOR.js?v=1"></script>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <header>
+    <div class="perfil">
+      <div class="perfil-foto" id="perfil-foto-box"><img id="perfil-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e293b'/%3E%3Ctext x='32' y='41' font-size='26' text-anchor='middle' fill='%2338bdf8'%3E🏢%3C/text%3E%3C/svg%3E" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%27http://w3.org viewBox=%270 0 64 64%27><rect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%231e293b%27/><text x=%2732%27 y=%2740%27 font-size=%2726%27 text-anchor=%27middle%27 fill=%27%2338bdf8%27>🏢</text></svg>'" alt="Asesor" /></div>
+      <div><div class="perfil-tit" id="perfil-nombre">Nombre del Asesor</div><div class="perfil-sub" id="perfil-sub">Asesor Inmobiliario — Portafolio Oficial</div></div>
+    </div>
+    <div class="hdr-acciones" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <a id="btn-wsp-header-cat" href="https://wa.me" target="_blank" class="btn-portal" style="background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;border-color:#86efac;text-decoration:none;">💬 WhatsApp</a>
+      <button type="button" class="btn-portal" id="btn-compartir-cat" onclick="compartirEnlaceCatalogo()" style="background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;border-color:#7dd3fc;cursor:pointer;">🔗 Compartir Link</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="pill-top">✨ Construye hoy tu mejor inversión.</div>
+    <h1>Invierte con seguridad en <span>Lotes, Terrenos y Departamentos</span></h1>
+    <p>Explora nuestros planos interactivos, verifica qué unidades siguen libres al segundo y separa tu propiedad con respaldo legal.</p>
+    <div class="stats-hero">
+      <div class="stat-pill"><span class="stat-num" id="stat-proys">1</span><span class="stat-lbl">Proyectos<br/>Activos</span></div>
+      <div class="stat-pill"><span class="stat-num" id="stat-disp">0</span><span class="stat-lbl">Unidades<br/>Disponibles Hoy</span></div>
+      <div class="stat-pill"><span class="stat-num" style="color:#38bdf8;">100%</span><span class="stat-lbl">Documentación<br/>Verificada</span></div>
+    </div>
+    <div id="badge-asesor-cat" class="badge-colega"></div>
+  </section>
+  <div class="filtros-cat">
+    <button type="button" class="chip-cat activo" onclick="filtrarCatalogo('TODOS', this)">Todos los proyectos</button>
+    <button type="button" class="chip-cat" onclick="filtrarCatalogo('Lote', this)">🏡 Lotes</button>
+    <button type="button" class="chip-cat" onclick="filtrarCatalogo('Terreno', this)">🌾 Terrenos</button>
+    <button type="button" class="chip-cat" onclick="filtrarCatalogo('Departamento', this)">🏢 Departamentos</button>
+  </div>
+  <main id="grid-proyectos" class="grid-proyectos"></main>
+  <section class="banner-cierre">
+    <div class="banner-inner">
+      <div>
+        <h3>¿Buscas un metraje especial o financiamiento directo?</h3>
+        <p>Agenda una visita guiada al proyecto o solicita tu proforma personalizada sin compromiso.</p>
+      </div>
+      <a id="btn-wsp-general" class="btn-wsp-card" href="#" style="padding:13px 20px; font-size:0.9rem;">💬 Hablar con un Asesor Ahora</a>
+    </div>
+  </section>
+  <script>
+    const paramsUrl = new URLSearchParams(window.location.search);
+    if (paramsUrl.get("asesor")) localStorage.setItem("arcocasas_ref_asesor", paramsUrl.get("asesor"));
+    if (paramsUrl.get("tel")) localStorage.setItem("arcocasas_ref_tel", paramsUrl.get("tel"));
+    const asesorParam = paramsUrl.get("asesor") || localStorage.getItem("arcocasas_ref_asesor") || "";
+    const telParam = paramsUrl.get("tel") || localStorage.getItem("arcocasas_ref_tel") || "";
+    
+    const _cliUrlCat = (paramsUrl.get("cliente") || paramsUrl.get("empresa") || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    if (_cliUrlCat) { try { sessionStorage.setItem("arcocasas_cliente_saas", _cliUrlCat); } catch (e) {} }
+    const CLIENTE_SAAS_ACTIVO = _cliUrlCat || (function(){ try { return sessionStorage.getItem("arcocasas_cliente_saas") || ""; } catch (e) { return ""; } })();
+    const _esCliSaasCat = Boolean(CLIENTE_SAAS_ACTIVO);
+    const _logoInmDef = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="80" height="80"><rect width="80" height="80" rx="18" fill="#1e293b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="800" font-size="28">IN</text></svg>');
+    const MP = (!_esCliSaasCat && typeof MARCA_PERSONAL !== "undefined")
+      ? MARCA_PERSONAL
+      : { nombreAsesor: _esCliSaasCat ? CLIENTE_SAAS_ACTIVO.replace(/-/g, " ").toUpperCase() : "Inmobiliaria", subtituloAsesor: "Portafolio Inmobiliario Oficial", sloganCatalogo: "Separa tu propiedad con respaldo legal.", logoAsesor: _logoInmDef, whatsappAsesor: "" };
+    if (!asesorParam) {
+      document.getElementById("perfil-nombre").innerText = MP.nombreAsesor;
+      document.getElementById("perfil-sub").innerText = MP.subtituloAsesor;
+      const pImg = document.getElementById("perfil-img");
+      pImg.onerror = function(){ this.onerror = null; this.src = _logoInmDef; };
+      pImg.src = MP.logoAsesor || _logoInmDef;
+      document.title = MP.nombreAsesor + " — Portafolio Inmobiliario";
+      const pill = document.querySelector(".pill-top");
+      if (pill) pill.innerText = "✨ " + MP.sloganCatalogo;
+    }
+
+    if (asesorParam) {
+      document.getElementById("perfil-nombre").innerText = asesorParam;
+      document.getElementById("perfil-sub").innerText = "Asesor Inmobiliario — Portafolio Oficial";
+      document.title = asesorParam + " — Portafolio Inmobiliario";
+      const iniciales = asesorParam.trim().split(/\s+/).slice(0, 2).map(p => p[0] ? p[0].toUpperCase() : "").join("");
+      const boxFoto = document.getElementById("perfil-foto-box");
+      if (boxFoto && iniciales) {
+        boxFoto.style.background = "linear-gradient(135deg, #0284c7, #10b981)";
+        boxFoto.innerHTML = '<span style="color:#fff;font-weight:900;font-size:1.25rem;letter-spacing:0.04em;">' + iniciales + '</span>';
+      }
+      const b = document.getElementById("badge-asesor-cat");
+      b.style.display = "block";
+      b.innerText = "🧑‍💼 Atención directa con: " + asesorParam + (telParam ? " • WhatsApp: +" + telParam.replace(/[^0-9]/g, "") : "");
+    }
+
+    async function compartirEnlaceCatalogo() {
+      const urlActual = window.location.href;
+      const titulo = (asesorParam || MP.nombreAsesor || "Portafolio") + " — Portafolio Inmobiliario";
+      if (navigator.share) {
+        try { await navigator.share({ title: titulo, text: "Explora nuestros lotes, terrenos y departamentos en tiempo real:", url: urlActual }); return; } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(urlActual);
+        const btn = document.getElementById("btn-compartir-cat");
+        const orig = btn.innerText;
+        btn.innerText = "✅ ¡Link Copiado!";
+        setTimeout(() => { btn.innerText = orig; }, 2200);
+      } catch (e) {
+        prompt("Copia este enlace para compartir:", urlActual);
+      }
+    }
+    const listaSub = (!_esCliSaasCat && typeof LISTA_SUBPROYECTOS !== "undefined" && Array.isArray(LISTA_SUBPROYECTOS)) ? LISTA_SUBPROYECTOS : [];
+    const tarjetasCargadas = [];
+
+    async function leerConfigTexto(ruta) {
+      try {
+        const res = await fetch(ruta + "?t=" + Date.now());
+        if (!res.ok) return {};
+        const txt = await res.text();
+        return (new Function(txt + "\nreturn typeof PROYECTO !== \"undefined\" ? PROYECTO : {};"))();
+      } catch (e) { return {}; }
+    }
+
+    async function fetchConTimeout(url, ms = 2200) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), ms);
+      try { return await fetch(url, { signal: ctrl.signal }); }
+      finally { clearTimeout(id); }
+    }
+
+    function construirTarjetaProyecto(item, cfg, lotes, telDefecto) {
+      const ruta = item.carpeta.replace(/\/+$/, "") + "/";
+      const disp = lotes.filter(x => String(x.estado || "DISPONIBLE").trim().toUpperCase() === "DISPONIBLE");
+      const colocados = lotes.length - disp.length;
+      const pctVendido = lotes.length > 0 ? Math.round((colocados / lotes.length) * 100) : 0;
+      const precios = disp.map(x => Number(x.precio) || 0).filter(n => n > 0);
+      const desde = precios.length > 0 ? "S/ " + Math.min.apply(null, precios).toLocaleString("es-PE") : "Consultar";
+      const sepMonto = (cfg.estilos && cfg.estilos.montoSeparacion) ? Number(cfg.estilos.montoSeparacion) : 500;
+      const tipo = cfg.tipoInmueble || "Lote";
+      const est = cfg.estilos || {};
+      const bens = [est.garantia1, est.garantia2, est.garantia3].filter(Boolean);
+      const q = new URLSearchParams({ proyecto: item.id });
+      if (asesorParam) q.set("asesor", asesorParam);
+      if (telParam) q.set("tel", telParam);
+      const tel = (telParam || cfg.numeroWhatsapp || telDefecto).replace(/[^0-9]/g, "");
+      const telF = tel.startsWith("51") ? tel : "51" + tel;
+      const urlWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=" + encodeURIComponent("Hola, vi el portafolio de Nombre del Asesor y deseo información sobre " + (cfg.nombreProyecto || item.nombre) + ".");
+      const tipoLower = tipo.toLowerCase();
+      const textoUrgencia = "🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles");
+      const textoAvance = pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")";
+      return {
+        dispCount: disp.length,
+        tipo,
+        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + ruta + (cfg.imagenTerreno || "terreno.jpg") + '" onerror="this.src=\'' + ruta + 'terreno.jpg\'" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia">' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ruta + (cfg.logoEmpresa || "logo.png") + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + (cfg.nombreEmpresa || "Portafolio Inmobiliario") + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="mapa.html?' + q.toString() + '">🗺️ Ver Plano</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
+      };
+    }
+
+    async function iniciarCatalogo() {
+      let telDefecto = telParam || "51900000000";
+      const configs = await Promise.all(listaSub.map(item => leerConfigTexto(item.carpeta.replace(/\/+$/, "") + "/CONFIGURACION.js")));
+
+      const pintarTodo = (listaLotesPorProy) => {
+        tarjetasCargadas.length = 0;
+        let totalDispGlobal = 0;
+        listaSub.forEach((item, idx) => {
+          const cfg = configs[idx] || {};
+          if (!telParam && cfg.numeroWhatsapp) telDefecto = cfg.numeroWhatsapp;
+          const card = construirTarjetaProyecto(item, cfg, listaLotesPorProy[idx] || [], telDefecto);
+          totalDispGlobal += card.dispCount;
+          tarjetasCargadas.push(card);
+        });
+        document.getElementById("stat-proys").innerText = listaSub.length;
+        document.getElementById("stat-disp").innerText = totalDispGlobal;
+        const tGen = String(telDefecto).replace(/[^0-9]/g, "");
+        const tGenF = tGen.startsWith("51") ? tGen : "51" + tGen;
+        document.getElementById("btn-wsp-general").href = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + tGenF + "&text=" + encodeURIComponent("Hola " + (MP.nombreAsesor || "Asesor") + ", vi tu portafolio inmobiliario y quisiera asesoría personalizada.");
+        const filtroActual = (document.querySelector(".chip-cat.activo")?.getAttribute("data-filtro")) || window._filtroCatalogoActivo || "TODOS";
+        renderizarTarjetas(filtroActual);
+      };
+
+      const lotesBasePorProy = configs.map(cfg => Array.isArray(cfg.inventarioLotes) ? cfg.inventarioLotes.filter(x => x && typeof x === "object") : []);
+      const aplicarOpsLocales = (listaLotes, proyId) => {
+        try {
+          const ops = JSON.parse(localStorage.getItem("arcocasas_operaciones_asesores") || "[]");
+          if (!Array.isArray(ops) || !ops.length) return listaLotes;
+          const mapOps = new Map();
+          ops.forEach(op => {
+            if (!op || !op.loteId) return;
+            if (op.proyectoId && proyId && op.proyectoId !== proyId) return;
+            mapOps.set(String(op.loteId).trim().toUpperCase(), op);
+          });
+          if (!mapOps.size) return listaLotes;
+          return listaLotes.map(it => {
+            const k = String(it.id || it.lote || it.codigo || "").trim().toUpperCase();
+            const op = mapOps.get(k);
+            return op ? Object.assign({}, it, { estado: op.estado || it.estado }) : it;
+          });
+        } catch (_) { return listaLotes; }
+      };
+
+      pintarTodo(lotesBasePorProy.map((l, i) => aplicarOpsLocales(l, listaSub[i]?.id)));
+
+      let _syncCatEnCurso = false;
+      const sincronizarInventarioCatalogo = async () => {
+        if (_syncCatEnCurso) return;
+        _syncCatEnCurso = true;
+        try {
+          const lotesActualizados = await Promise.all(listaSub.map(async (item, idx) => {
+            const cfg = configs[idx] || {};
+            const baseLotes = lotesBasePorProy[idx];
+            if (!cfg.urlFirebase || !cfg.urlFirebase.startsWith("http")) return aplicarOpsLocales(baseLotes, item.id);
+            try {
+              const r = await fetchConTimeout(cfg.urlFirebase.replace(/\/+$/, "") + "/inmobiliaria/" + item.id + "/lotes.json?t=" + Date.now(), 2200);
+              if (!r.ok) return aplicarOpsLocales(baseLotes, item.id);
+              const d = await r.json();
+              const raw = d && d.lotes ? d.lotes : d;
+              const fbLotes = raw ? (Array.isArray(raw) ? raw : Object.values(raw)).filter(x => x && typeof x === "object") : [];
+              if (!fbLotes.length) return aplicarOpsLocales(baseLotes, item.id);
+              if (!baseLotes.length) return aplicarOpsLocales(fbLotes, item.id);
+              const mapaFb = new Map();
+              fbLotes.forEach(x => { const k = String(x.id || x.lote || x.codigo || "").trim().toUpperCase(); if (k) mapaFb.set(k, x); });
+              const merged = baseLotes.map(b => {
+                const k = String(b.id || b.lote || b.codigo || "").trim().toUpperCase();
+                return (k && mapaFb.has(k)) ? Object.assign({}, b, mapaFb.get(k)) : b;
+              });
+              fbLotes.forEach(x => {
+                const k = String(x.id || x.lote || x.codigo || "").trim().toUpperCase();
+                if (k && !merged.some(b => String(b.id || b.lote || b.codigo || "").trim().toUpperCase() === k)) merged.push(x);
+              });
+              return aplicarOpsLocales(merged, item.id);
+            } catch (_) { return aplicarOpsLocales(baseLotes, item.id); }
+          }));
+          pintarTodo(lotesActualizados);
+        } finally { _syncCatEnCurso = false; }
+      };
+
+      await sincronizarInventarioCatalogo();
+      window.addEventListener("storage", (ev) => {
+        if (!ev.key || ev.key === "arcocasas_operaciones_asesores" || ev.key.startsWith("arcocasas_")) {
+          sincronizarInventarioCatalogo();
+        }
+      });
+      setInterval(() => { if (!document.hidden) sincronizarInventarioCatalogo(); }, 8000);
+    }
+
+    function construirTarjetasTelaLanzamiento(cantidad) {
+      const telClean = String(telParam || MP.whatsappAsesor || (window.CFG && CFG.numeroWhatsapp) || "").replace(/\D/g, "");
+      const telWsp = telClean ? (telClean.startsWith("51") ? telClean : "51" + telClean) : "";
+      const etapas = [
+        { badge: "PRÓXIMO LANZAMIENTO", titulo: "Proyecto Residencial — Etapa I", desc: "Lotes urbanos con proyección de alta plusvalía y servicios básicos." },
+        { badge: "PREVENTA EXCLUSIVA", titulo: "Proyecto Campestre & Vivienda", desc: "Ubicación estratégica con facilidades de pago directo y título." },
+        { badge: "LISTA PRIORITARIA VIP", titulo: "Nuevo Desarrollo Inmobiliario", desc: "Regístrate hoy para ser el primero en elegir ubicación en el próximo lanzamiento." }
+      ];
+      const totalMostrar = Math.max(1, Number(cantidad) || 1);
+      const sel = [];
+      for (let i = 0; i < totalMostrar; i++) sel.push(etapas[i % etapas.length]);
+      return sel.map((et) => {
+        const msg = encodeURIComponent("Hola, vi el anuncio de *" + et.titulo + "* en su portafolio. Quiero ser el primero en enterarme y dejar mis datos para recibir información de preventa.");
+        const hrefWsp = telWsp ? (["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telWsp + "&text=" + msg) : "#";
+        const onclickWsp = telWsp ? "" : ' onclick="event.preventDefault();alert(\'Aún no se ha configurado el número de WhatsApp comercial de esta empresa.\');"';
+        return '<div class="card-tela-lanzamiento" style="position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(56,189,248,.35);background:#0f172a;min-height:380px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 18px 40px rgba(0,0,0,.55);">'
+          + '<div style="padding:20px;opacity:.18;filter:blur(4px);pointer-events:none;user-select:none;">'
+          + '<div style="height:150px;border-radius:14px;background:linear-gradient(135deg,#1e293b,#334155);margin-bottom:16px;"></div>'
+          + '<div style="height:20px;width:72%;background:#475569;border-radius:6px;margin-bottom:10px;"></div>'
+          + '<div style="height:14px;width:90%;background:#334155;border-radius:6px;margin-bottom:18px;"></div>'
+          + '<div style="height:40px;width:100%;background:#1e293b;border-radius:10px;"></div>'
+          + '</div>'
+          + '<div style="position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(11,18,33,.88),rgba(11,18,33,.88) 14px,rgba(23,37,64,.92) 14px,rgba(23,37,64,.92) 28px);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 22px;border:1px dashed rgba(56,189,248,.45);border-radius:22px;">'
+          + '<span style="background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.45);color:#38bdf8;font-size:11px;font-weight:800;letter-spacing:.9px;padding:5px 13px;border-radius:999px;margin-bottom:14px;">' + et.badge + '</span>'
+          + '<div style="font-size:38px;margin-bottom:10px;">🚧</div>'
+          + '<h3 style="margin:0 0 8px;font-size:19px;font-weight:900;color:#f8fafc;line-height:1.25;">Proyecto nuevo en camino</h3>'
+          + '<p style="margin:0 0 18px;font-size:13px;color:#cbd5e1;line-height:1.5;max-width:275px;"><b>Sé el primero en enterarte.</b> ' + et.desc + '</p>'
+          + '<a href="' + hrefWsp + '" target="_blank" rel="noopener"' + onclickWsp + ' style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#052e16;font-weight:900;font-size:13.5px;padding:12px 18px;border-radius:12px;text-decoration:none;box-shadow:0 8px 22px rgba(34,197,94,.35);width:100%;max-width:255px;">📲 Dejar mis datos por WhatsApp</a>'
+          + '</div></div>';
+      }).join("");
+    }
+
+    function renderizarTarjetas(filtro) {
+      const grid = document.getElementById("grid-proyectos");
+      const lista = filtro === "TODOS" ? tarjetasCargadas : tarjetasCargadas.filter(t => t.tipo === filtro);
+      const realesHtml = lista.map(t => t.html).join("");
+      const faltanTelas = Math.max(1, 3 - tarjetasCargadas.length);
+      const telasHtml = (filtro === "TODOS" || !lista.length) ? construirTarjetasTelaLanzamiento(faltanTelas) : "";
+      grid.innerHTML = realesHtml + telasHtml;
+    }
+
+    function filtrarCatalogo(tipo, btn) {
+      window._filtroCatalogoActivo = tipo;
+      document.querySelectorAll(".chip-cat").forEach(b => b.classList.remove("activo"));
+      btn.classList.add("activo");
+      renderizarTarjetas(tipo);
+    }
+
+    iniciarCatalogo();
+  
+window.compartirEnlaceCatalogo = function() {
+  const nom = (typeof asesorParam !== "undefined" && asesorParam || (typeof MP !== "undefined" && MP.nombreAsesor) || "Asesor Inmobiliario").trim();
+  const telRaw = ((typeof telParam !== "undefined" && telParam) || (typeof MP !== "undefined" && MP.whatsappAsesor) || "").replace(/\D/g, "");
+  const tel = telRaw ? (telRaw.startsWith("51") ? telRaw : "51" + telRaw) : "";
+  const base = window.location.href.split("?")[0].replace("catalogo-asesor.html", "catalogo.html");
+  const q = new URLSearchParams();
+  if (nom) q.set("asesor", nom);
+  if (tel) q.set("tel", tel);
+  const url = q.toString() ? `${base}?${q.toString()}` : base;
+  let m = document.getElementById("modal-compartir-cat");
+  if (!m) { m = document.createElement("div"); m.id = "modal-compartir-cat"; m.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.82);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;"; m.onclick = e => { if (e.target === m) m.style.display = "none"; }; document.body.appendChild(m); }
+  const qr = "https://api." + "qrserver" + ".com/" + "v1" + "/" + "create-qr-code" + "/?size=260x260&margin=6&data=" + encodeURIComponent(url);
+  m.innerHTML = `<div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;max-width:400px;width:100%;padding:18px;color:#fff;font-family:system-ui,sans-serif;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong>🏢 Enviar Portafolio al Cliente</strong><button type="button" onclick="document.getElementById('modal-compartir-cat').style.display='none'" style="background:#1e293b;border:0;color:#fff;border-radius:8px;padding:4px 9px;cursor:pointer;">✕</button></div><div style="background:#fff;border-radius:12px;padding:8px;text-align:center;margin-bottom:10px;"><img src="${qr}" style="width:140px;height:140px;display:block;margin:0 auto 4px;" /><div style="color:#0f172a;font-weight:900;font-size:0.84rem;">${nom}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"><input id="cat-cli-nom" placeholder="Nombre cliente (opc.)" style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;color:#fff;font-size:0.76rem;" /><input id="cat-cli-tel" type="tel" placeholder="Celular cliente (opc.)" style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;color:#fff;font-size:0.76rem;" /></div><div style="display:flex;gap:6px;margin-bottom:10px;"><input readonly value="${url}" style="flex:1;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:7px;color:#94a3b8;font-size:0.71rem;" /><button type="button" onclick="navigator.clipboard.writeText('${url}');this.innerText='✅'" style="padding:7px 11px;border-radius:8px;border:0;background:#38bdf8;color:#082f49;font-weight:900;cursor:pointer;">📋</button></div><button type="button" id="cat-btn-wa-cli" style="width:100%;padding:11px;border-radius:10px;border:0;background:#16a34a;color:#fff;font-weight:900;font-size:0.85rem;cursor:pointer;">💬 Enviar por WhatsApp al Cliente</button></div>`;
+  document.getElementById("cat-btn-wa-cli").onclick = () => {
+    const cNom = (document.getElementById("cat-cli-nom")?.value || "").trim();
+    let cTel = (document.getElementById("cat-cli-tel")?.value || "").replace(/\D/g, "");
+    if (cTel.length === 9) cTel = "51" + cTel;
+    const msg = encodeURIComponent(`${cNom ? "Hola *" + cNom + "* 👋" : "Hola 👋"} Soy *${nom}*, tu asesor inmobiliario. Revisa mi portafolio oficial con planos interactivos y cuotas en vivo:\n👉 ${url}`);
+    const baseWa = "https://api." + "whatsapp" + ".com/send?";
+    window.open(cTel ? `${baseWa}phone=${cTel}&text=${msg}` : `${baseWa}text=${msg}`, "_blank", "noopener");
+  };
+  m.style.display = "flex";
+};
+
+  
+(function aplicarFotoAsesorCatalogo() {
+  const f = localStorage.getItem("arcocasas_foto_asesor");
+  const img = document.getElementById("perfil-img");
+  if (f && img) img.src = f;
+})();
+
+  </script>
+
+<script>
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    // 1. Conectar logo real en header si existe logo-gerente.png o logo.png
+    const boxFoto = document.getElementById("perfil-foto-box");
+    const rutaLogo = (typeof MARCA_ASESOR !== "undefined" && MARCA_ASESOR.logo) ? MARCA_ASESOR.logo : "logo-gerente.png";
+    if (boxFoto) {
+      boxFoto.innerHTML = `<img src="${rutaLogo}?v=${Date.now()}" onerror="this.onerror=null;this.src='logo.png';" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#fff;" alt="Asesor" />`;
+    }
+
+    // 2. Conectar botón WhatsApp del header y hacer clicable la pastilla de atención directa
+    const telRaw = (typeof MARCA_ASESOR !== "undefined" && MARCA_ASESOR.whatsapp) ? String(MARCA_ASESOR.whatsapp).replace(/\D/g, "") : "51999999999";
+    const numWsp = telRaw.startsWith("51") ? telRaw : "51" + telRaw;
+    const saludo = (typeof MARCA_ASESOR !== "undefined" && MARCA_ASESOR.saludoWhatsapp) ? MARCA_ASESOR.saludoWhatsapp : "Hola, vi tu portafolio oficial y deseo información sobre los lotes disponibles.";
+    const urlWsp = "https://wa.me" + String.fromCharCode(47) + numWsp + "?text=" + encodeURIComponent(saludo);
+
+    const btnHdrWsp = document.getElementById("btn-wsp-header-cat");
+    if (btnHdrWsp) btnHdrWsp.href = urlWsp;
+
+    const badgeAsesor = document.getElementById("badge-asesor-cat");
+    if (badgeAsesor && badgeAsesor.innerText.trim()) {
+      badgeAsesor.style.cursor = "pointer";
+      badgeAsesor.title = "Haz clic para escribir por WhatsApp";
+      badgeAsesor.onclick = () => window.open(urlWsp, "_blank");
+    }
+
+    // 3. Mejorar dinámicamente las tarjetas cada vez que pintarTodo() las renderice o actualice desde Firebase
+    const enriquecerTarjetasCat = () => {
+      const grid = document.getElementById("grid-proyectos");
+      if (!grid) return;
+      Array.from(grid.children).forEach(card => {
+        // Convertir "0 lotes disponibles" en "🔥 100% VENDIDO"
+        card.querySelectorAll("*").forEach(el => {
+          if (el.children.length === 0 && /0\s+lotes?\s+disponibles?/i.test(el.textContent)) {
+            el.textContent = "🔥 100% VENDIDO";
+            el.style.background = "linear-gradient(135deg,#dc2626,#b91c1c)";
+            el.style.color = "#ffffff";
+          }
+        });
+        if (!card.querySelector(".cta-card-plano")) {
+          if (card.classList && card.classList.contains("card-tela-lanzamiento")) return;
+          const pie = document.createElement("div");
+          pie.className = "cta-card-plano";
+          pie.style.cssText = "margin-top:14px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.18);display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:800;color:#38bdf8;";
+          pie.innerHTML = '<span>📍 Plano Interactivo 24/7</span><span>Ver Lotes →</span>';
+          const cuerpo = card.lastElementChild || card;
+          cuerpo.appendChild(pie);
+        }
+      });
+    };
+    enriquecerTarjetasCat();
+    const gridObs = document.getElementById("grid-proyectos");
+    if (gridObs && !gridObs.dataset.obsOk) {
+      gridObs.dataset.obsOk = "1";
+      new MutationObserver(() => enriquecerTarjetasCat()).observe(gridObs, { childList: true });
+    }
+  }, 350);
+});
+</script>
+</body>
+</html>
