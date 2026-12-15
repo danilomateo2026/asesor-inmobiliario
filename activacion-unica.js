@@ -30,7 +30,7 @@
     const guardado = JSON.parse(localStorage.getItem(KEY_LOCAL) || "null");
     const cfgUrl = (window.PROYECTO && window.PROYECTO.urlFirebase) || (guardado && guardado.firebaseUrl) || "";
 
-    if (guardado && guardado.codigo && guardado.deviceId === devId) {
+    if (guardado && guardado.codigo && guardado.deviceId === devId && guardado.firebaseUrl) { return; } if (false) {
       if (!cfgUrl) return;
       try {
         const urlCheck = (guardado && guardado.firebaseUrl) ? guardado.firebaseUrl : cfgUrl;
