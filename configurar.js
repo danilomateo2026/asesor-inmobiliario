@@ -3158,7 +3158,7 @@ async function borrarProyectoActual() {
           if (dFb && typeof dFb === "object") {
             Object.entries(dFb).forEach(([k, val]) => {
               if (!val || typeof val !== "object") return;
-              const cfgRem = val.config_proyecto && typeof val.config_proyecto === "object" ? val.config_proyecto : (val.nombreProyecto || val.nombreEmpresa ? val : null);
+              const cfgRem = (val.config && typeof val.config === "object") ? val.config : ((val.config_proyecto && typeof val.config_proyecto === "object") ? val.config_proyecto : (val.nombreProyecto || val.nombreEmpresa ? val : null));
               if (cfgRem) {
                 listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, cfgRem);
                 if (Array.isArray(val.lotes) && val.lotes.length) listaProyectos[k].inventarioLotes = val.lotes;
