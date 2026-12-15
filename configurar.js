@@ -1351,6 +1351,26 @@ const p = listaProyectos[id] || BASE_DEFAULT;
 document.getElementById("cfg-empresa").value = p.nombreEmpresa || "";
 try { const bLocal = JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + id) || "null"); if (bLocal && typeof bLocal === "object") Object.assign(p, bLocal); } catch(e) {}
 document.getElementById("cfg-proyecto").value = p.nombreProyecto || "";
+setTimeout(() => {
+  try {
+    const domSnap = JSON.parse(localStorage.getItem("arcocasas_dom_avanzada_" + id) || "null");
+    if (domSnap && typeof domSnap === "object") {
+      Object.keys(domSnap).forEach(k => {
+        const el = document.getElementById(k);
+        if (!el || el.type === "file") return;
+        if (el.type === "checkbox" || el.type === "radio") el.checked = !!domSnap[k];
+        else el.value = domSnap[k];
+      });
+    }
+    const b64Logo = localStorage.getItem("arcocasas_logo_b64_" + id) || (p.logoEmpresa && p.logoEmpresa.startsWith("data:image") ? p.logoEmpresa : "");
+    if (b64Logo) {
+      window.__LOGO_DATA_URL_CFG = b64Logo;
+      document.querySelectorAll("#prev-logo-img, #vista-previa-logo, .logo-preview-cfg img").forEach(img => { img.src = b64Logo; });
+    }
+    if (typeof actualizarVistaPrevia === "function") actualizarVistaPrevia();
+    if (typeof actualizarMiniPreviewAsesor === "function") actualizarMiniPreviewAsesor();
+  } catch(e) {}
+}, 60);
 if (document.getElementById("cfg-ubicacion")) document.getElementById("cfg-ubicacion").value = p.ubicacion || "";
 document.getElementById("cfg-tipo-inmueble").value = p.tipoInmueble || "Lote";
 window.GALERIA_ACTUAL_CFG = Array.isArray(p.galeriaFotos) ? [...p.galeriaFotos] : []; renderizarMiniaturasGaleria();
@@ -1471,7 +1491,17 @@ garantia3: document.getElementById("cfg-badge-3").value.trim()
 }
 };
 localStorage.setItem("arcocasas_excel_" + idActivo, JSON.stringify(lotes));
-try { localStorage.setItem("arcocasas_borrador_cfg_" + idActivo, JSON.stringify(listaProyectos[idActivo])); } catch(e) {}
+try {
+  const b64Logo = window.__LOGO_DATA_URL_CFG || localStorage.getItem("arcocasas_logo_b64_" + idActivo) || "";
+  if (b64Logo && b64Logo.startsWith("data:image")) listaProyectos[idActivo].logoEmpresa = b64Logo;
+  const domSnap = {};
+  document.querySelectorAll("input[id], select[id], textarea[id]").forEach(el => {
+    if (el.type === "file" || el.type === "password") return;
+    domSnap[el.id] = (el.type === "checkbox" || el.type === "radio") ? el.checked : el.value;
+  });
+  localStorage.setItem("arcocasas_borrador_cfg_" + idActivo, JSON.stringify(listaProyectos[idActivo]));
+  localStorage.setItem("arcocasas_dom_avanzada_" + idActivo, JSON.stringify(domSnap));
+} catch(e) {}
 }
 
 (function activarAutoGuardadoCamposCfg() {
@@ -1480,7 +1510,7 @@ try { localStorage.setItem("arcocasas_borrador_cfg_" + idActivo, JSON.stringify(
   let timerAuto = null;
   const disparar = (e) => {
     const t = e.target;
-    if (!t || !t.id || !t.id.startsWith("cfg-")) return;
+    if (!t || !t.id || t.type === "file") return;
     if (typeof guardarFormularioEnMemoria === "function") guardarFormularioEnMemoria();
     if (typeof setEstado === "function") setEstado("💾 Guardado automático local...", "#38bdf8");
     clearTimeout(timerAuto);
@@ -3960,6 +3990,9 @@ async function subirFotoMarcaAsesor(file) {
   const reader = new FileReader();
   reader.onload = async (ev) => {
     const dataUrl = ev.target.result;
+    window.__LOGO_DATA_URL_CFG = dataUrl;
+    try { localStorage.setItem("arcocasas_logo_b64_" + (typeof idActivo !== "undefined" ? idActivo : "default"), dataUrl); } catch(e) {}
+    if (typeof guardarFormularioEnMemoria === "function") guardarFormularioEnMemoria();
     window._previewLogoAsesorDataUrl = dataUrl;
     const inp = document.getElementById("cfg-marca-logo");
     if (inp) inp.value = nomDestino;
