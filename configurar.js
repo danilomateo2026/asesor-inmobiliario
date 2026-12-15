@@ -4459,3 +4459,81 @@ window.generarPinSeguroCfg = function(id, len) {
     }, 900);
   });
 })();
+
+
+// === SEGURO MAESTRO DE CAPAS: CALLES, LINEAS Y BORDES SIEMPRE VISIBLES ===
+(function() {
+  function pintarCapasSuperioresCanvas() {
+    const canvas = document.getElementById("canvas-estudio-plano");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    if (typeof ESTUDIO_LINEAS !== "undefined" && Array.isArray(ESTUDIO_LINEAS)) {
+      ESTUDIO_LINEAS.forEach(lin => {
+        if (!Array.isArray(lin) || lin.length < 2) return;
+        ctx.save();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(lin[0].x, lin[0].y);
+        lin.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    if (typeof ESTUDIO_CALLES !== "undefined" && Array.isArray(ESTUDIO_CALLES)) {
+      ESTUDIO_CALLES.forEach((c, idx) => {
+        if (!c) return;
+        try {
+          if (typeof dibujarCalleProCanvas === "function") {
+            dibujarCalleProCanvas(ctx, c, idx === (typeof ESTUDIO_CALLE_SEL_IDX !== "undefined" ? ESTUDIO_CALLE_SEL_IDX : -1));
+          } else {
+            ctx.save();
+            ctx.translate(Number(c.x || 0), Number(c.y || 0));
+            ctx.rotate(((Number(c.angulo || 0)) * Math.PI) / 180);
+            const txt = String(c.texto || "");
+            const tam = Number(c.tamano || 16);
+            ctx.font = "bold " + tam + "px " + (c.fuente || "sans-serif");
+            const w = ctx.measureText(txt).width + 18, h = tam + 10;
+            ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+            ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 6); ctx.fill();
+            ctx.fillStyle = c.color || "#38bdf8";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(txt, 0, 0);
+            ctx.restore();
+          }
+        } catch (_) {}
+      });
+    }
+
+    if (typeof ESTUDIO_MOBILIARIO !== "undefined" && Array.isArray(ESTUDIO_MOBILIARIO) && typeof dibujarItemMobiliarioCanvas === "function") {
+      ESTUDIO_MOBILIARIO.forEach((m, idx) => {
+        try { dibujarItemMobiliarioCanvas(ctx, m, idx === (typeof ESTUDIO_MOB_SEL_IDX !== "undefined" ? ESTUDIO_MOB_SEL_IDX : -1)); } catch (_) {}
+      });
+    }
+    if (typeof dibujarNorteYEscalaCanvas === "function") {
+      try { dibujarNorteYEscalaCanvas(ctx, canvas); } catch (_) {}
+    }
+  }
+
+  if (typeof window.redibujarEstudioPlano === "function" && !window._seguroCapasInstalado) {
+    window._seguroCapasInstalado = true;
+    const _fnActual = window.redibujarEstudioPlano;
+    window.redibujarEstudioPlano = function() {
+      const r = _fnActual.apply(this, arguments);
+      pintarCapasSuperioresCanvas();
+      return r;
+    };
+    redibujarEstudioPlano = window.redibujarEstudioPlano;
+  }
+
+  document.addEventListener("mousemove", function(e) {
+    if (e.target && e.target.id === "canvas-estudio-plano") {
+      requestAnimationFrame(pintarCapasSuperioresCanvas);
+    }
+  }, false);
+})();
