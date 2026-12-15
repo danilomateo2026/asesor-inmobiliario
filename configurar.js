@@ -3147,16 +3147,41 @@ async function borrarProyectoActual() {
         }
       } catch (_) {}
     }
+    try {
+      const fbBase = (document.getElementById("inp-fb-url") && document.getElementById("inp-fb-url").value.trim())
+        || (window.PROYECTO && PROYECTO.urlFirebase)
+        || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
+      if (fbBase && fbBase.startsWith("http")) {
+        const rFb = await fetch(fbBase.replace(/\/+$/, "") + "/inmobiliaria.json?t=" + Date.now());
+        if (rFb.ok) {
+          const dFb = await rFb.json();
+          if (dFb && typeof dFb === "object") {
+            Object.entries(dFb).forEach(([k, val]) => {
+              if (!val || typeof val !== "object") return;
+              const cfgRem = val.config_proyecto && typeof val.config_proyecto === "object" ? val.config_proyecto : (val.nombreProyecto || val.nombreEmpresa ? val : null);
+              if (cfgRem) {
+                listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, cfgRem);
+                if (Array.isArray(val.lotes) && val.lotes.length) listaProyectos[k].inventarioLotes = val.lotes;
+                huboNuevos = true;
+              }
+            });
+          }
+        }
+      }
+    } catch (_) {}
+
     if (huboNuevos) {
       if (listaProyectos["proyecto-principal"] && Object.keys(listaProyectos).length > 1) {
         delete listaProyectos["proyecto-principal"];
         if (idActivo === "proyecto-principal") {
           idActivo = Object.keys(listaProyectos)[0];
           window.RUTA_PROYECTO = "proyectos/" + idActivo + "/";
-          cargarFormulario(idActivo);
         }
       }
-      poblarSelectorProyectos();
+      if (typeof poblarSelectorProyectos === "function") poblarSelectorProyectos();
+      if (idActivo && listaProyectos[idActivo] && typeof cargarFormulario === "function") {
+        cargarFormulario(idActivo);
+      }
     }
   } catch (_) {}
 })();
