@@ -2478,19 +2478,25 @@ guardarPlanoDesdeEstudio = async function() {
   }
 
   if (resJson.ok || !resp || !resp.ok) {
-    urlsLocalesPlanos.svg = null;
+    if (svgFinal) {
+      urlsLocalesPlanos.svg = URL.createObjectURL(new Blob([svgFinal], { type: "image/svg+xml;charset=utf-8" }));
+    } else {
+      urlsLocalesPlanos.svg = null;
+    }
     if (ESTUDIO_BG_DATAURL) {
-      urlsLocalesPlanos.pc = null;
-      urlsLocalesPlanos.movil = null;
+      urlsLocalesPlanos.pc = resJson.ok ? null : ESTUDIO_BG_DATAURL;
+      urlsLocalesPlanos.movil = resJson.ok ? null : ESTUDIO_BG_DATAURL;
       const inpPc = document.getElementById("cfg-arch-pc");
       const inpMov = document.getElementById("cfg-arch-movil");
       if (inpPc) inpPc.value = "terreno.jpg";
       if (inpMov) inpMov.value = "terreno-movil.jpg";
     }
+    if (typeof actualizarVistaPreviaCalibrador === "function") actualizarVistaPreviaCalibrador();
+    if (typeof renderizarCalibrador === "function") renderizarCalibrador();
     if (!resJson.ok) {
       if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
       if (typeof setEstado === "function") setEstado("✅ Plano SVG vinculado a plano.svg y guardado en Firebase", "#4ade80");
-      alert("✅ Plano SVG guardado en la nube y vinculado automáticamente en Archivo Plano SVG (plano.svg).");
+      alert("✅ Plano SVG guardado en la nube y actualizado en el Calibrador.");
       return;
     }
     urlsLocalesPlanos.svg = null;
