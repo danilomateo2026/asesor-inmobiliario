@@ -2816,7 +2816,7 @@ window.redibujarEstudioPlano = function() {
     if (p.puntos.length < 3) return;
     ctx.beginPath(); ctx.moveTo(p.puntos[0].x, p.puntos[0].y); p.puntos.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y)); ctx.closePath();
     ctx.fillStyle = p.estado === "VENDIDO" ? "rgba(239, 68, 68, 0.48)" : (p.estado === "SEPARADO" ? "rgba(234, 179, 8, 0.48)" : "rgba(34, 197, 94, 0.42)");
-    ctx.fill(); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.setLineDash([]); ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
     if (ESTUDIO_MODO === "editar") {
       p.puntos.forEach(v => { ctx.save(); ctx.fillStyle = "#0ea5e9"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(v.x, v.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
     }
@@ -4322,6 +4322,16 @@ window.generarPinSeguroCfg = function(id, len) {
 (function() {
   document.addEventListener("input", function(e) {
     if (e.target && String(e.target.id || "").startsWith("calle-")) {
+      if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
+    }
+  }, true);
+  document.addEventListener("change", function(e) {
+    if (e.target && String(e.target.id || "").startsWith("calle-")) {
+      if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
+    }
+  }, true);
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest("#modal-editor-calle button")) {
       if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
     }
   }, true);
