@@ -111,8 +111,10 @@ function programarAutoSavePlano() {
       const pols = typeof ESTUDIO_POLIGONOS !== "undefined" ? ESTUDIO_POLIGONOS : [];
       const pistas = typeof ESTUDIO_PISTAS !== "undefined" ? ESTUDIO_PISTAS : [];
       const calles = typeof ESTUDIO_CALLES !== "undefined" ? ESTUDIO_CALLES : [];
+      const lineas = typeof ESTUDIO_LINEAS !== "undefined" ? ESTUDIO_LINEAS : [];
+      const mob = typeof ESTUDIO_MOBILIARIO !== "undefined" ? ESTUDIO_MOBILIARIO : [];
       const ptsAct = typeof ESTUDIO_PUNTOS_ACTIVOS !== "undefined" ? ESTUDIO_PUNTOS_ACTIVOS : [];
-      if (!pols.length && !pistas.length && !calles.length && !ptsAct.length) return;
+      if (!pols.length && !pistas.length && !calles.length && !lineas.length && !mob.length && !ptsAct.length) return;
       const hora = new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const data = {
         hora,
@@ -120,6 +122,8 @@ function programarAutoSavePlano() {
         puntosActivos: ptsAct,
         pistas,
         calles,
+        lineas,
+        mobiliario: mob,
         norte: {
           activo: typeof ESTUDIO_NORTE_ACTIVO !== "undefined" ? ESTUDIO_NORTE_ACTIVO : false,
           ang: typeof ESTUDIO_NORTE_ANG !== "undefined" ? ESTUDIO_NORTE_ANG : 0,
@@ -139,7 +143,7 @@ function verificarBorradorPlanoPendiente() {
     const raw = localStorage.getItem(claveBorradorPlano());
     if (!raw) return;
     const data = JSON.parse(raw);
-    if (!data || (!data.poligonos?.length && !data.pistas?.length && !data.calles?.length && !data.puntosActivos?.length)) return;
+    if (!data || (!data.poligonos?.length && !data.pistas?.length && !data.calles?.length && !data.lineas?.length && !data.mobiliario?.length && !data.puntosActivos?.length)) return;
     const cnv = document.getElementById("canvas-estudio-plano");
     if (!cnv || document.getElementById("banner-restaurar-borrador")) return;
 
@@ -168,6 +172,8 @@ function restaurarBorradorPlano() {
     if (Array.isArray(data.puntosActivos) && data.puntosActivos.length && typeof ESTUDIO_PUNTOS_ACTIVOS !== "undefined") { ESTUDIO_PUNTOS_ACTIVOS = data.puntosActivos; if (typeof activarModoDibujo === "function") activarModoDibujo("lote"); }
     if (Array.isArray(data.pistas) && typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS = data.pistas;
     if (Array.isArray(data.calles) && typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES = data.calles;
+    if (Array.isArray(data.lineas) && typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS = data.lineas;
+    if (Array.isArray(data.mobiliario) && typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO = data.mobiliario;
     if (data.norte && typeof ESTUDIO_NORTE_ACTIVO !== "undefined") {
       ESTUDIO_NORTE_ACTIVO = Boolean(data.norte.activo);
       ESTUDIO_NORTE_ANG = Number(data.norte.ang || 0);
@@ -4356,6 +4362,10 @@ window.generarPinSeguroCfg = function(id, len) {
         if (proy && proy.urlFirebase && typeof NubeInmobiliaria !== "undefined" && typeof ESTUDIO_POLIGONOS !== "undefined") {
           await NubeInmobiliaria.subirDatos("estudio_plano", {
             poligonos: ESTUDIO_POLIGONOS,
+            lineas: typeof ESTUDIO_LINEAS !== "undefined" ? ESTUDIO_LINEAS : [],
+            calles: typeof ESTUDIO_CALLES !== "undefined" ? ESTUDIO_CALLES : [],
+            pistas: typeof ESTUDIO_PISTAS !== "undefined" ? ESTUDIO_PISTAS : [],
+            mobiliario: typeof ESTUDIO_MOBILIARIO !== "undefined" ? ESTUDIO_MOBILIARIO : [],
             svgPlano: proy.svgPlano || "",
             actualizado: Date.now()
           }, proy.urlFirebase);
@@ -4380,6 +4390,10 @@ window.generarPinSeguroCfg = function(id, len) {
         if (d && Array.isArray(d.poligonos) && d.poligonos.length > 0) {
           if (typeof ESTUDIO_POLIGONOS !== "undefined" && (!ESTUDIO_POLIGONOS.length || ESTUDIO_POLIGONOS.length < d.poligonos.length)) {
             ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length, ...d.poligonos);
+            if (Array.isArray(d.lineas) && typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS.splice(0, ESTUDIO_LINEAS.length, ...d.lineas);
+            if (Array.isArray(d.calles) && typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length, ...d.calles);
+            if (Array.isArray(d.pistas) && typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.splice(0, ESTUDIO_PISTAS.length, ...d.pistas);
+            if (Array.isArray(d.mobiliario) && typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length, ...d.mobiliario);
             if (proy && d.svgPlano) {
               proy.svgPlano = d.svgPlano;
               urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.svgPlano);
