@@ -1365,7 +1365,7 @@ setTimeout(() => {
     const b64Logo = localStorage.getItem("arcocasas_logo_b64_" + id) || (p.logoEmpresa && p.logoEmpresa.startsWith("data:image") ? p.logoEmpresa : "");
     if (b64Logo) {
       window.__LOGO_DATA_URL_CFG = b64Logo;
-      document.querySelectorAll("#prev-logo-img, #vista-previa-logo, .logo-preview-cfg img").forEach(img => { img.src = b64Logo; });
+      document.querySelectorAll("#box-preview-tema img, #prev-logo-img, #vista-previa-logo, .logo-preview-cfg img").forEach(img => { img.src = b64Logo; });
     }
     if (typeof actualizarVistaPrevia === "function") actualizarVistaPrevia();
     if (typeof actualizarMiniPreviewAsesor === "function") actualizarMiniPreviewAsesor();
@@ -1641,6 +1641,11 @@ box.style.fontFamily = fuente;
 btn.style.background = "linear-gradient(135deg, " + cPrim + ", " + cSec + ")";
 document.getElementById("prev-emp-txt").innerText = document.getElementById("cfg-empresa").value || "Inmobiliaria";
 document.getElementById("prev-proy-txt").innerText = document.getElementById("cfg-proyecto").value || "Proyecto";
+const b64Prev = window.__LOGO_DATA_URL_CFG || localStorage.getItem("arcocasas_logo_b64_" + (typeof idActivo !== "undefined" ? idActivo : "default")) || "";
+if (b64Prev && b64Prev.startsWith("data:image")) {
+  const imgPrev = document.querySelector("#box-preview-tema img");
+  if (imgPrev) imgPrev.src = b64Prev;
+}
 }
 function cargarArchivoPlano(input, inputTextoId, tipo) {
 if (!input.files || !input.files[0]) return;
@@ -3308,7 +3313,10 @@ async function borrarProyectoActual() {
               if (!val || typeof val !== "object") return;
               const cfgRem = (val.config && typeof val.config === "object") ? val.config : ((val.config_proyecto && typeof val.config_proyecto === "object") ? val.config_proyecto : (val.nombreProyecto || val.nombreEmpresa ? val : null));
               if (cfgRem) {
-                listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, cfgRem);
+                const bLocalFb = (() => { try { return JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + k) || "null"); } catch(e) { return null; } })();
+                listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, cfgRem, bLocalFb || {});
+                const b64Fb = localStorage.getItem("arcocasas_logo_b64_" + k) || "";
+                if (b64Fb && b64Fb.startsWith("data:image")) listaProyectos[k].logoEmpresa = b64Fb;
                 if (Array.isArray(val.lotes) && val.lotes.length) listaProyectos[k].inventarioLotes = val.lotes;
                 huboNuevos = true;
               }
