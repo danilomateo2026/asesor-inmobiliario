@@ -2479,20 +2479,21 @@ guardarPlanoDesdeEstudio = async function() {
 
   if (resJson.ok || !resp || !resp.ok) {
     if (svgFinal) {
-      urlsLocalesPlanos.svg = URL.createObjectURL(new Blob([svgFinal], { type: "image/svg+xml;charset=utf-8" }));
+      urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFinal);
     } else {
       urlsLocalesPlanos.svg = null;
     }
     if (ESTUDIO_BG_DATAURL) {
-      urlsLocalesPlanos.pc = resJson.ok ? null : ESTUDIO_BG_DATAURL;
-      urlsLocalesPlanos.movil = resJson.ok ? null : ESTUDIO_BG_DATAURL;
+      urlsLocalesPlanos.pc = ESTUDIO_BG_DATAURL;
+      urlsLocalesPlanos.movil = ESTUDIO_BG_DATAURL;
       const inpPc = document.getElementById("cfg-arch-pc");
       const inpMov = document.getElementById("cfg-arch-movil");
       if (inpPc) inpPc.value = "terreno.jpg";
       if (inpMov) inpMov.value = "terreno-movil.jpg";
     }
-    if (typeof actualizarVistaPreviaCalibrador === "function") actualizarVistaPreviaCalibrador();
-    if (typeof renderizarCalibrador === "function") renderizarCalibrador();
+    if (typeof activarCalibradorCfg === "function") {
+      activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+    }
     if (!resJson.ok) {
       if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
       if (typeof setEstado === "function") setEstado("✅ Plano SVG vinculado a plano.svg y guardado en Firebase", "#4ade80");
@@ -4379,8 +4380,14 @@ window.generarPinSeguroCfg = function(id, len) {
         if (d && Array.isArray(d.poligonos) && d.poligonos.length > 0) {
           if (typeof ESTUDIO_POLIGONOS !== "undefined" && (!ESTUDIO_POLIGONOS.length || ESTUDIO_POLIGONOS.length < d.poligonos.length)) {
             ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length, ...d.poligonos);
-            if (proy && d.svgPlano) proy.svgPlano = d.svgPlano;
+            if (proy && d.svgPlano) {
+              proy.svgPlano = d.svgPlano;
+              urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.svgPlano);
+            }
             if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
+            if (typeof activarCalibradorCfg === "function") {
+              activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+            }
           }
         }
       } catch (_) {}
