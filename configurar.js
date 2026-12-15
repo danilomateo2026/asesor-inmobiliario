@@ -1643,7 +1643,7 @@ document.getElementById("prev-emp-txt").innerText = document.getElementById("cfg
 document.getElementById("prev-proy-txt").innerText = document.getElementById("cfg-proyecto").value || "Proyecto";
 const b64Prev = window.__LOGO_DATA_URL_CFG || localStorage.getItem("arcocasas_logo_b64_" + (typeof idActivo !== "undefined" ? idActivo : "default")) || "";
 if (b64Prev && b64Prev.startsWith("data:image")) {
-  const imgPrev = document.querySelector("#box-preview-tema img");
+  const imgPrev = document.getElementById("prev-logo-img") || document.querySelector("#box-preview-tema img");
   if (imgPrev) imgPrev.src = b64Prev;
 }
 }
@@ -3997,10 +3997,28 @@ async function subirFotoMarcaAsesor(file) {
   const nomDestino = "logo-gerente." + ext;
   const reader = new FileReader();
   reader.onload = async (ev) => {
-    const dataUrl = ev.target.result;
-    window.__LOGO_DATA_URL_CFG = dataUrl;
-    try { localStorage.setItem("arcocasas_logo_b64_" + (typeof idActivo !== "undefined" ? idActivo : "default"), dataUrl); } catch(e) {}
-    if (typeof guardarFormularioEnMemoria === "function") guardarFormularioEnMemoria();
+    const rawUrl = ev.target.result;
+    const guardarLogoOpt = (finalUrl) => {
+      window.__LOGO_DATA_URL_CFG = finalUrl;
+      const pidNow = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "default";
+      try { localStorage.setItem("arcocasas_logo_b64_" + pidNow, finalUrl); } catch(e) {}
+      const imgP = document.getElementById("prev-logo-img");
+      if (imgP) imgP.src = finalUrl;
+      if (typeof guardarFormularioEnMemoria === "function") guardarFormularioEnMemoria();
+    };
+    const tmpImg = new Image();
+    tmpImg.onload = () => {
+      try {
+        const maxW = 320, esc = Math.min(1, maxW / (tmpImg.width || maxW));
+        const cv = document.createElement("canvas");
+        cv.width = Math.round((tmpImg.width || maxW) * esc);
+        cv.height = Math.round((tmpImg.height || maxW) * esc);
+        cv.getContext("2d").drawImage(tmpImg, 0, 0, cv.width, cv.height);
+        guardarLogoOpt(cv.toDataURL("image/png"));
+      } catch(e) { guardarLogoOpt(rawUrl); }
+    };
+    tmpImg.onerror = () => guardarLogoOpt(rawUrl);
+    tmpImg.src = rawUrl;
     window._previewLogoAsesorDataUrl = dataUrl;
     const inp = document.getElementById("cfg-marca-logo");
     if (inp) inp.value = nomDestino;
@@ -4042,7 +4060,7 @@ function subirYPrevisualizarLogoCorp(input) {
   const file = input?.files?.[0];
   if (!file) return;
   const ext = (file.name.split(".").pop() || "png").toLowerCase();
-  const nomDestino = "logo." + ext;
+  const nomDestino = file.name || ("logo." + ext);
   const reader = new FileReader();
   reader.onload = async (ev) => {
     const dataUrl = ev.target.result;
