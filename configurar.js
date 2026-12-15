@@ -1404,7 +1404,13 @@ aplicarEstadoReglaUI("promo-desc", p.activoBonoDescuento !== false);
 aplicarEstadoReglaUI("tiempo-fin", p.activoTiempoFinanciamiento !== false);
 const est = p.estilos || {};
 document.getElementById("cfg-logo-ruta").value = p.logoEmpresa || "logo.png";
-const rutaLogoPrev = p.logoEmpresa || "logo.png"; document.getElementById("prev-logo-img").src = (rutaLogoPrev.startsWith("http") || rutaLogoPrev.startsWith("data:")) ? rutaLogoPrev : (RUTA_PROYECTO + rutaLogoPrev);
+const b64LogoOk = window.__LOGO_DATA_URL_CFG || localStorage.getItem("arcocasas_logo_b64_" + id) || "";
+const rutaLogoPrev = (b64LogoOk && b64LogoOk.startsWith("data:image")) ? b64LogoOk : (p.logoEmpresa || "logo.png");
+const elLogoPrev = document.getElementById("prev-logo-img");
+if (elLogoPrev) {
+  elLogoPrev.onerror = function(){ this.onerror = null; this.src = rutaLogoPrev.replace(/^.*[\\/]/, "") || "logo.png"; };
+  elLogoPrev.src = (rutaLogoPrev.startsWith("http") || rutaLogoPrev.startsWith("data:") || !rutaLogoPrev.includes("/")) ? rutaLogoPrev : (RUTA_PROYECTO + rutaLogoPrev);
+}
 document.getElementById("cfg-col-primario").value = est.colorPrimario || "#0284c7";
 document.getElementById("cfg-col-secundario").value = est.colorSecundario || "#16a34a";
 document.getElementById("cfg-col-fondo").value = est.colorFondo || "#070d19";
