@@ -442,7 +442,7 @@ const NubeInmobiliaria = (function() {
       else document.addEventListener("DOMContentLoaded", mostrar);
     }
 
-    let lic = null, fechaSrv = null;
+    let lic = null, fechaSrv = null, respOk = false;
     if (activa) {
       try {
         const uLic = armarUrl("licencia_saas");
@@ -450,11 +450,11 @@ const NubeInmobiliaria = (function() {
           const rLic = await fetch(uLic + "?t=" + Date.now(), { cache: "no-store" });
           const hdrDate = rLic.headers.get("date");
           if (hdrDate) { const dS = new Date(new Date(hdrDate).getTime() - 5*3600000); if (!isNaN(dS)) fechaSrv = dS.toISOString().slice(0, 10); }
-          if (rLic.ok) lic = await rLic.json();
+          if (rLic.ok) { respOk = true; lic = await rLic.json(); }
         }
       } catch (e) {}
       try { localStorage.removeItem(keyCache); } catch (e) {}
-      if (!lic && !esLocal) {
+      if (!respOk && !esLocal) {
         bloquearPantalla("Verificación requerida", "No se pudo validar la suscripción con el servidor. Verifica tu conexión a internet y recarga.", "");
         return { ok: false, motivo: "sin_verificacion_servidor" };
       }
