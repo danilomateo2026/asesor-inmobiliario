@@ -2657,6 +2657,7 @@ window.redibujarEstudioPlano = function() {
   }
   if (typeof ESTUDIO_LINEA_ACTIVA !== "undefined" && ESTUDIO_LINEA_ACTIVA.length > 0) {
     ctx.save();
+    ctx.setLineDash([7, 5]);
     ctx.beginPath();
     ctx.moveTo(ESTUDIO_LINEA_ACTIVA[0].x, ESTUDIO_LINEA_ACTIVA[0].y);
     ESTUDIO_LINEA_ACTIVA.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
