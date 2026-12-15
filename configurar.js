@@ -2048,7 +2048,7 @@ function redibujarEstudioPlano() {
     if (p.esParque || String(p.id || "").startsWith("PARQUE-")) { dibujarParqueEnCanvas(ctx, p); return; }
     ctx.beginPath(); ctx.moveTo(p.puntos[0].x, p.puntos[0].y); p.puntos.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y)); ctx.closePath();
     ctx.fillStyle = p.estado === "VENDIDO" ? "rgba(239, 68, 68, 0.48)" : (p.estado === "SEPARADO" ? "rgba(234, 179, 8, 0.48)" : "rgba(34, 197, 94, 0.42)");
-    ctx.save(); ctx.setLineDash([]); ctx.fill(); ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.setLineDash([]); ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
     p.puntos.forEach(v => { ctx.fillStyle = "#0284c7"; ctx.beginPath(); ctx.arc(v.x, v.y, 4, 0, Math.PI * 2); ctx.fill(); });
     const cx = Math.round(p.puntos.reduce((s, pt) => s + pt.x, 0) / p.puntos.length), cy = Math.round(p.puntos.reduce((s, pt) => s + pt.y, 0) / p.puntos.length);
     ctx.fillStyle = "#0f172a"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("LOTE " + p.lote, cx, cy);
@@ -2059,8 +2059,8 @@ function redibujarEstudioPlano() {
     ctx.fillStyle = "#38bdf8"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(c.texto, 0, 4); ctx.restore();
   });
   if (ESTUDIO_PUNTOS_ACTIVOS.length > 0) {
-    ctx.beginPath(); ctx.moveTo(ESTUDIO_PUNTOS_ACTIVOS[0].x, ESTUDIO_PUNTOS_ACTIVOS[0].y); ESTUDIO_PUNTOS_ACTIVOS.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
-    ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(ESTUDIO_PUNTOS_ACTIVOS[0].x, ESTUDIO_PUNTOS_ACTIVOS[0].y); ESTUDIO_PUNTOS_ACTIVOS.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
     const ult = ESTUDIO_PUNTOS_ACTIVOS[ESTUDIO_PUNTOS_ACTIVOS.length - 1];
     if (ESTUDIO_CURSOR_ACTUAL) {
       ctx.save(); ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(ult.x, ult.y); ctx.lineTo(ESTUDIO_CURSOR_ACTUAL.x, ESTUDIO_CURSOR_ACTUAL.y);
@@ -2393,11 +2393,13 @@ window.redibujarEstudioPlano = function() {
   if (ESTUDIO_LINEA_ACTIVA.length > 0) {
     ctx.save();
     ctx.beginPath();
+    ctx.setLineDash([7, 5]);
     ctx.moveTo(ESTUDIO_LINEA_ACTIVA[0].x, ESTUDIO_LINEA_ACTIVA[0].y);
     ESTUDIO_LINEA_ACTIVA.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
-    ctx.strokeStyle = "#2dd4bf";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#5eead4";
+    ctx.lineWidth = 2.5;
     ctx.stroke();
+    ctx.setLineDash([]);
 
     const ult = ESTUDIO_LINEA_ACTIVA[ESTUDIO_LINEA_ACTIVA.length - 1];
     if (ESTUDIO_CURSOR_ACTUAL) {
