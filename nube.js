@@ -89,6 +89,11 @@ const NubeInmobiliaria = (function() {
   }
 
   async function procesarColaOffline() {
+    try {
+      const q = JSON.parse(localStorage.getItem("arcocasas_cola_offline") || "[]");
+      const limpia = q.filter(it => it && typeof it.url === "string" && it.url.includes("-default-rtdb.") && (!it.ts || (Date.now() - it.ts) < 600000));
+      if (limpia.length !== q.length) { localStorage.setItem("arcocasas_cola_offline", JSON.stringify(limpia)); actualizarBadgeOffline(); }
+    } catch (e) {}
     if (_procesandoCola) return 0;
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       actualizarIndicadorOffline(leerColaOffline().length, false);
