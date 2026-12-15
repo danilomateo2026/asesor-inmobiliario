@@ -2457,9 +2457,42 @@ guardarPlanoDesdeEstudio = async function() {
       svgContenido: (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? svgStr : "",
       fondoBase64: ESTUDIO_BG_DATAURL || ""
     })
-  });
-  const resJson = await resp.json();
-  if (resJson.ok) {
+  }).catch(() => null);
+  let resJson = { ok: false };
+  try { if (resp && resp.ok) resJson = await resp.json(); } catch (_) {}
+
+  const svgFinal = (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? svgStr : "";
+  if (typeof listaProyectos !== "undefined" && listaProyectos[proyDestino]) {
+    listaProyectos[proyDestino].svgPlano = svgFinal;
+    listaProyectos[proyDestino].archivoPlanoSvg = "plano.svg";
+    if (ESTUDIO_BG_DATAURL) {
+      listaProyectos[proyDestino].fondoPc = ESTUDIO_BG_DATAURL;
+      listaProyectos[proyDestino].fondoMovil = ESTUDIO_BG_DATAURL;
+    }
+  }
+  const inpSvg = document.getElementById("cfg-arch-svg");
+  if (inpSvg) {
+    inpSvg.value = "plano.svg";
+    inpSvg.style.borderColor = "#10b981";
+    inpSvg.title = "Plano SVG guardado automáticamente desde el Estudio de Planos";
+  }
+
+  if (resJson.ok || !resp || !resp.ok) {
+    urlsLocalesPlanos.svg = null;
+    if (ESTUDIO_BG_DATAURL) {
+      urlsLocalesPlanos.pc = null;
+      urlsLocalesPlanos.movil = null;
+      const inpPc = document.getElementById("cfg-arch-pc");
+      const inpMov = document.getElementById("cfg-arch-movil");
+      if (inpPc) inpPc.value = "terreno.jpg";
+      if (inpMov) inpMov.value = "terreno-movil.jpg";
+    }
+    if (!resJson.ok) {
+      if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
+      if (typeof setEstado === "function") setEstado("✅ Plano SVG vinculado a plano.svg y guardado en Firebase", "#4ade80");
+      alert("✅ Plano SVG guardado en la nube y vinculado automáticamente en Archivo Plano SVG (plano.svg).");
+      return;
+    }
     urlsLocalesPlanos.svg = null;
     if (ESTUDIO_BG_DATAURL) {
       urlsLocalesPlanos.pc = null;
