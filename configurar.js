@@ -2675,7 +2675,30 @@ window.redibujarEstudioPlano = function() {
     });
     ctx.restore();
   }
-  ESTUDIO_CALLES.forEach((c, idx) => dibujarCalleProCanvas(ctx, c, idx === ESTUDIO_CALLE_SEL_IDX));
+  if (Array.isArray(ESTUDIO_CALLES)) {
+    ESTUDIO_CALLES.forEach((c, idx) => {
+      if (!c) return;
+      try {
+        if (typeof dibujarCalleProCanvas === "function") {
+          dibujarCalleProCanvas(ctx, c, idx === (typeof ESTUDIO_CALLE_SEL_IDX !== "undefined" ? ESTUDIO_CALLE_SEL_IDX : -1));
+        } else {
+          ctx.save();
+          ctx.translate(Number(c.x || 0), Number(c.y || 0));
+          ctx.rotate(((Number(c.angulo || 0)) * Math.PI) / 180);
+          const txt = String(c.texto || "");
+          const tam = Number(c.tamano || 16);
+          ctx.font = "bold " + tam + "px " + (c.fuente || "sans-serif");
+          const w = ctx.measureText(txt).width + 18, h = tam + 10;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+          ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 6); ctx.fill();
+          ctx.fillStyle = c.color || "#38bdf8";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(txt, 0, 0);
+          ctx.restore();
+        }
+      } catch (_) {}
+    });
+  }
 };
 
 
