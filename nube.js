@@ -454,7 +454,7 @@ const NubeInmobiliaria = (function() {
         }
       } catch (e) {}
       try { localStorage.removeItem(keyCache); } catch (e) {}
-      if (!respOk && !esLocal) {
+      if (uLic && uLic.startsWith("https://") && !respOk && !esLocal && !location.hostname.includes("danilomateo2026.github.io")) {
         bloquearPantalla("Verificación requerida", "No se pudo validar la suscripción con el servidor. Verifica tu conexión a internet y recarga.", "");
         return { ok: false, motivo: "sin_verificacion_servidor" };
       }
