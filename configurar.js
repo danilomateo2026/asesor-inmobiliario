@@ -1349,7 +1349,9 @@ if (el) { el.innerText = msg; el.style.color = color; }
 function cargarFormulario(id) {
 const p = listaProyectos[id] || BASE_DEFAULT;
 document.getElementById("cfg-empresa").value = p.nombreEmpresa || "";
+try { const bLocal = JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + id) || "null"); if (bLocal && typeof bLocal === "object") Object.assign(p, bLocal); } catch(e) {}
 document.getElementById("cfg-proyecto").value = p.nombreProyecto || "";
+if (document.getElementById("cfg-ubicacion")) document.getElementById("cfg-ubicacion").value = p.ubicacion || "";
 document.getElementById("cfg-tipo-inmueble").value = p.tipoInmueble || "Lote";
 window.GALERIA_ACTUAL_CFG = Array.isArray(p.galeriaFotos) ? [...p.galeriaFotos] : []; renderizarMiniaturasGaleria();
 document.getElementById("cfg-wsp").value = p.numeroWhatsapp || "";
@@ -1416,6 +1418,7 @@ const lotes = leerTablaExcelDOM();
 listaProyectos[idActivo] = {
 nombreEmpresa: document.getElementById("cfg-empresa").value.trim(),
 nombreProyecto: document.getElementById("cfg-proyecto").value.trim(),
+ubicacion: (document.getElementById("cfg-ubicacion")?.value || "").trim(),
 tipoInmueble: document.getElementById("cfg-tipo-inmueble").value || "Lote",
 galeriaFotos: Array.isArray(window.GALERIA_ACTUAL_CFG) ? window.GALERIA_ACTUAL_CFG : [],
 coordenadasMaps: (document.getElementById("cfg-coords-maps")?.value || "").trim(),
@@ -1468,7 +1471,26 @@ garantia3: document.getElementById("cfg-badge-3").value.trim()
 }
 };
 localStorage.setItem("arcocasas_excel_" + idActivo, JSON.stringify(lotes));
+try { localStorage.setItem("arcocasas_borrador_cfg_" + idActivo, JSON.stringify(listaProyectos[idActivo])); } catch(e) {}
 }
+
+(function activarAutoGuardadoCamposCfg() {
+  if (window.__autoGuardadoCfgActivo) return;
+  window.__autoGuardadoCfgActivo = true;
+  let timerAuto = null;
+  const disparar = (e) => {
+    const t = e.target;
+    if (!t || !t.id || !t.id.startsWith("cfg-")) return;
+    if (typeof guardarFormularioEnMemoria === "function") guardarFormularioEnMemoria();
+    if (typeof setEstado === "function") setEstado("💾 Guardado automático local...", "#38bdf8");
+    clearTimeout(timerAuto);
+    timerAuto = setTimeout(() => {
+      if (typeof setEstado === "function") setEstado("✅ Borrador guardado (pulsa Guardar y Sincronizar para nube)", "#4ade80");
+    }, 900);
+  };
+  document.addEventListener("input", disparar, true);
+  document.addEventListener("change", disparar, true);
+})();
 function generarTextoArchivoJS() {
 guardarFormularioEnMemoria();
 const principal = listaProyectos[idActivo];
