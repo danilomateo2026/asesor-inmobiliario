@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": false,
+    "inmobiliaria": {
+      "$proyecto": {
+        ".read": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)",
+        "licencia_saas": { ".read": true, ".write": false },
+        "lotes": {
+          "$loteId": {
+            ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/) && $loteId.matches(/^[a-zA-Z0-9_-]{1,40}$/) && (!newData.exists() || !newData.hasChild('estado') || newData.child('estado').val().matches(/^(Disponible|Separado|Vendido|disponible|separado|vendido)$/))"
+          }
+        },
+        "estudio_plano": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)" },
+        "cobranzas": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)" },
+        "analitica": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/)" },
+        "solicitudes_renovacion": {
+          "$solId": { ".write": "$proyecto.matches(/^[a-z0-9_-]{2,60}$/) && $solId.matches(/^[a-zA-Z0-9_-]{3,50}$/)" }
+        }
+      }
+    }
+  }
+}

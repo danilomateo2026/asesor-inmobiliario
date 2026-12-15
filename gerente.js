@@ -83,8 +83,11 @@ async function ingresarGerencia() {
       window.CFG = window.PROYECTO;
     }
   }
-  const pinValido = String((CFG && (CFG.pinGerente || CFG.claveGerente)) || "202699");
-  if (pinIngresado !== pinValido) return alert("PIN de Gerencia incorrecto.");
+  const espG = window.SeguridadAuth ? SeguridadAuth.verificarBloqueo("gerente") : 0;
+  if (espG > 0) return alert("Demasiados intentos. Espera " + espG + " segundos.");
+  const pinValido = String((CFG && (CFG.pinGerente || CFG.claveGerente)) || "").trim();
+  if (!pinValido || pinIngresado !== pinValido) { const b = window.SeguridadAuth ? SeguridadAuth.registrarFallo("gerente") : 0; return alert(b ? "Bloqueado 60s por intentos fallidos." : "PIN de Gerencia incorrecto."); }
+  if (window.SeguridadAuth) SeguridadAuth.limpiarFallos("gerente");
   sessionStorage.setItem("arcocasas_gerente_ok", "1");
   document.getElementById("modal-login-gerente").style.display = "none";
   cargarTodoGerencia();
@@ -530,7 +533,7 @@ function renderizarEquipoGerencia() {
   const tbody = document.getElementById("tbody-equipo");
   if (!tbody) return;
   tbody.innerHTML = "";
-  const base = window.location.href.split("?")[0].replace("gerente.html", "mapa.html");
+  const base = window.location.href.split("?")[0].replace("gerente.html", "index.html");
   if (equipo.length === 0) {
     const trV = document.createElement("tr"), tdV = crearCelda("Agrega a tus asesores para generar sus enlaces.", false, "#94a3b8");
     tdV.colSpan = 6; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;

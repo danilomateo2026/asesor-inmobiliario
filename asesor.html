@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script src="seguridad-xss.js?v=1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Panel de Asesor — Tu Inmobiliaria | Proyecto Ejemplo 1</title>
@@ -292,7 +293,7 @@
       <p>Ingresa tus datos comerciales para habilitar el cotizador y tu enlace personalizado.</p>
       <div class="campo-form"><label>Nombre y Apellido del Asesor</label><input type="text" id="login-nombre" placeholder="Ej: Nombre del Asesor"></div>
       <div class="campo-form"><label>Tu Número WhatsApp (9 dígitos)</label><input type="tel" id="login-tel" placeholder="Ej. 912345678" maxlength="9"></div>
-      <div class="campo-form"><label>PIN de Acceso (Inicial: 2026)</label><input type="password" id="login-pin" placeholder="••••" maxlength="8"></div>
+      <div class="campo-form"><label>PIN de Acceso</label><input type="password" id="login-pin" placeholder="••••" maxlength="8"></div>
       <button type="button" class="btn-primario" onclick="procesarIngresoAsesor()">Ingresar al Sistema</button>
     </div>
   </div>
@@ -300,7 +301,7 @@
   <div class="overlay-modal" id="modal-cambio-pin">
     <div class="modal-card">
       <h2>🛡 Crea tu PIN Personal</h2>
-      <p>Por seguridad, reemplaza el PIN inicial <strong>2026</strong> por tu propio PIN privado (mínimo 4 dígitos).</p>
+      <p>Por seguridad, reemplaza el PIN inicial asignado por tu propio PIN privado (mínimo 4 dígitos).</p>
       <div class="campo-form"><label>Nuevo PIN Personal</label><input type="password" id="nuevo-pin-1" placeholder="Ej: 4821" maxlength="8"></div>
       <div class="campo-form"><label>Confirma tu Nuevo PIN</label><input type="password" id="nuevo-pin-2" placeholder="Repite tu PIN" maxlength="8"></div>
       <button type="button" class="btn-primario" onclick="procesarCambioPin()">Guardar PIN y Continuar</button>

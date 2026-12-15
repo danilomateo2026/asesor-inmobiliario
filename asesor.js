@@ -48,7 +48,7 @@ const esMovil = () => window.innerWidth <= 768;
   if (esClienteSaas) {
     try {
       const sPrev = JSON.parse(localStorage.getItem("arcocasas_sesion_asesor") || "null");
-      if (sPrev && /Asesor\s*mateo/i.test(String(sPrev.nombre || ""))) {
+      if (sPrev && /danilo\s*mateo/i.test(String(sPrev.nombre || ""))) {
         localStorage.removeItem("arcocasas_sesion_asesor");
       }
     } catch (e) {}
@@ -77,16 +77,18 @@ function procesarIngresoAsesor() {
   if (nombre.length < 3) return alert("Por favor, ingresa tu nombre completo.");
   if (tel.length < 9) return alert("Ingresa tu número de WhatsApp válido (9 dígitos).");
 
+  const espA = window.SeguridadAuth ? SeguridadAuth.verificarBloqueo("ase_" + tel) : 0;
+  if (espA > 0) return alert("Demasiados intentos. Espera " + espA + " segundos.");
   const pinPersonalGuardado = localStorage.getItem("arcocasas_pin_" + tel);
-  const pinInicial = String(CFG.pinAsesor || "2026");
+  const pinInicial = String(CFG.pinAsesor || "").trim();
 
   if (!pinPersonalGuardado) {
-    if (pinIngresado !== pinInicial) return alert("PIN incorrecto. Usa el PIN inicial: " + pinInicial);
+    if (!pinInicial || pinIngresado !== pinInicial) { const b = window.SeguridadAuth ? SeguridadAuth.registrarFallo("ase_" + tel) : 0; return alert(b ? "Bloqueado 60s por intentos fallidos." : "PIN inicial incorrecto."); } if (window.SeguridadAuth) SeguridadAuth.limpiarFallos("ase_" + tel);
     sesionAsesor = { nombre, tel };
     cerrarModal("modal-login");
     abrirModal("modal-cambio-pin");
   } else {
-    if (pinIngresado !== pinPersonalGuardado) return alert("PIN personal incorrecto.");
+    if (pinIngresado !== pinPersonalGuardado) { const b = window.SeguridadAuth ? SeguridadAuth.registrarFallo("ase_" + tel) : 0; return alert(b ? "Bloqueado 60s por intentos fallidos." : "PIN personal incorrecto."); } if (window.SeguridadAuth) SeguridadAuth.limpiarFallos("ase_" + tel);
     sesionAsesor = { nombre, tel };
     localStorage.setItem("arcocasas_sesion_asesor", JSON.stringify(sesionAsesor));
     cerrarModal("modal-login");
@@ -97,7 +99,7 @@ function procesarIngresoAsesor() {
 function procesarCambioPin() {
   const p1 = document.getElementById("nuevo-pin-1").value.trim();
   const p2 = document.getElementById("nuevo-pin-2").value.trim();
-  const pinInicial = String(CFG.pinAsesor || "2026");
+  const pinInicial = String(CFG.pinAsesor || "").trim();
 
   if (p1.length < 4) return alert("El nuevo PIN debe tener al menos 4 dígitos.");
   if (p1 === pinInicial) return alert("Elige un PIN diferente a " + pinInicial);
@@ -127,7 +129,7 @@ function activarSesionEnUI() {
   if (proySlug) qProy.set("proyecto", proySlug);
   qProy.set("asesor", sesionAsesor.nombre);
   qProy.set("tel", telCompleto);
-  const linkPersonal = `${dirBase}mapa.html?${qProy.toString()}`;
+  const linkPersonal = `${dirBase}index.html?${qProy.toString()}`;
 
   const qCat = new URLSearchParams({ asesor: sesionAsesor.nombre, tel: telCompleto });
   const linkCatalogo = `${dirBase}catalogo.html?${qCat.toString()}`;

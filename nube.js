@@ -271,7 +271,7 @@ const NubeInmobiliaria = (function() {
     const esLocal = !host || host === "localhost" || host === "127.0.0.1" || window.location.protocol === "file:";
     const keyCache = "arcocasas_lic_saas_" + slug;
 
-    const wspSoporteDefecto = "51999999999";
+    const wspSoporteDefecto = "51964910011";
     function abrirModalRenovacionSaaS(asunto, wspCustom) {
       const viejo = document.getElementById("modal-renovacion-saas");
       if (viejo) viejo.remove();
@@ -327,7 +327,7 @@ const NubeInmobiliaria = (function() {
       const cardStyle = "background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;min-height:175px;";
       const btnStyle = "background:#334155;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;transition:background .2s;";
       document.getElementById("cuentas-pago-saas").innerHTML = '<div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px 14px;">'
-        + '<div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:10px;text-align:center;">💳 Cuentas Oficiales — Titular: Asesor JIMY MATEO PAREDES</div>'
+        + '<div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:10px;text-align:center;">💳 Cuentas Oficiales — Titular: DANILO JIMY MATEO PAREDES</div>'
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;font-size:12px;">'
         + '<div style="' + cardStyle + '"><div style="font-weight:800;color:#c084fc;font-size:13px;">📱 YAPE (Inmediato)</div>'
         + '<div style="margin:6px 0;"><img src="qr-yape.png" alt="QR Yape" title="Toca para ampliar" onclick="this.style.width=this.style.width===\'170px\'?\'94px\':\'170px\';this.style.height=this.style.width;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" style="width:94px;height:94px;object-fit:contain;border-radius:8px;background:#fff;padding:4px;margin:0 auto 4px;display:block;" /><div style="display:none;width:94px;height:94px;border-radius:8px;background:#1e293b;border:1px dashed #64748b;color:#94a3b8;font-size:10px;align-items:center;justify-content:center;padding:6px;margin:0 auto 4px;">Falta archivo qr-yape.png</div><div style="color:#f8fafc;font-weight:800;font-size:14px;font-family:monospace;letter-spacing:0.5px;">+51 964 910 011</div></div>'
@@ -442,18 +442,22 @@ const NubeInmobiliaria = (function() {
       else document.addEventListener("DOMContentLoaded", mostrar);
     }
 
-    let lic = null;
+    let lic = null, fechaSrv = null;
     if (activa) {
-      lic = await leerDatos("licencia_saas");
-      if (lic && typeof lic === "object") {
-        try { localStorage.setItem(keyCache, JSON.stringify({ ts: Date.now(), data: lic })); } catch (e) {}
-      }
-    }
-    if (!lic) {
       try {
-        const raw = JSON.parse(localStorage.getItem(keyCache) || "null");
-        if (raw && raw.data && (Date.now() - raw.ts < 86400000)) lic = raw.data;
+        const uLic = armarUrl("licencia_saas");
+        if (uLic) {
+          const rLic = await fetch(uLic + "?t=" + Date.now(), { cache: "no-store" });
+          const hdrDate = rLic.headers.get("date");
+          if (hdrDate) { const dS = new Date(new Date(hdrDate).getTime() - 5*3600000); if (!isNaN(dS)) fechaSrv = dS.toISOString().slice(0, 10); }
+          if (rLic.ok) lic = await rLic.json();
+        }
       } catch (e) {}
+      try { localStorage.removeItem(keyCache); } catch (e) {}
+      if (!lic && !esLocal) {
+        bloquearPantalla("Verificación requerida", "No se pudo validar la suscripción con el servidor. Verifica tu conexión a internet y recarga.", "");
+        return { ok: false, motivo: "sin_verificacion_servidor" };
+      }
     }
     const _topesPlan = { prueba: 2, basico: 10, oro: 15, platinum: 25, diamante: 999, full: 999 };
     const _planNom = (lic && lic.plan) ? String(lic.plan).toLowerCase() : "full";
@@ -480,7 +484,7 @@ const NubeInmobiliaria = (function() {
     }
 
     if (lic.vence) {
-      const hoy = new Date().toISOString().slice(0, 10);
+      const hoy = fechaSrv || new Date(Date.now() - 5*3600000).toISOString().slice(0, 10);
       const vence = String(lic.vence).trim().slice(0, 10);
       if (hoy > vence) {
         bloquearPantalla("Suscripción vencida", lic.mensaje || "El periodo mensual finalizó el " + vence + ". Renueva tu plan para reactivar el sistema.", lic.whatsappSoporte);

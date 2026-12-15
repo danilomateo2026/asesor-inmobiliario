@@ -1254,8 +1254,11 @@ if (e.key === "Enter") ingresarConfig();
 function ingresarConfig() {
 const pin = document.getElementById("cfg-pin-input").value.trim();
 
-const valido = String(BASE_DEFAULT.pinGerente || "202699");
-if (pin !== valido) return alert("PIN incorrecto.");
+const esp = window.SeguridadAuth ? SeguridadAuth.verificarBloqueo("cfg") : 0;
+if (esp > 0) return alert("Demasiados intentos fallidos. Espera " + esp + " segundos.");
+const valido = String(BASE_DEFAULT.pinGerente || "").trim();
+if (!valido || pin !== valido) { const b = window.SeguridadAuth ? SeguridadAuth.registrarFallo("cfg") : 0; return alert(b ? "Acceso bloqueado 60s por intentos fallidos." : "PIN incorrecto."); }
+if (window.SeguridadAuth) SeguridadAuth.limpiarFallos("cfg");
 sessionStorage.setItem("arcocasas_cfg_ok", "1");
 document.getElementById("modal-login-cfg").style.display = "none";
 poblarSelectorProyectos();
@@ -1283,8 +1286,8 @@ if (window.PROYECTO && window.PROYECTO.esDinamicoNube) {
     whatsapp: "",
     telefono: "",
     urlFirebase: window.PROYECTO.urlFirebase || "",
-    pinGerente: window.PROYECTO.pinGerente || "2026",
-    claveGerente: window.PROYECTO.claveGerente || "2026",
+    pinGerente: window.PROYECTO.pinGerente || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(4) : ""),
+    claveGerente: window.PROYECTO.claveGerente || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(4) : ""),
     inventarioLotes: []
   }, window.PROYECTO);
   listaProyectos = {};
@@ -1378,8 +1381,8 @@ document.getElementById("cfg-wsp").value = p.numeroWhatsapp || "";
 document.getElementById("cfg-maps").value = p.enlaceGoogleMaps || "";
 if (document.getElementById("cfg-coords-maps")) document.getElementById("cfg-coords-maps").value = p.coordenadasMaps || "";
 if (document.getElementById("cfg-video-tour")) document.getElementById("cfg-video-tour").value = p.urlVideoTour || p.enlaceVideo || "";
-document.getElementById("cfg-pin-asesor").value = p.pinAsesor || "2026";
-document.getElementById("cfg-pin-gerente").value = p.pinGerente || "202699";
+document.getElementById("cfg-pin-asesor").value = p.pinAsesor || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(4) : "");
+document.getElementById("cfg-pin-gerente").value = p.pinGerente || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(6) : "");
 const fbLocal = localStorage.getItem("arcocasas_fb_url_" + id) || localStorage.getItem("arcocasas_fb_url_global") || "";
 document.getElementById("cfg-firebase-url").value = p.urlFirebase || fbLocal || "";
 document.getElementById("cfg-titular").value = p.titularCuenta || "";
@@ -1444,16 +1447,16 @@ const lotes = leerTablaExcelDOM();
 listaProyectos[idActivo] = {
 nombreEmpresa: document.getElementById("cfg-empresa").value.trim(),
 nombreProyecto: document.getElementById("cfg-proyecto").value.trim(),
-ubicacion: (document.getElementById("cfg-ubicacion")?.value || "").trim(),
+ubicacion: (window.SeguridadXSS ? SeguridadXSS.limpiarTexto(document.getElementById("cfg-ubicacion")?.value || "", 180) : (document.getElementById("cfg-ubicacion")?.value || "").trim()),
 tipoInmueble: document.getElementById("cfg-tipo-inmueble").value || "Lote",
 galeriaFotos: Array.isArray(window.GALERIA_ACTUAL_CFG) ? window.GALERIA_ACTUAL_CFG : [],
 coordenadasMaps: (document.getElementById("cfg-coords-maps")?.value || "").trim(),
-urlVideoTour: (document.getElementById("cfg-video-tour")?.value || "").trim(),
+urlVideoTour: (window.SeguridadXSS ? SeguridadXSS.sanitizarURL(document.getElementById("cfg-video-tour")?.value || "", false) : (document.getElementById("cfg-video-tour")?.value || "").trim()),
 logoEmpresa: document.getElementById("cfg-logo-ruta").value.trim() || "logo.png",
-pinAsesor: document.getElementById("cfg-pin-asesor").value.trim() || "2026",
-pinGerente: document.getElementById("cfg-pin-gerente").value.trim() || "202699",
+pinAsesor: document.getElementById("cfg-pin-asesor").value.trim() || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(4) : ""),
+pinGerente: document.getElementById("cfg-pin-gerente").value.trim() || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(6) : ""),
 numeroWhatsapp: document.getElementById("cfg-wsp").value.trim(),
-enlaceGoogleMaps: document.getElementById("cfg-maps").value.trim(),
+enlaceGoogleMaps: (window.SeguridadXSS ? SeguridadXSS.sanitizarURL(document.getElementById("cfg-maps").value.trim(), false) : document.getElementById("cfg-maps").value.trim()),
 urlFirebase: (function(){ const u = document.getElementById("cfg-firebase-url").value.trim().replace(new RegExp("/+$"), ""); if(u){ localStorage.setItem("arcocasas_fb_url_" + idActivo, u); localStorage.setItem("arcocasas_fb_url_global", u); } return u; })(),
 titularCuenta: document.getElementById("cfg-titular").value.trim(),
 rucEmpresa: document.getElementById("cfg-ruc").value.trim(),
@@ -2182,7 +2185,7 @@ async function guardarPlanoDesdeEstudio() {
     elems += `<g transform="translate(${c.x},${c.y}) rotate(${c.angulo || 0})">${fondo}<text x="0" y="${Math.round(tam*0.35)}" fill="${col}" font-family="${c.fuente || 'sans-serif'}" font-size="${tam}" font-weight="bold" text-anchor="middle"${strokeTxt}>${c.texto}</text></g>`;
   });
   const svgStr = `<svg xmlns="http://w3.org" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
-  const resp = await fetch("/api/guardar-plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proyectoId: idActivo, svgContenido: ESTUDIO_POLIGONOS.length ? svgStr : "", fondoBase64: ESTUDIO_BG_DATAURL || "" }) });
+  const resp = await fetch("/api/guardar-plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proyectoId: idActivo, svgContenido: ESTUDIO_POLIGONOS.length ? (window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(svgStr) : svgStr) : "", fondoBase64: ESTUDIO_BG_DATAURL || "" }) });
   if ((await resp.json()).ok) { await guardarTodoSistema(); alert("✅ Plano SVG, calles y estados guardados correctamente."); }
 }
 setTimeout(iniciarEstudioPlano, 400);
@@ -2525,14 +2528,14 @@ guardarPlanoDesdeEstudio = async function() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       proyectoId: proyDestino,
-      svgContenido: (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? svgStr : "",
+      svgContenido: (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? (window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(svgStr) : svgStr) : "",
       fondoBase64: ESTUDIO_BG_DATAURL || ""
     })
   }).catch(() => null);
   let resJson = { ok: false };
   try { if (resp && resp.ok) resJson = await resp.json(); } catch (_) {}
 
-  const svgFinal = (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? svgStr : "";
+  const svgFinal = (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? (window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(svgStr) : svgStr) : "";
   if (typeof listaProyectos !== "undefined" && listaProyectos[proyDestino]) {
     listaProyectos[proyDestino].svgPlano = svgFinal;
     listaProyectos[proyDestino].archivoPlanoSvg = "plano.svg";
