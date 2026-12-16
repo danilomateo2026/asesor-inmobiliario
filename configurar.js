@@ -1695,7 +1695,10 @@ imgFondo.src = urlsLocalesPlanos.pc || (typeof ESTUDIO_BG_DATAURL !== "undefined
 const wrap = document.getElementById("cal-wrapper"); if (wrap) { wrap.style.width = (800 * 0.45) + "px"; wrap.style.height = (1200 * 0.45) + "px"; } lienzo.style.width = "800px"; lienzo.style.height = "1200px"; lienzo.style.transform = "scale(0.45)";
 imgFondo.src = urlsLocalesPlanos.movil || resolverRutaProy(document.getElementById("cfg-arch-movil").value, "terreno-movil.jpg");
 }
-const rutaSvg = urlsLocalesPlanos.svg || resolverRutaProy(document.getElementById("cfg-arch-svg").value, "plano.svg");
+const _svgGuardado = urlsLocalesPlanos.svg
+  || (typeof listaProyectos !== "undefined" && listaProyectos[idActivo] && listaProyectos[idActivo].svgPlano ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(listaProyectos[idActivo].svgPlano) : "")
+  || (localStorage.getItem("arcocasas_svg_local_" + idActivo) ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(localStorage.getItem("arcocasas_svg_local_" + idActivo)) : "");
+const rutaSvg = _svgGuardado || resolverRutaProy(document.getElementById("cfg-arch-svg").value, "plano.svg");
 fetch(rutaSvg).then(function(r) { if (!r.ok) throw new Error("SVG no encontrado"); return r.text(); }).then(function(txt) {
   imgSvg.innerHTML = txt.replace(/<\?xml.*?\?>/g, "").trim();
   const sEl = imgSvg.querySelector("svg");
@@ -2186,11 +2189,12 @@ async function guardarPlanoDesdeEstudio() {
     const strokeTxt = ef === "contorno" ? ' stroke="#0f172a" stroke-width="3" paint-order="stroke"' : "";
     elems += `<g transform="translate(${c.x},${c.y}) rotate(${c.angulo || 0})">${fondo}<text x="0" y="${Math.round(tam*0.35)}" fill="${col}" font-family="${c.fuente || 'sans-serif'}" font-size="${tam}" font-weight="bold" text-anchor="middle"${strokeTxt}>${c.texto}</text></g>`;
   });
-  const svgStr = `<svg xmlns="http://w3.org" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
+  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
   const svgLimpio = (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? (window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(svgStr) : svgStr) : "";
   if (typeof listaProyectos !== "undefined" && listaProyectos[idActivo]) { listaProyectos[idActivo].svgPlano = svgLimpio; listaProyectos[idActivo].archivoPlanoSvg = "plano.svg"; }
   const inpSvg1 = document.getElementById("cfg-arch-svg"); if (inpSvg1) { inpSvg1.value = "plano.svg"; inpSvg1.style.borderColor = "#10b981"; }
   if (svgLimpio && typeof urlsLocalesPlanos !== "undefined") urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgLimpio);
+  try { if (svgLimpio) localStorage.setItem("arcocasas_svg_local_" + idActivo, svgLimpio); } catch(_) {}
   if (!location.hostname.endsWith("github.io")) { try { await fetch("/api/guardar-plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proyectoId: idActivo, svgContenido: svgLimpio, fondoBase64: ESTUDIO_BG_DATAURL || "" }) }); } catch(_) {} }
   await guardarTodoSistema(true);
   if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
@@ -2531,7 +2535,7 @@ guardarPlanoDesdeEstudio = async function() {
     const strokeTxt = ef === "contorno" ? ' stroke="#0f172a" stroke-width="3" paint-order="stroke"' : "";
     elems += `<g transform="translate(${c.x},${c.y}) rotate(${c.angulo || 0})">${fondo}<text x="0" y="${Math.round(tam*0.35)}" fill="${col}" font-family="${c.fuente || 'sans-serif'}" font-size="${tam}" font-weight="bold" text-anchor="middle"${strokeTxt}>${c.texto}</text></g>`;
   });
-  const svgStr = `<svg xmlns="http://w3.org" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
+  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
   const proyDestino = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (document.getElementById("sel-proyecto-activo")?.value || "proyecto-ejemplo-1");
   const resp = location.hostname.endsWith("github.io") ? null : await fetch("/api/guardar-plano", {
     method: "POST",
@@ -4561,7 +4565,7 @@ window.generarPinSeguroCfg = function(id, len) {
             if (Array.isArray(d.mobiliario) && typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length, ...d.mobiliario);
             if (proy && d.svgPlano) {
               proy.svgPlano = d.svgPlano;
-              urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.svgPlano);
+              urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.svgPlano); try { localStorage.setItem("arcocasas_svg_local_" + slug, d.svgPlano); } catch(_) {}
             }
             if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
             if (typeof activarCalibradorCfg === "function") {
