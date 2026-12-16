@@ -206,8 +206,8 @@ async function iniciarMapaYDatos() {
     }
     const est = CFG.estilos || {};
     const tieneFondoActivo = esMovil()
-      ? Boolean(CFG.fondoMovil || (est.archivoTerrenoMovil || "").trim())
-      : Boolean(CFG.fondoPc || (est.archivoTerrenoPc || "").trim());
+      ? Boolean(CFG.fondoMovil || ((est.archivoTerrenoMovil || "").trim() && est.archivoTerrenoMovil.trim() !== "terreno-movil.jpg"))
+      : Boolean(CFG.fondoPc || ((est.archivoTerrenoPc || "").trim() && est.archivoTerrenoPc.trim() !== "terreno.jpg"));
     caja.style.transform = !tieneFondoActivo
       ? "translate(0px, 0px) rotate(0deg) scale(1)"
       : (esMovil()
@@ -248,7 +248,8 @@ function aplicarCalibracionAsesor() {
     caja.style.transform = est.calibracionMovil || "translate(0px, 0px) rotate(0deg) scale(1)";
   } else {
     if (lienzo) { lienzo.style.width = "1376px"; lienzo.style.height = "768px"; }
-    const srcPc = CFG.fondoPc || localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || ((est.archivoTerrenoPc || "").trim() ? (RUTA_PROYECTO + est.archivoTerrenoPc) : "");
+    const _nomPc = (est.archivoTerrenoPc || "").trim();
+    const srcPc = CFG.fondoPc || localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || ((_nomPc && _nomPc !== "terreno.jpg") ? (RUTA_PROYECTO + _nomPc) : "");
     if (imgPc) { if (srcPc) { imgPc.style.display = "block"; imgPc.src = srcPc; imgPc.onerror = () => { imgPc.style.display = "none"; }; } else { imgPc.style.display = "none"; } }
     if (imgMov) imgMov.style.display = "none";
     caja.style.transform = est.calibracionPc || "translate(0px, 0px) rotate(0deg) scale(1)";
@@ -1451,4 +1452,41 @@ function procesarFotoAsesor(input) {
   else aplicar();
   setTimeout(aplicar, 500);
   setTimeout(aplicar, 1400);
+})();
+
+(function poblarSelectorProyectosAsesor() {
+  const cargarSel = async () => {
+    const sel = document.getElementById("sel-proyecto-asesor");
+    if (!sel) return;
+    const pidActual = obtenerIdProyAsesor();
+    const mapa = {};
+    if (typeof PROYECTOS === "object" && PROYECTOS) {
+      Object.entries(PROYECTOS).forEach(([k, v]) => { mapa[k] = v?.nombreProyecto || k; });
+    }
+    try {
+      const loc = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+      Object.entries(loc).forEach(([k, v]) => { if (v && typeof v === "object") mapa[k] = v.nombreProyecto || mapa[k] || k; });
+    } catch (_) {}
+    const fbBase = (CFG.urlFirebase || (typeof NubeInmobiliaria !== "undefined" && NubeInmobiliaria.obtenerUrlBase ? NubeInmobiliaria.obtenerUrlBase() : "") || "https://firebaseio.com").replace(/\/+$/, "");
+    if (fbBase && fbBase.startsWith("http")) {
+      try {
+        const res = await fetch(fbBase + "/inmobiliaria.json?shallow=true&t=" + Date.now());
+        if (res.ok) {
+          const keys = await res.json();
+          if (keys && typeof keys === "object") {
+            await Promise.all(Object.keys(keys).map(async k => {
+              const rc = await fetch(`${fbBase}/inmobiliaria/${k}/config/nombreProyecto.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+              mapa[k] = rc || mapa[k] || k;
+            }));
+          }
+        }
+      } catch (_) {}
+    }
+    if (!mapa[pidActual]) mapa[pidActual] = CFG.nombreProyecto || pidActual;
+    sel.innerHTML = Object.entries(mapa).map(([k, nom]) => `<option value="${k}" ${k === pidActual ? "selected" : ""}>📂 ${nom}</option>`).join("");
+    const btnCli = document.getElementById("btn-vista-cliente");
+    if (btnCli) btnCli.href = "asesor.html?proyecto=" + encodeURIComponent(pidActual) + "&modo=cliente";
+  };
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", cargarSel);
+  else cargarSel();
 })();

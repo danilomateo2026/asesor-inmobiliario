@@ -119,7 +119,7 @@
       <img id="hdr-logo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.style.display='none'" alt="Logo">
       <div>
         <div class="marca-empresa" id="hdr-empresa">TU INMOBILIARIA</div>
-        <div class="marca-proyecto" id="hdr-proyecto">Proyecto Ejemplo 1 — Panel Asesor</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div class="marca-proyecto" id="hdr-proyecto">Proyecto — Panel Asesor</div><select id="sel-proyecto-asesor" onchange="if(this.value){const u=new URL(location.href);u.searchParams.set('proyecto',this.value);location.href=u.toString();}" style="background:#0f172a;color:#38bdf8;border:1px solid rgba(56,189,248,0.5);border-radius:8px;padding:4px 8px;font-size:0.76rem;font-weight:800;cursor:pointer;"></select></div>
       </div>
     </div>
     <div class="leyenda-asesor">
@@ -233,6 +233,6 @@
       <button type="button" class="btn-secundario" onclick="cerrarModal('modal-docs')">Cerrar</button>
     </div>
   </div>
-  <script src="asesor.js?v=325"></script>
+  <script src="asesor.js?v=328"></script>
 </body>
 </html>

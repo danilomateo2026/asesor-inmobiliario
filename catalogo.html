@@ -211,13 +211,36 @@
       return {
         dispCount: disp.length,
         tipo,
-        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + ruta + (cfg.imagenTerreno || "terreno.jpg") + '" onerror="this.src=\'' + ruta + 'terreno.jpg\'" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia">' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ruta + (cfg.logoEmpresa || "logo.png") + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + (cfg.nombreEmpresa || "Portafolio Inmobiliario") + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?modo=cliente&' + q.toString() + '">🗺️ Ver Plano</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
+        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + ((cfg.imagenTerreno && (cfg.imagenTerreno.startsWith("data:") || cfg.imagenTerreno.startsWith("http"))) ? cfg.imagenTerreno : (ruta + (cfg.imagenTerreno || "terreno.jpg"))) + '" onerror="this.src=\'' + ruta + 'terreno.jpg\'" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia">' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ruta + (cfg.logoEmpresa || "logo.png") + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + (cfg.nombreEmpresa || "Portafolio Inmobiliario") + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?modo=cliente&' + q.toString() + '">🗺️ Ver Plano</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
       };
     }
 
     async function iniciarCatalogo() {
       let telDefecto = telParam || "51964910011";
-      const configs = await Promise.all(listaSub.map(item => leerConfigTexto(item.carpeta.replace(/\/+$/, "") + "/CONFIGURACION.js")));
+      const fbCat = "https://firebaseio.com";
+      try {
+        const rKeys = await fetchConTimeout(fbCat + "/inmobiliaria.json?shallow=true&t=" + Date.now(), 2500);
+        if (rKeys.ok) {
+          const objK = await rKeys.json();
+          if (objK && typeof objK === "object") {
+            Object.keys(objK).forEach(k => {
+              if (!listaSub.some(x => x.id === k)) listaSub.push({ id: k, nombre: k, carpeta: "proyectos/proyecto-ejemplo-1" });
+            });
+          }
+        }
+      } catch (_) {}
+      const configs = await Promise.all(listaSub.map(async item => {
+        const baseC = await leerConfigTexto(item.carpeta.replace(/\/+$/, "") + "/CONFIGURACION.js");
+        try {
+          const [rc, rp] = await Promise.all([
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
+          ]);
+          if (rc && typeof rc === "object") Object.assign(baseC, rc);
+          if (rp && typeof rp === "object" && rp.fondoPc) baseC.imagenTerreno = rp.fondoPc;
+        } catch (_) {}
+        return baseC;
+      }));
 
       const pintarTodo = (listaLotesPorProy) => {
         tarjetasCargadas.length = 0;
