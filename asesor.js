@@ -607,13 +607,31 @@ function abrirCotizadorParaLote(id) {
   document.getElementById("xl-select-lote").value = id;
   document.getElementById("xl-area-med").innerText = lote.area + " | " + lote.medidas;
   document.getElementById("xl-precio-lista").innerText = formatSoles(lote.precioNum);
+  const sepCfg = Number((CFG.estilos && CFG.estilos.montoSeparacion) || CFG.montoSeparacion || 500);
+  const elSep = document.getElementById("xl-separacion");
+  if (elSep && (!elSep.dataset.editado || Number(elSep.value) <= 0)) elSep.value = sepCfg;
+  const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+  const elCuotas = document.getElementById("xl-cuotas");
+  if (elCuotas) {
+    if (esContado) {
+      elCuotas.value = 1;
+      elCuotas.disabled = true;
+    } else {
+      elCuotas.disabled = false;
+      const plazoCfg = Math.max(1, parseInt(CFG.tiempoFinanciamiento, 10) || 24);
+      if (!elCuotas.dataset.editado) elCuotas.value = plazoCfg;
+    }
+  }
+  const elInt = document.getElementById("xl-interes");
+  if (elInt && CFG.tasaTea !== undefined && !elInt.dataset.editado) {
+    elInt.value = Math.max(0, parseFloat(CFG.tasaTea) || 0);
+  }
   document.getElementById("panel-excel").style.display = "block";
   recalcularExcel();
 }
 
 function obtenerSlugProyectoInt() {
-  return (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID) ||
-    (CFG.nombreProyecto || "proyecto").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return obtenerIdProyAsesor();
 }
 function guardarTasaInteresNube(pct) {
   const slug = obtenerSlugProyectoInt();
@@ -627,28 +645,40 @@ function recalcularExcel() {
   const lote = inventarioLotes[loteActivoId];
   const descuento = Math.max(0, parseFloat(document.getElementById("xl-descuento").value) || 0);
   const precioFinal = Math.max(0, lote.precioNum - descuento);
-  const inicial = Math.max(0, parseFloat(document.getElementById("xl-inicial").value) || 0);
-  const saldo = Math.max(0, precioFinal - inicial);
-  const meses = Math.max(1, parseInt(document.getElementById("xl-cuotas").value) || 1);
+  const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+  const elIni = document.getElementById("xl-inicial");
+  const elCuotas = document.getElementById("xl-cuotas");
+  if (esContado) {
+    if (elIni) { elIni.value = precioFinal; elIni.disabled = true; }
+    if (elCuotas) { elCuotas.value = 1; elCuotas.disabled = true; }
+  } else {
+    if (elIni) elIni.disabled = false;
+    if (elCuotas) elCuotas.disabled = false;
+  }
+  const inicial = esContado ? precioFinal : Math.max(0, parseFloat(elIni ? elIni.value : 0) || 0);
+  const saldo = esContado ? 0 : Math.max(0, precioFinal - inicial);
+  const meses = esContado ? 1 : Math.max(1, parseInt(elCuotas ? elCuotas.value : 1, 10) || 1);
   const filaInt = document.getElementById("fila-interes-xl");
   const inpInt = document.getElementById("xl-interes");
+  const modo = esContado ? "solo_contado" : (CFG.modoInteres || ((parseFloat(CFG.tasaTea) || 0) <= 0 ? "sin_interes" : ((parseInt(CFG.mesesSinInteres, 10) || 0) > 0 ? "mixto" : "desde_mes_1")));
+  const mSin = modo === "mixto" ? Math.max(0, parseInt(CFG.mesesSinInteres, 10) || 12) : 0;
   let pctInt = 0;
-  if (meses > 12) {
+  if (modo === "desde_mes_1" || (modo === "mixto" && meses > mSin)) {
     if (filaInt) filaInt.style.display = "table-row";
-    pctInt = Math.max(0, parseFloat(inpInt ? inpInt.value : 0) || 0);
+    pctInt = Math.max(0, parseFloat(inpInt ? inpInt.value : (CFG.tasaTea || 0)) || 0);
     guardarTasaInteresNube(pctInt);
   } else {
     if (filaInt) filaInt.style.display = "none";
   }
   const saldoConInteres = saldo * (1 + pctInt / 100);
-  const cuotaMensual = saldoConInteres / meses;
+  const cuotaMensual = esContado ? 0 : (saldoConInteres / meses);
   const lblInt = document.getElementById("xl-saldo-con-int");
-  if (lblInt) lblInt.innerText = "Total fin.: " + formatSoles(saldoConInteres) + " (+" + pctInt + "%)";
+  if (lblInt) lblInt.innerText = esContado ? "Pago único al contado" : ("Total fin.: " + formatSoles(saldoConInteres) + " (+" + pctInt + "%)");
 
   document.getElementById("xl-precio-final").innerText = formatSoles(precioFinal);
-  document.getElementById("xl-saldo").innerText = formatSoles(saldo);
-  document.getElementById("xl-cuota-mensual").innerText = formatSoles(cuotaMensual);
-  document.getElementById("xl-cuota-letras").innerText = "SON: " + numeroALetrasSoles(cuotaMensual);
+  document.getElementById("xl-saldo").innerText = esContado ? "S/ 0.00 (Contado)" : formatSoles(saldo);
+  document.getElementById("xl-cuota-mensual").innerText = esContado ? "CONTADO" : formatSoles(cuotaMensual);
+  document.getElementById("xl-cuota-letras").innerText = esContado ? ("SON: " + numeroALetrasSoles(precioFinal) + " (PAGO ÚNICO)") : ("SON: " + numeroALetrasSoles(cuotaMensual));
 }
 
 function configurarEventosCotizador() {
@@ -720,14 +750,15 @@ function configurarEventosCotizador() {
     const sep = formatSoles(parseFloat(document.getElementById("xl-separacion").value) || 0);
     const ini = formatSoles(parseFloat(document.getElementById("xl-inicial").value) || 0);
     const meses = document.getElementById("xl-cuotas").value;
-    const pctIntP = Number(meses) > 12 ? (parseFloat(document.getElementById("xl-interes").value) || 0) : 0;
-    const notaIntP = pctIntP > 0 ? " (+" + pctIntP + "% interés acordado)" : " (Sin interés)";
+    const esContP = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+    const pctIntP = (!esContP && document.getElementById("fila-interes-xl")?.style.display !== "none") ? (parseFloat(document.getElementById("xl-interes").value) || 0) : 0;
+    const notaIntP = esContP ? " (Modalidad: Pago al Contado)" : (pctIntP > 0 ? " (+" + pctIntP + "% interés aplicado)" : " (Sin interés)");
     const cuota = document.getElementById("xl-cuota-mensual").innerText;
     const letras = document.getElementById("xl-cuota-letras").innerText;
 
     document.getElementById("contenido-proforma").innerHTML = [
       L + "strong" + R + CFG.nombreEmpresa + L + "/strong" + R + L + "br" + R,
-      L + "em" + R + CFG.nombreProyecto + " — Concepción, Junín" + L + "/em" + R + L + "br" + R + L + "br" + R,
+      L + "em" + R + CFG.nombreProyecto + L + "/em" + R + L + "br" + R + L + "br" + R,
       L + "strong" + R + "PROFORMA DE SEPARACIÓN DE LOTE" + L + "/strong" + R + L + "br" + R,
       L + "strong" + R + "Fecha:" + L + "/strong" + R + " " + new Date().toLocaleDateString("es-PE") + L + "br" + R,
       L + "strong" + R + "Cliente:" + L + "/strong" + R + " " + cliente + L + "br" + R,
@@ -947,7 +978,9 @@ function imprimirProformaFormalPDF() {
   const d = window.ULTIMA_PROFORMA_PDF;
   if (!d) { alert("Primero genera una cotización."); return; }
   const mp = typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : { nombreAsesor: "Nombre del Asesor", cargoCorto: "Asesor Inmobiliario", logoAsesor: "logo-gerente.png" };
-  const logoInmob = RUTA_PROYECTO + (CFG.logoEmpresa || "logo.png");
+  const _b64Pdf = localStorage.getItem("arcocasas_logo_b64_" + obtenerIdProyAsesor()) || "";
+  const logoInmob = _b64Pdf.startsWith("data:") ? _b64Pdf : ((CFG.logoEmpresa && (CFG.logoEmpresa.startsWith("data:") || CFG.logoEmpresa.startsWith("http"))) ? CFG.logoEmpresa : (RUTA_PROYECTO + (CFG.logoEmpresa || "logo.png")));
+  const esContadoPdf = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true || String(d.cuotaMensual).toUpperCase().includes("CONTADO"));
   const hoy = new Date();
   const fechaStr = hoy.toLocaleDateString("es-PE", { year: "numeric", month: "long", day: "numeric" });
 
@@ -977,8 +1010,7 @@ function imprimirProformaFormalPDF() {
     "<div class='grid2'><div class='box'><h4>Datos del Cliente y Asesor</h4><div class='fila'><span>Cliente:</span><strong>" + d.cliente + "</strong></div><div class='fila'><span>Teléfono:</span><strong>" + d.telefonoCliente + "</strong></div><div class='fila'><span>Asesor:</span><strong>" + d.asesorNombre + " (" + d.asesorTel + ")</strong></div></div>",
     "<div class='box'><h4>Detalle de la Unidad</h4><div class='fila'><span>Inmueble:</span><strong>" + d.unidad + "</strong></div><div class='fila'><span>Área:</span><strong>" + d.area + "</strong></div><div class='fila'><span>Medidas:</span><strong>" + d.medidas + "</strong></div></div></div>",
     "<div class='box' style='margin-bottom:16px;'><h4>Estructura Económica</h4><div class='fila'><span>Precio de Lista:</span><span>" + d.precioLista + "</span></div><div class='fila'><span>Bono / Descuento Aplicado:</span><span style='color:#16a34a;font-weight:700;'>- " + d.descuento + "</span></div><div class='fila'><span>Precio Final con Descuento:</span><strong>" + d.precioFinal + "</strong></div><div class='fila'><span>Monto de Separación:</span><span>" + d.separacion + "</span></div><div class='fila'><span>Cuota Inicial:</span><span>" + d.inicial + "</span></div><div class='fila'><span>Saldo a Financiar (" + numMeses + " meses):</span><strong>" + d.saldoFinanciar + "</strong></div></div>",
-    "<div class='total-box'><div><div style='font-size:11px;font-weight:800;color:#0369a1;text-transform:uppercase;'>Cuota Mensual Referencial</div><div style='font-size:11.5px;color:#475569;'>Son: " + d.cuotaLetras + "</div></div><div style='font-size:20px;font-weight:900;color:#0284c7;'>" + d.cuotaMensual + "</div></div>",
-    "<table><thead><tr><th>N° de Cuota</th><th>Vencimiento Estimado</th><th style='text-align:right;'>Importe</th></tr></thead><tbody>" + filasCuotas + "</tbody></table>",
+    (esContadoPdf ? ("<div class='total-box'><div><div style='font-size:11px;font-weight:800;color:#0369a1;text-transform:uppercase;'>Modalidad Exclusiva: Pago Único al Contado</div><div style='font-size:11.5px;color:#475569;'>" + d.cuotaLetras + "</div></div><div style='font-size:20px;font-weight:900;color:#0284c7;'>" + d.precioFinal + "</div></div>") : ("<div class='total-box'><div><div style='font-size:11px;font-weight:800;color:#0369a1;text-transform:uppercase;'>Cuota Mensual Referencial</div><div style='font-size:11.5px;color:#475569;'>Son: " + d.cuotaLetras + "</div></div><div style='font-size:20px;font-weight:900;color:#0284c7;'>" + d.cuotaMensual + "</div></div><table><thead><tr><th>N° de Cuota</th><th>Vencimiento Estimado</th><th style='text-align:right;'>Importe</th></tr></thead><tbody>" + filasCuotas + "</tbody></table>")),
     "<div class='ctas'><strong>🏦 Cuentas Oficiales Autorizadas (" + (CFG.titularCuenta || CFG.nombreEmpresa) + rucTxt + "):</strong><br/>" + (ctas.length ? ctas.map(c => "• " + c).join("<br/>") : "Consultar cuentas vigentes con su asesor.") + "</div>",
     "<div style='margin-top:16px;font-size:10.5px;color:#64748b;text-align:center;'>Documento referencial emitido por " + mp.nombreAsesor + " (" + mp.cargoCorto + "). La disponibilidad de la unidad se garantiza únicamente con el abono de separación confirmado.</div>",
     "</div></body></html>"
