@@ -1653,14 +1653,39 @@ const ok = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFirebas
 if (ok) setEstado("☁️ Lotes sincronizados en Firebase correctamente");
 else setEstado("❌ Error subiendo lotes a Firebase", "#fb7185");
 }
+function comprimirImagenLogoAuto(dataUrl, maxSide, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const esc = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round((img.width || 1) * esc));
+    c.height = Math.max(1, Math.round((img.height || 1) * esc));
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    cb(c.toDataURL("image/png"));
+  };
+  img.onerror = () => cb(dataUrl);
+  img.src = dataUrl;
+}
 function previsualizarLogoLocal(input) {
-if (input.files && input.files[0]) {
-document.getElementById("cfg-logo-ruta").value = input.files[0].name;
-const reader = new FileReader();
-reader.onload = e => { document.getElementById("prev-logo-img").src = e.target.result; };
-reader.readAsDataURL(input.files[0]);
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const inpRuta = document.getElementById("cfg-logo-ruta");
+  if (inpRuta) inpRuta.value = file.name;
+  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "default";
+  const reader = new FileReader();
+  reader.onload = e => {
+    comprimirImagenLogoAuto(e.target.result, 360, (b64Ok) => {
+      window.__LOGO_DATA_URL_CFG = b64Ok;
+      try { localStorage.setItem("arcocasas_logo_b64_" + pid, b64Ok); } catch (_) {}
+      const imgPrev = document.getElementById("prev-logo-img");
+      if (imgPrev) imgPrev.src = b64Ok;
+      if (typeof actualizarVistaPrevia === "function") actualizarVistaPrevia();
+    });
+  };
+  reader.readAsDataURL(file);
 }
-}
+
 function actualizarVistaPrevia() {
 const box = document.getElementById("box-preview-tema");
 const btn = document.getElementById("prev-btn-muestra");
@@ -4170,7 +4195,7 @@ window.addEventListener('load', () => setTimeout(actualizarMiniPreviewAsesor, 55
 
 
 function subirYPrevisualizarLogoCorp(input) {
-  if (typeof previsualizarLogoLocal === "function") previsualizarLogoLocal(input);
+  if (typeof previsualizarLogoLocal === "function") { previsualizarLogoLocal(input); return; }
   const file = input?.files?.[0];
   if (!file) return;
   const ext = (file.name.split(".").pop() || "png").toLowerCase();
