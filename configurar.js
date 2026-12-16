@@ -4677,3 +4677,31 @@ window.generarPinSeguroCfg = function(id, len) {
   }, false);
 })();
 (function(){if(typeof document==="undefined"||window._btnGlowLock)return;window._btnGlowLock=true;const st=document.createElement("style");st.id="lock-btn-glow";st.textContent="button,.btn,.btn-top,[role='button']{transition:transform .12s ease,filter .18s ease,box-shadow .22s ease!important}button:active,.btn:active,.btn-top:active,.btn-clic-activo{filter:brightness(1.28) saturate(.75)!important;box-shadow:0 0 18px rgba(56,189,248,.92),inset 0 0 12px rgba(255,255,255,.45)!important;transform:scale(.965)!important}";(document.head||document.documentElement).appendChild(st);const fn=e=>{const b=e.target&&e.target.closest("button,.btn,.btn-top,[role='button']");if(!b||b.disabled)return;b.classList.remove("btn-clic-activo");void b.offsetWidth;b.classList.add("btn-clic-activo");clearTimeout(b._tGlow);b._tGlow=setTimeout(()=>b.classList.remove("btn-clic-activo"),280);};document.addEventListener("pointerdown",fn,true);document.addEventListener("click",fn,true);})();
+
+async function limpiarPlanoYFondosTotal() {
+  if (!confirm("¿Borrar el plano SVG, lotes dibujados y fondos actuales para empezar en blanco?")) return;
+  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
+  ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length);
+  ESTUDIO_LINEAS.splice(0, ESTUDIO_LINEAS.length);
+  ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length);
+  if (typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.splice(0, ESTUDIO_PISTAS.length);
+  if (typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length);
+  window._BACKUP_CALLES_ESTUDIO = [];
+  ESTUDIO_BG_DATAURL = ""; ESTUDIO_BG_IMG = null;
+  urlsLocalesPlanos.svg = ""; urlsLocalesPlanos.pc = ""; urlsLocalesPlanos.movil = "";
+  ["cfg-arch-svg","cfg-arch-pc","cfg-arch-movil"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  ["cfg-cal-pc","cfg-cal-movil"].forEach(id => { const el = document.getElementById(id); if (el) el.value = "translate(0px, 0px) rotate(0deg) scale(1)"; });
+  if (typeof listaProyectos !== "undefined" && listaProyectos[pid]) {
+    listaProyectos[pid].svgPlano = ""; listaProyectos[pid].fondoPc = ""; listaProyectos[pid].fondoMovil = "";
+    if (listaProyectos[pid].estilos) {
+      listaProyectos[pid].estilos.archivoPlanoSvg = "";
+      listaProyectos[pid].estilos.archivoTerrenoPc = "";
+      listaProyectos[pid].estilos.archivoTerrenoMovil = "";
+    }
+  }
+  ["arcocasas_svg_local_","arcocasas_fondo_pc_","arcocasas_fondo_movil_","arcocasas_borrador_plano_"].forEach(k => { try { localStorage.removeItem(k + pid); } catch(_) {} });
+  if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
+  if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+  await guardarTodoSistema(true);
+  alert("✅ Plano y fondos limpiados por completo. Ya puedes subir tus imágenes nuevas.");
+}
