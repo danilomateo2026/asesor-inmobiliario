@@ -129,7 +129,8 @@ function activarSesionEnUI() {
   if (proySlug) qProy.set("proyecto", proySlug);
   qProy.set("asesor", sesionAsesor.nombre);
   qProy.set("tel", telCompleto);
-  const linkPersonal = `${dirBase}index.html?${qProy.toString()}`;
+  const qCli = new URLSearchParams(qProy); qCli.set("modo", "cliente");
+  const linkPersonal = `${dirBase}asesor.html?${qCli.toString()}`;
 
   const qCat = new URLSearchParams({ asesor: sesionAsesor.nombre, tel: telCompleto });
   const linkCatalogo = `${dirBase}catalogo.html?${qCat.toString()}`;
@@ -282,7 +283,7 @@ function sincronizarListaLotes(lista) {
 
 async function cargarDatosInventario() {
   aplicarCalibracionAsesor();
-  const proyId = (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID) ? PROYECTO_ACTUAL_ID : (Object.keys(PROYECTOS || {})[0] || "proyecto-ejemplo-1");
+  const proyId = obtenerIdProyAsesor();
   let base = Array.isArray(CFG.inventarioLotes) && CFG.inventarioLotes.length > 0 ? CFG.inventarioLotes : [];
   if (!base.length) {
     const ex = localStorage.getItem("arcocasas_excel_" + proyId);
@@ -1466,6 +1467,11 @@ function procesarFotoAsesor(input) {
     try {
       const loc = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
       Object.entries(loc).forEach(([k, v]) => { if (v && typeof v === "object") mapa[k] = v.nombreProyecto || mapa[k] || k; });
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        const m = k.match(/^arcocasas_(?:excel|svg_local|bloqueos)_(.+)$/);
+        if (m && m[1] && !mapa[m[1]]) mapa[m[1]] = m[1].replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      }
     } catch (_) {}
     const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "");
     if (fbBase && fbBase.startsWith("http")) {
