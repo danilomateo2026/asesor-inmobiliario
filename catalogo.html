@@ -217,6 +217,14 @@
 
     async function iniciarCatalogo() {
       let telDefecto = telParam || "51964910011";
+      try {
+        const locP = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+        Object.entries(locP).forEach(([k, v]) => {
+          if (v && typeof v === "object" && !listaSub.some(x => x.id === k)) {
+            listaSub.push({ id: k, nombre: v.nombreProyecto || k, carpeta: "proyectos/proyecto-ejemplo-1", _localCfg: v });
+          }
+        });
+      } catch (_) {}
       const fbCat = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || ""));
       if (fbCat && fbCat.includes(".firebaseio.com")) try {
         const rKeys = await fetchConTimeout(fbCat + "/inmobiliaria.json?shallow=true&t=" + Date.now(), 2500);
@@ -230,7 +238,7 @@
         }
       } catch (_) {}
       const configs = await Promise.all(listaSub.map(async item => {
-        const baseC = await leerConfigTexto(item.carpeta.replace(/\/+$/, "") + "/CONFIGURACION.js");
+        const baseC = item._localCfg ? Object.assign({}, item._localCfg) : await leerConfigTexto(item.carpeta.replace(/\/+$/, "") + "/CONFIGURACION.js");
         try {
           const [rc, rp] = await Promise.all([
             fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null),
@@ -295,7 +303,15 @@
     function renderizarTarjetas(filtro) {
       const grid = document.getElementById("grid-proyectos");
       const lista = filtro === "TODOS" ? tarjetasCargadas : tarjetasCargadas.filter(t => t.tipo === filtro);
-      grid.innerHTML = lista.length ? lista.map(t => t.html).join("") : '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#94a3b8;font-weight:700;">Próximamente nuevos proyectos en esta categoría.</div>';
+      const rellenos = [
+        '<article class="card-proy" style="opacity:0.86;border-style:dashed;"><div class="card-portada" style="background:repeating-linear-gradient(135deg,#0f172a,#0f172a 14px,#1e293b 14px,#1e293b 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><span style="background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#7dd3fc;padding:5px 14px;border-radius:99px;font-size:0.74rem;font-weight:900;">PRÓXIMO LANZAMIENTO</span><div style="font-size:2.4rem;">🚧</div></div><div class="card-body"><h3 style="color:#f8fafc;font-size:1.1rem;font-weight:900;margin-bottom:6px;">Proyecto nuevo en camino</h3><p style="color:#94a3b8;font-size:0.84rem;line-height:1.45;">Sé el primero en enterarte. Lotes urbanos con proyección de alta plusvalía y servicios básicos.</p></div></article>',
+        '<article class="card-proy" style="opacity:0.86;border-style:dashed;"><div class="card-portada" style="background:repeating-linear-gradient(135deg,#0f172a,#0f172a 14px,#1e293b 14px,#1e293b 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><span style="background:rgba(16,185,129,0.18);border:1px solid #10b981;color:#6ee7b7;padding:5px 14px;border-radius:99px;font-size:0.74rem;font-weight:900;">PREVENTA EXCLUSIVA</span><div style="font-size:2.4rem;">🚧</div></div><div class="card-body"><h3 style="color:#f8fafc;font-size:1.1rem;font-weight:900;margin-bottom:6px;">Proyecto nuevo en camino</h3><p style="color:#94a3b8;font-size:0.84rem;line-height:1.45;">Sé el primero en enterarte. Ubicación estratégica con facilidades de pago directo y título.</p></div></article>'
+      ];
+      let htmlFinal = lista.map(t => t.html).join("");
+      if (filtro === "TODOS" && lista.length < 3) {
+        htmlFinal += rellenos.slice(0, 3 - lista.length).join("");
+      }
+      grid.innerHTML = htmlFinal || '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#94a3b8;font-weight:700;">Próximamente nuevos proyectos en esta categoría.</div>';
     }
 
     function filtrarCatalogo(tipo, btn) {
