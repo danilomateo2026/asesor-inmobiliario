@@ -113,6 +113,7 @@
     <div id="sec-basica" class="seccion activo">
       <div class="card">
         <h3>🏢 Identidad Empresarial y Accesos</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Registra los datos legales del proyecto, WhatsApp de contacto, galería multimedia, PINs de acceso y administración de proyectos.</p>
         <div class="grid-2">
           <div class="campo"><label>Nombre de la Empresa</label><input type="text" id="cfg-empresa" /></div>
           <div class="campo"><label>Nombre del Proyecto</label><input type="text" id="cfg-proyecto" /></div>
@@ -148,6 +149,7 @@
       </div>
       <div class="card">
         <h3>Sincronizacion en la Nube (Firebase Realtime Database)</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Conecta tu base de datos en tiempo real para que asesores y clientes vean lotes, precios y reservas al instante desde cualquier dispositivo.</p>
         <div class="grid-2">
           <div class="campo"><label>URL Base de Firebase</label><input type="text" id="cfg-firebase-url" placeholder="https://firebaseio.com" /></div>
           <div class="campo" style="display:flex; align-items:flex-end; gap:10px;">
@@ -206,6 +208,7 @@
       </div>
       <div class="card">
         <h3>Cuentas Bancarias Oficiales</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Configura las cuentas receptoras y billeteras (Yape/Plin) que aparecerán automáticamente en las proformas PDF y mensajes de separación.</p>
         <div class="grid-2">
           <div class="campo"><label>Titular de las Cuentas</label><input type="text" id="cfg-titular" /></div>
           <div class="campo"><label>Número de RUC</label><input type="text" id="cfg-ruc" maxlength="11" placeholder="Ej. 20600000001" /></div>
@@ -217,6 +220,7 @@
       </div>
       <div class="card">
         <h3>Documentos Legales y Reglas Comerciales</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Define el precio base, plazo de financiamiento, régimen de intereses (o pago al contado) y enlaces de documentos legales.</p>
         <div class="grid-2">
           <div class="campo"><label>Partida Registral SUNARP</label><input type="text" id="cfg-doc-sunarp" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-sunarp')" /></div>
           <div class="campo"><label>Habilitacion Urbana</label><input type="text" id="cfg-doc-hab" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-hab')" /></div>
@@ -253,6 +257,7 @@
     <div id="sec-avanzada" class="seccion">
       <div class="card">
         <h3>Logotipo Corporativo y Vista Previa</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Carga el logotipo oficial del proyecto (con cualquier nombre de archivo) y ajusta su encuadre para encabezados y proformas.</p>
         <div class="grid-2">
           <div class="campo"><label>Archivo de Logo en Carpeta</label><input type="text" id="cfg-logo-ruta" value="logo.png" oninput="actualizarVistaPrevia()" /></div>
           <div class="campo"><label>Probar Nuevo Logo desde tu MacBook</label><input type="file" id="cfg-logo-file" accept="image/*" onchange="previsualizarLogoLocal(this)" /></div>
@@ -267,6 +272,7 @@
       </div>
       <div class="card">
         <h3>👤 Marca Personal del Asesor (Vitrina y Portadas)</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Personaliza los datos comerciales del asesor titular para las vitrinas de venta y enlaces compartidos.</p>
         <div class="grid-2">
           <div class="campo"><label>Nombre del Asesor Titular</label><input type="text" id="cfg-marca-nombre" placeholder="Ej. Nombre del Asesor" /></div>
           <div class="campo"><label>Cargo / Subtítulo Portadas</label><input type="text" id="cfg-marca-cargo" placeholder="Ej. Asesor Inmobiliario" /></div>
@@ -277,6 +283,7 @@
       </div>
       <div class="card">
         <h3>Paleta de Colores, Garantias y Tipografia</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Elige los colores institucionales, tipo de letra y los 3 pilares de garantía que destacan cada proyecto en el catálogo.</p>
         <div class="grid-3">
           <div class="campo"><label>Color Primario</label><input type="color" id="cfg-col-primario" value="#0284c7" oninput="actualizarVistaPrevia()" /></div>
           <div class="campo"><label>Color Botones WhatsApp</label><input type="color" id="cfg-col-secundario" value="#16a34a" oninput="actualizarVistaPrevia()" /></div>
@@ -294,6 +301,7 @@
       </div>
       <div class="card">
         <h3>Planos, Fondos Satelitales y Calibracion Exacta</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Vincula el plano SVG y las fotografías aéreas de PC/Móvil, y alinea con precisión milimétrica el loteo sobre el terreno.</p>
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="campo"><label>Archivo Plano SVG</label><input type="text" id="cfg-arch-svg" value="plano.svg" /><input type="file" accept=".svg,image/svg+xml" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-svg', 'svg')" /></div>
           <div class="campo"><label>Fondo Satelital PC (1376x768)</label><input type="text" id="cfg-arch-pc" value="terreno.jpg" /><input type="file" accept="image/*" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-pc', 'pc')" /></div>
@@ -327,6 +335,7 @@
       </div>
       <div class="card">
         <h3>📐 Estudio de Planos (Crear Fondo Modelo, Lotes, Calles y Medidas)</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Dibuja lotes, manzanas, parques, calles y mobiliario urbano desde cero o sobre un PDF/foto aérea y expórtalo listo al sistema.</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center;">
           <button type="button" class="btn-top" style="border-color:#10b981;" onclick="generarFondoModeloHD('campo')">🗺️ Fondo Modelo Campo</button>
           <button type="button" class="btn-top" style="border-color:#38bdf8;" onclick="generarFondoModeloHD('plano')">🏛️ Fondo Modelo Plano</button>
