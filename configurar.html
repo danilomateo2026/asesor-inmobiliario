@@ -320,12 +320,25 @@
           <button type="button" id="btn-modo-editar" class="btn-top" style="border-color:#0ea5e9;" onclick="activarModoDibujo('editar')">🎯 Editar Esquinas</button>
           <button type="button" id="btn-modo-linea" class="btn-top" style="border-color:#14b8a6;" onclick="activarModoDibujo('linea')">〰️ Trazar Línea</button>
           <button type="button" id="btn-modo-calle" class="btn-top" style="border-color:#a855f7;" onclick="activarModoDibujo('calle')">🛣️ Agregar Calle</button>
+          <button type="button" id="btn-estudio-parque" class="btn-top" style="border-color:#22c55e;color:#86efac;" onclick="toggleModoParqueEstudio()">🌳 Crear Parque</button>
+          <button type="button" id="btn-estudio-mobiliario" class="btn-top" style="border-color:#14b8a6;color:#5eead4;" onclick="togglePaletaMobiliario()">🪑 Mobiliario Urbano</button>
+          <button type="button" class="btn-top" style="border-color:#94a3b8;" onclick="deshacerUltimoEstudio()">↩️ Deshacer</button>
           <button type="button" class="btn-top" onclick="rotarFondoEstudio()">🔄 Rotar 90°</button>
           <button type="button" class="btn-top" onclick="ajustarZoomEstudio(0.25)">🔍 +</button>
           <button type="button" class="btn-top" onclick="ajustarZoomEstudio(-0.25)">🔍 -</button>
           <button type="button" class="btn-top" id="btn-zoom-reset-est" onclick="ajustarZoomEstudio(0, true)">100%</button>
           <button type="button" class="btn-top btn-guardar" onclick="guardarPlanoDesdeEstudio()">💾 Guardar Plano SVG</button>
           <button type="button" class="btn-top" style="border-color:#ef4444;color:#fca5a5;" onclick="limpiarPlanoYFondosTotal()">🧹 Limpiar Plano y Fondos</button>
+        </div>
+        <div id="paleta-mobiliario-urbano" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;background:#0f172a;border:1px solid #14b8a6;border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+          <span style="font-size:0.74rem;font-weight:800;color:#5eead4;margin-right:4px;">Elemento urbano (clic en mapa para ubicar):</span>
+          <button type="button" class="btn-top" data-mob-tipo="arbol" onclick="seleccionarTipoMobiliario('arbol')">🌲 Árbol</button>
+          <button type="button" class="btn-top" data-mob-tipo="banca" onclick="seleccionarTipoMobiliario('banca')">🪑 Banca</button>
+          <button type="button" class="btn-top" data-mob-tipo="farola" onclick="seleccionarTipoMobiliario('farola')">💡 Farola</button>
+          <button type="button" class="btn-top" data-mob-tipo="glorieta" onclick="seleccionarTipoMobiliario('glorieta')">🏛️ Glorieta</button>
+          <button type="button" class="btn-top" data-mob-tipo="juegos" onclick="seleccionarTipoMobiliario('juegos')">🛝 Juegos</button>
+          <button type="button" class="btn-top" data-mob-tipo="portico" onclick="seleccionarTipoMobiliario('portico')">⛩️ Pórtico</button>
+          <button type="button" class="btn-top" style="border-color:#38bdf8;" onclick="rotarMobiliarioSeleccionado(15)">🔄 Girar 15°</button>
         </div>
                 <div id="estado-estudio-plano" style="font-size:0.78rem; color:#7dd3fc; margin-bottom:8px; font-weight:700;">💡 Selecciona una herramienta arriba para comenzar.</div>
         <div id="panel-editor-lote-txt" style="display:none; background:#0f172a; border:1.5px solid #10b981; border-radius:12px; padding:10px 14px; margin-bottom:10px; flex-wrap:wrap; gap:10px; align-items:center; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
