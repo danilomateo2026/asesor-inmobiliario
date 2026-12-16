@@ -129,16 +129,18 @@
           <div class="campo"><label>WhatsApp Central (con 51)</label><input type="text" id="cfg-wsp" /></div>
           <div class="campo"><label>Enlace Google Maps del Proyecto (largo o corto maps.app.goo.gl)</label><input type="text" id="cfg-maps" onchange="resolverCoordenadasMaps(this.value)" onblur="resolverCoordenadasMaps(this.value)" /></div>
           <div class="campo"><label>📍 Coordenadas Exactas Satélite (Latitud, Longitud)</label><input type="text" id="cfg-coords-maps" placeholder="Ej. -11.91845, -75.31210 (se detecta automático)" /></div>
-          <div class="campo">
-            <label>🎥 Video Dron / Tour 360° (URL YouTube o subir .mp4)</label>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <input type="text" id="cfg-video-tour" placeholder="https://youtu.be... o galeria/video.mp4" style="flex:1;" />
-              <label style="background:#7c3aed; color:#fff; padding:9px 12px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap; margin:0;">
-                📤 Subir MP4
-                <input type="file" id="cfg-video-file" accept="video/mp4,video/webm" onchange="subirVideoProyecto(this)" style="display:none;" />
+          <div class="campo" style="grid-column: 1 / -1;">
+            <label>🎥 Galería Multivideo del Proyecto (Sube varios videos con compresión automática para celular o pega URLs)</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="cfg-video-tour" placeholder="https://youtu.be... (opcional: pega enlace y pulsa + URL)" style="flex:1; min-width:210px;" />
+              <button type="button" class="btn-top" style="border-color:#a855f7;" onclick="agregarUrlVideoGaleria()">➕ Agregar URL</button>
+              <label style="background:linear-gradient(135deg,#6d28d9,#8b5cf6); color:#fff; padding:9px 13px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap; margin:0;">
+                📤 Subir Videos (Compresión Móvil Auto)
+                <input type="file" id="cfg-video-file" accept="video/*" multiple onchange="subirVideoProyecto(this)" style="display:none;" />
               </label>
             </div>
-            <span id="lbl-estado-video" style="font-size:0.74rem; color:#a78bfa; font-weight:700;"></span>
+            <span id="lbl-estado-video" style="font-size:0.74rem; color:#a78bfa; font-weight:700; display:block; margin-top:4px;"></span>
+            <div id="lista-videos-cfg" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; margin-top:8px;"></div>
           </div>
           <div class="campo"><label>PIN Inicial de Asesores</label><input type="text" id="cfg-pin-asesor" /></div>
           <div class="campo"><label>PIN Maestro de Gerencia</label><input type="text" id="cfg-pin-gerente" /></div>

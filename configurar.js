@@ -3552,38 +3552,145 @@ async function guardarMarcaWhiteLabel() {
 }
 
 
-async function subirVideoProyecto(input) {
-  const file = input && input.files && input.files[0];
-  if (!file) return;
-  const lbl = document.getElementById("lbl-estado-video");
-  if (file.size > 45 * 1024 * 1024) {
-    if (lbl) lbl.textContent = "⚠️ El video supera 45 MB. Recomendamos subirlo a YouTube (No listado) y pegar el enlace.";
-    return;
-  }
-  if (lbl) lbl.textContent = "⏳ Subiendo video (" + (file.size / (1024 * 1024)).toFixed(1) + " MB)...";
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    try {
-      const proyId = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
-      const res = await fetch("/api/subir-foto", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          proyectoId: proyId,
-          nombre: file.name,
-          contenidoBase64: e.target.result
-        })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Error al subir video");
-      const inpUrl = document.getElementById("cfg-video-tour");
-      if (inpUrl) inpUrl.value = data.rutaRel;
-      if (lbl) lbl.textContent = "✅ Video cargado: " + data.rutaRel + " (Recuerda presionar Guardar Cambios)";
-    } catch (err) {
-      if (lbl) lbl.textContent = "❌ Error al subir: " + err.message;
+function abrirDbVideosCfg() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open("arcocasas_videos_db", 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("videos")) req.result.createObjectStore("videos"); };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function guardarBlobVideoDb(clave, blob) {
+  try {
+    const db = await abrirDbVideosCfg();
+    return await new Promise((res) => {
+      const tx = db.transaction("videos", "readwrite");
+      tx.objectStore("videos").put(blob, clave);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    });
+  } catch (_) { return false; }
+}
+async function leerBlobVideoDb(clave) {
+  try {
+    const db = await abrirDbVideosCfg();
+    return await new Promise((res) => {
+      const tx = db.transaction("videos", "readonly");
+      const r = tx.objectStore("videos").get(clave);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  } catch (_) { return null; }
+}
+function comprimirVideoMovilAuto(file, onProgreso) {
+  return new Promise((resolve) => {
+    if (file.size <= 2.5 * 1024 * 1024 || typeof MediaRecorder === "undefined") { resolve(file); return; }
+    const url = URL.createObjectURL(file);
+    const vid = document.createElement("video");
+    vid.src = url;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.onloadedmetadata = () => {
+      const maxW = 854;
+      const esc = Math.min(1, maxW / (vid.videoWidth || maxW));
+      const w = Math.max(2, Math.round((vid.videoWidth || 640) * esc));
+      const h = Math.max(2, Math.round((vid.videoHeight || 360) * esc));
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      const stream = canvas.captureStream(24);
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8") ? "video/webm;codecs=vp8" : "video/webm";
+      let rec;
+      try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 850000 }); }
+      catch (_) { URL.revokeObjectURL(url); resolve(file); return; }
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        URL.revokeObjectURL(url);
+        const blobOut = new Blob(chunks, { type: mime });
+        resolve(blobOut.size > 1000 && blobOut.size < file.size ? blobOut : file);
+      };
+      rec.start();
+      vid.play().catch(() => { rec.stop(); });
+      const pintar = () => {
+        if (vid.paused || vid.ended) { if (rec.state !== "inactive") rec.stop(); return; }
+        ctx.drawImage(vid, 0, 0, w, h);
+        if (onProgreso && vid.duration) onProgreso(Math.min(99, Math.round((vid.currentTime / vid.duration) * 100)));
+        requestAnimationFrame(pintar);
+      };
+      pintar();
+    };
+    vid.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+  });
+}
+function obtenerGaleriaVideosProy() {
+  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
+  const proy = (typeof listaProyectos === "object" && listaProyectos[pid]) ? listaProyectos[pid] : {};
+  if (!Array.isArray(proy.videosGaleria)) proy.videosGaleria = [];
+  return proy.videosGaleria;
+}
+async function renderizarListaVideosCfg() {
+  const cont = document.getElementById("lista-videos-cfg");
+  if (!cont) return;
+  const lista = obtenerGaleriaVideosProy();
+  if (!lista.length) { cont.innerHTML = ""; return; }
+  const cards = await Promise.all(lista.map(async (v, idx) => {
+    let srcPrev = v.url || "";
+    if (v.dbKey) {
+      const b = await leerBlobVideoDb(v.dbKey);
+      if (b) srcPrev = URL.createObjectURL(b);
     }
-  };
-  reader.readAsDataURL(file);
+    const esArchivo = Boolean(v.dbKey) || /\.(mp4|webm|mov)(\?|$)/i.test(srcPrev);
+    const mediaHtml = esArchivo && srcPrev
+      ? `<video src="${srcPrev}" controls playsinline preload="metadata" style="width:100%;height:120px;object-fit:cover;border-radius:8px;background:#000;"></video>`
+      : `<div style="height:120px;display:flex;align-items:center;justify-content:center;background:#020617;border-radius:8px;color:#38bdf8;font-size:0.76rem;padding:8px;word-break:break-all;">🔗 ${srcPrev}</div>`;
+    return `<div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;">
+      ${mediaHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span style="font-size:0.74rem;font-weight:800;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${v.nombre || 'Video'}">🎬 ${v.nombre || "Video " + (idx + 1)} ${v.pesoMb ? "(" + v.pesoMb + " MB)" : ""}</span>
+        <button type="button" onclick="eliminarVideoGaleria(${idx})" style="background:#be123c;color:#fff;border:0;border-radius:6px;padding:3px 7px;font-size:0.7rem;font-weight:800;cursor:pointer;">🗑️</button>
+      </div>
+    </div>`;
+  }));
+  cont.innerHTML = cards.join("");
+}
+function eliminarVideoGaleria(idx) {
+  const lista = obtenerGaleriaVideosProy();
+  lista.splice(idx, 1);
+  const inp = document.getElementById("cfg-video-tour");
+  if (inp) inp.value = lista[0] ? (lista[0].url || lista[0].nombre || "") : "";
+  renderizarListaVideosCfg();
+}
+function agregarUrlVideoGaleria() {
+  const inp = document.getElementById("cfg-video-tour");
+  const u = (inp ? inp.value : "").trim();
+  if (!u) return alert("Pega primero la URL de YouTube o video.");
+  const lista = obtenerGaleriaVideosProy();
+  lista.push({ nombre: "Enlace Video " + (lista.length + 1), url: u });
+  renderizarListaVideosCfg();
+}
+async function subirVideoProyecto(input) {
+  const files = Array.from((input && input.files) || []);
+  if (!files.length) return;
+  const lbl = document.getElementById("lbl-estado-video");
+  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
+  const lista = obtenerGaleriaVideosProy();
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    if (lbl) lbl.textContent = `⏳ Optimizando video ${i + 1}/${files.length} ("${f.name}") para celular...`;
+    const blobComp = await comprimirVideoMovilAuto(f, (pct) => {
+      if (lbl) lbl.textContent = `⏳ Comprimiendo video ${i + 1}/${files.length} (${pct}%) para carga rápida en móvil...`;
+    });
+    const dbKey = "vid_" + pid + "_" + Date.now() + "_" + i;
+    await guardarBlobVideoDb(dbKey, blobComp);
+    const pesoMb = (blobComp.size / (1024 * 1024)).toFixed(2);
+    lista.push({ nombre: f.name, dbKey: dbKey, pesoMb: pesoMb, url: f.name });
+  }
+  const inpTxt = document.getElementById("cfg-video-tour");
+  if (inpTxt && lista[0]) inpTxt.value = lista[0].url || lista[0].nombre || "";
+  if (lbl) lbl.textContent = `✅ ${files.length} video(s) optimizado(s) y listos para celular.`;
+  await renderizarListaVideosCfg();
+  input.value = "";
 }
 
 
