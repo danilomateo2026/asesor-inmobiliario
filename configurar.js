@@ -171,7 +171,7 @@ function restaurarBorradorPlano() {
     if (Array.isArray(data.poligonos)) ESTUDIO_POLIGONOS = data.poligonos;
     if (Array.isArray(data.puntosActivos) && data.puntosActivos.length && typeof ESTUDIO_PUNTOS_ACTIVOS !== "undefined") { ESTUDIO_PUNTOS_ACTIVOS = data.puntosActivos; if (typeof activarModoDibujo === "function") activarModoDibujo("lote"); }
     if (Array.isArray(data.pistas) && typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS = data.pistas;
-    if (Array.isArray(data.calles) && typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES = data.calles;
+    if (Array.isArray(data.calles) && typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length, ...data.calles);
     if (Array.isArray(data.lineas) && typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS = data.lineas;
     if (Array.isArray(data.mobiliario) && typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO = data.mobiliario;
     if (data.norte && typeof ESTUDIO_NORTE_ACTIVO !== "undefined") {
@@ -2623,13 +2623,13 @@ function cerrarEditorCalle() {
 
 function actualizarPropCalle(prop, val) {
   if (ESTUDIO_CALLE_SEL_IDX < 0 || !ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX]) return;
-  ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX][prop] = prop === "texto" ? String(val).toUpperCase() : val;
+  ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX][prop] = prop === "texto" ? String(val).toUpperCase() : val; if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
   redibujarEstudioPlano();
 }
 
 function eliminarCalleSeleccionada() {
   if (ESTUDIO_CALLE_SEL_IDX < 0) return;
-  ESTUDIO_CALLES.splice(ESTUDIO_CALLE_SEL_IDX, 1);
+  ESTUDIO_CALLES.splice(ESTUDIO_CALLE_SEL_IDX, 1); if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
   cerrarEditorCalle();
 }
 
@@ -3087,7 +3087,7 @@ function enlazarControladorCanvasUnificado() {
 
     if (ESTUDIO_ARRASTRANDO_CALLE && ESTUDIO_CALLE_SEL_IDX !== -1 && ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX]) {
       ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX].x = pt.x;
-      ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX].y = pt.y;
+      ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX].y = pt.y; if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
       redibujarEstudioPlano();
       return;
     }
