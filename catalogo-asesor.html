@@ -256,7 +256,8 @@
         const nomP = String(c.nombreProyecto || it.nombre || "").trim();
         const tieneLotes = Array.isArray(c.inventarioLotes) && c.inventarioLotes.length > 0;
         const esVacia = (it.id === "proyecto-ejemplo-1") && (!tieneLotes) && (emp === "" || emp === "Tu Inmobiliaria S.A.C." || emp === "Inmobiliaria Ejemplo S.A.C.") && (nomP === "Proyecto Principal" || nomP === "Proyecto: Residencial Ejemplo I");
-        if (!esVacia) {
+        let _pubsLoc = {}; try { _pubsLoc = JSON.parse(localStorage.getItem("arcocasas_publicados") || "{}"); } catch (_) {} const estaPublicado = Boolean(c.publicado === true || _pubsLoc[it.id] === true);
+        if (!esVacia && estaPublicado) {
           const b64P = localStorage.getItem("arcocasas_logo_b64_" + it.id) || _logoLocalReal || "";
           if (b64P.startsWith("data:")) c.logoEmpresa = b64P;
           reales.push({ it, cfg: c });

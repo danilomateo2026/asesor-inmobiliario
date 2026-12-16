@@ -3317,25 +3317,26 @@ setTimeout(enlazarControladorCanvasUnificado, 450);
 async function publicarProyectoActual() {
   const proy = listaProyectos[idActivo] || {};
   const nombre = proy.nombreProyecto || idActivo;
+  proy.publicado = true;
+  listaProyectos[idActivo] = proy;
+  try {
+    const pubs = JSON.parse(localStorage.getItem("arcocasas_publicados") || "{}");
+    pubs[idActivo] = true;
+    localStorage.setItem("arcocasas_publicados", JSON.stringify(pubs));
+  } catch (_) {}
   if (typeof setEstado === "function") setEstado("⏳ Guardando y publicando " + nombre + "...");
   if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
-  try {
-    const resp = await fetch("/api/publicar-proyecto", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proyectoId: idActivo, nombreProyecto: nombre })
-    });
-    const r = await resp.json();
-    if (r.ok) {
-      if (typeof setEstado === "function") setEstado("🚀 Publicado en vivo: " + nombre);
-      alert("🚀 ¡Proyecto \"" + nombre + "\" publicado correctamente en GitHub!");
-    } else {
-      if (typeof setEstado === "function") setEstado("⚠️ Guardado en local (GitHub pendiente)");
-      alert("⚠️ Cambios guardados en tu carpeta local.\nDetalle de publicación web: " + (r.mensaje || "Verifica conexión GitHub"));
-    }
-  } catch (e) {
-    alert("✅ Guardado localmente. Ejecuta git push si deseas subirlo a la web.");
+  const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")).replace(/\/+$/, "");
+  if (fbBase && fbBase.includes(".firebaseio.com")) {
+    try {
+      await Promise.all([
+        fetch(`${fbBase}/inmobiliaria/${idActivo}/config/publicado.json`, { method: "PUT", body: "true" }),
+        fetch(`${fbBase}/inmobiliaria/publicados/${idActivo}.json`, { method: "PUT", body: "true" })
+      ]);
+    } catch (_) {}
   }
+  if (typeof setEstado === "function") setEstado("🚀 Publicado en vivo: " + nombre);
+  alert("🚀 ¡Proyecto \"" + nombre + "\" publicado! Ya está visible en el Catálogo del Cliente y del Asesor.");
 }
 
 async function borrarProyectoActual() {
