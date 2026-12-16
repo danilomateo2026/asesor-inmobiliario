@@ -1690,7 +1690,7 @@ const fallbackImg = (typeof ESTUDIO_BG_DATAURL !== "undefined" && ESTUDIO_BG_DAT
 imgFondo.onerror = () => { if (imgFondo.src !== fallbackImg) imgFondo.src = fallbackImg; };
 if (modo === "pc") {
 const wrap = document.getElementById("cal-wrapper"); if (wrap) { wrap.style.width = (1376 * 0.55) + "px"; wrap.style.height = (768 * 0.55) + "px"; } lienzo.style.width = "1376px"; lienzo.style.height = "768px"; lienzo.style.transform = "scale(0.55)";
-imgFondo.src = urlsLocalesPlanos.pc || (typeof ESTUDIO_BG_DATAURL !== "undefined" && ESTUDIO_BG_DATAURL) || resolverRutaProy(document.getElementById("cfg-arch-pc").value, "terreno.jpg");
+imgFondo.src = urlsLocalesPlanos.pc || (typeof ESTUDIO_BG_DATAURL !== "undefined" && ESTUDIO_BG_DATAURL) || localStorage.getItem("arcocasas_bg_local_" + idActivo) || resolverRutaProy(document.getElementById("cfg-arch-pc").value, "terreno.jpg");
 } else {
 const wrap = document.getElementById("cal-wrapper"); if (wrap) { wrap.style.width = (800 * 0.45) + "px"; wrap.style.height = (1200 * 0.45) + "px"; } lienzo.style.width = "800px"; lienzo.style.height = "1200px"; lienzo.style.transform = "scale(0.45)";
 imgFondo.src = urlsLocalesPlanos.movil || resolverRutaProy(document.getElementById("cfg-arch-movil").value, "terreno-movil.jpg");
@@ -2568,12 +2568,14 @@ guardarPlanoDesdeEstudio = async function() {
   if (resJson.ok || !resp || !resp.ok) {
     if (svgFinal) {
       urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFinal);
+      try { localStorage.setItem("arcocasas_svg_local_" + proyDestino, svgFinal); } catch(_) {}
     } else {
       urlsLocalesPlanos.svg = null;
     }
     if (ESTUDIO_BG_DATAURL) {
       urlsLocalesPlanos.pc = ESTUDIO_BG_DATAURL;
       urlsLocalesPlanos.movil = ESTUDIO_BG_DATAURL;
+      try { localStorage.setItem("arcocasas_bg_local_" + proyDestino, ESTUDIO_BG_DATAURL); } catch(_) {}
       const inpPc = document.getElementById("cfg-arch-pc");
       const inpMov = document.getElementById("cfg-arch-movil");
       if (inpPc) inpPc.value = "terreno.jpg";
