@@ -249,6 +249,29 @@
         return baseC;
       }));
 
+      const reales = [];
+      listaSub.forEach((it, idx) => {
+        if (it.id !== "proyecto-ejemplo-1" || (configs[idx] && configs[idx].nombreEmpresa && configs[idx].nombreEmpresa !== "Inmobiliaria Ejemplo S.A.C.")) {
+          reales.push({ it, cfg: configs[idx] });
+        }
+      });
+      if (reales.length > 0) {
+        listaSub.length = 0;
+        configs.length = 0;
+        reales.forEach(x => { listaSub.push(x.it); configs.push(x.cfg); });
+      }
+      if (!asesorParam && configs[0]) {
+        const empReal = (configs[0].nombreEmpresa || "").trim();
+        const elNom = document.getElementById("perfil-nombre");
+        if (elNom && empReal && empReal !== "Inmobiliaria Ejemplo S.A.C." && (elNom.innerText === "Nombre del Asesor" || !elNom.innerText.trim())) {
+          elNom.innerText = empReal;
+          document.title = empReal + " — Portafolio Inmobiliario";
+        }
+        const logoReal = configs[0].logoEmpresa || "";
+        const elImg = document.getElementById("perfil-img");
+        if (elImg && logoReal && logoReal.startsWith("data:")) elImg.src = logoReal;
+      }
+
       const pintarTodo = (listaLotesPorProy) => {
         tarjetasCargadas.length = 0;
         let totalDispGlobal = 0;
