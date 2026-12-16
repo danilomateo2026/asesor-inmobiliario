@@ -1600,13 +1600,29 @@ descargarConfiguracionJS();
 }
 }
 function descargarConfiguracionJS() {
-const contenido = generarTextoArchivoJS();
-const blob = new Blob([contenido], { type: "application/javascript;charset=utf-8;" });
-const a = document.createElement("a");
-a.href = URL.createObjectURL(blob);
-a.download = "CONFIGURACION.js";
-a.click();
-setEstado("✅ Archivo CONFIGURACION.js descargado");
+  const proyAct = listaProyectos[idActivo] || {};
+  const nomReal = (document.getElementById("cfg-nombre-proyecto")?.value || proyAct.nombreProyecto || idActivo || "proyecto-principal").trim();
+  const slugReal = nomReal.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "proyecto-principal";
+  const contenido = generarTextoArchivoJS();
+  const blob = new Blob([contenido], { type: "application/javascript;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "CONFIGURACION.js";
+  a.click();
+  const listaIdx = Object.entries(listaProyectos || {}).map(([k, v]) => {
+    const n = (k === idActivo ? nomReal : (v.nombreProyecto || k)).trim();
+    const s = n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || k;
+    return { id: s, nombre: n, carpeta: "proyectos/" + s };
+  });
+  if (!listaIdx.length) listaIdx.push({ id: slugReal, nombre: nomReal, carpeta: "proyectos/" + slugReal });
+  const idxTxt = "const LISTA_SUBPROYECTOS = " + JSON.stringify(listaIdx, null, 2) + ";\n";
+  setTimeout(() => {
+    const a2 = document.createElement("a");
+    a2.href = URL.createObjectURL(new Blob([idxTxt], { type: "application/javascript;charset=utf-8;" }));
+    a2.download = "PROYECTOS_INDEX.js";
+    a2.click();
+  }, 350);
+  setEstado("✅ Descargados CONFIGURACION.js (para carpeta proyectos/" + slugReal + "/) y PROYECTOS_INDEX.js");
 }
 async function probarConexionFirebase() {
 const url = document.getElementById("cfg-firebase-url").value.trim().replace(new RegExp("/+$"), "");

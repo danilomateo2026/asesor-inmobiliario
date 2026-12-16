@@ -1,8 +1,7 @@
 const LISTA_SUBPROYECTOS = [
   {
-    "id": "proyecto-ejemplo-1",
-    "carpeta": "proyectos/proyecto-ejemplo-1",
-    "nombre": "Proyecto Principal"
+    "id": "hualianta-1",
+    "nombre": "Hualianta 1",
+    "carpeta": "proyectos/hualianta-1"
   }
 ];
-const PROYECTO_DEFECTO = "proyecto-ejemplo-1";
