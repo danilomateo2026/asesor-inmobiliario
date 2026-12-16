@@ -3688,6 +3688,7 @@ function cargarQrYapeInput(input) {
 }
 
 (function initPanelPagosSaaS() {
+  return; // Desactivado por limpieza ejecutiva
   const montar = () => {
     if (document.getElementById("panel-pagos-saas")) return;
     const ref = document.getElementById("barra-paquete-saas") || document.querySelector("form") || document.body;
