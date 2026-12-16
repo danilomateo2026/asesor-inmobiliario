@@ -203,6 +203,28 @@
           <div class="campo"><label>Monto Separacion Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-sep" value="500" /><button type="button" class="btn-chk-banco" id="chk-promo-sep" title="Activar o desactivar" onclick="toggleReglaCfg('promo-sep')">✓</button></div></div>
           <div class="campo"><label>Bono Descuento Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-desc" value="5000" /><button type="button" class="btn-chk-banco" id="chk-promo-desc" title="Activar o desactivar" onclick="toggleReglaCfg('promo-desc')">✓</button></div></div>
           <div class="campo"><label>Tiempo de Financiamiento (Meses)</label><div class="input-con-check"><input type="number" id="cfg-tiempo-fin" value="24" /><button type="button" class="btn-chk-banco" id="chk-tiempo-fin" title="Activar o desactivar" onclick="toggleReglaCfg('tiempo-fin')">✓</button></div></div>
+          <div class="campo">
+            <label>Régimen de Pago e Interés</label>
+            <select id="cfg-modo-interes" onchange="actualizarCamposInteresCfg()">
+              <option value="sin_interes">🟢 Sin Interés (0% en todas las cuotas)</option>
+              <option value="mixto">🟡 Sin Interés hasta 12 cuotas, luego con Interés (%)</option>
+              <option value="desde_mes_1">🟠 Con Interés (%) desde la Cuota 1</option>
+              <option value="solo_contado">💵 Solo Pago al Contado (Sin cuotas mensuales)</option>
+            </select>
+          </div>
+          <div class="campo" id="wrap-meses-sin-interes" style="display:none;">
+            <label>Cuotas Sin Interés (Meses)</label>
+            <input type="number" id="cfg-meses-sin-interes" value="12" min="1" max="120" oninput="actualizarCamposInteresCfg()" />
+          </div>
+          <div class="campo" id="wrap-tasa-tea" style="display:none;">
+            <label id="lbl-tasa-tea">Porcentaje de Interés (%) desde Mes 13</label>
+            <input type="number" id="cfg-tasa-tea" value="10" min="0" max="100" step="0.5" />
+          </div>
+          <div class="campo" id="wrap-aviso-contado" style="display:none; grid-column: 1 / -1;">
+            <div style="background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.5); color:#fde047; padding:10px 12px; border-radius:10px; font-size:0.78rem; font-weight:800;">
+              💵 MODO SOLO CONTADO ACTIVO: El cotizador del Asesor y el Portal del Cliente bloquearán las cuotas mensuales y mostrarán venta exclusiva al contado.
+            </div>
+          </div>
         </div>
       </div>
     </div>

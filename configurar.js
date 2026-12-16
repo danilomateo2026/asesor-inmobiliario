@@ -1405,6 +1405,10 @@ if(document.getElementById("cfg-tiempo-fin")) document.getElementById("cfg-tiemp
 aplicarEstadoReglaUI("promo-sep", p.activoSeparacionPromo !== false);
 aplicarEstadoReglaUI("promo-desc", p.activoBonoDescuento !== false);
 aplicarEstadoReglaUI("tiempo-fin", p.activoTiempoFinanciamiento !== false);
+if(document.getElementById("cfg-modo-interes")) document.getElementById("cfg-modo-interes").value = p.modoInteres || (p.soloContado ? "solo_contado" : "sin_interes");
+if(document.getElementById("cfg-meses-sin-interes")) document.getElementById("cfg-meses-sin-interes").value = p.mesesSinInteres ?? 12;
+if(document.getElementById("cfg-tasa-tea")) document.getElementById("cfg-tasa-tea").value = p.tasaTea ?? 0;
+if(typeof actualizarCamposInteresCfg === "function") actualizarCamposInteresCfg();
 const est = p.estilos || {};
 document.getElementById("cfg-logo-ruta").value = p.logoEmpresa || "logo.png";
 const b64LogoOk = window.__LOGO_DATA_URL_CFG || localStorage.getItem("arcocasas_logo_b64_" + id) || "";
@@ -1478,6 +1482,10 @@ activoTiempoFinanciamiento: !document.getElementById("chk-tiempo-fin").classList
 montoSeparacionPromo: Number(document.getElementById("cfg-promo-sep").value) || 500,
 bonoDescuentoPromo: Number(document.getElementById("cfg-promo-desc").value) || 5000,
 tiempoFinanciamientoMeses: Number(document.getElementById("cfg-tiempo-fin").value) || 24,
+modoInteres: document.getElementById("cfg-modo-interes")?.value || "sin_interes",
+soloContado: (document.getElementById("cfg-modo-interes")?.value === "solo_contado"),
+mesesSinInteres: Number(document.getElementById("cfg-meses-sin-interes")?.value ?? 12),
+tasaTea: Number(document.getElementById("cfg-tasa-tea")?.value ?? 0),
 inventarioLotes: lotes,
 estilos: {
 colorPrimario: document.getElementById("cfg-col-primario").value,
@@ -4271,7 +4279,8 @@ function actualizarCamposInteresCfg() {
   const inpMeses = document.getElementById("cfg-meses-sin-interes");
   const inpTea = document.getElementById("cfg-tasa-tea");
 
-  if (modo === "sin_interes") {
+  const wCont = document.getElementById("wrap-aviso-contado"); if (wCont) wCont.style.display = (modo === "solo_contado") ? "block" : "none";
+  if (modo === "sin_interes" || modo === "solo_contado") {
     if (wMeses) wMeses.style.display = "none";
     if (wTea) wTea.style.display = "none";
     if (inpTea) inpTea.value = 0;

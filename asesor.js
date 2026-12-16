@@ -1342,10 +1342,28 @@ function procesarFotoAsesor(input) {
     inpInt.style.fontWeight = "900";
 
     const aplicarTasaOficial = () => {
-      const meses = Math.max(1, parseInt(inpCuotas.value, 10) || 12);
+      const esSoloContado = (p.modoInteres === "solo_contado" || p.soloContado === true);
+      let bannerCont = document.getElementById("aviso-solo-contado-asesor");
+      if (esSoloContado) {
+        inpCuotas.value = 1;
+        inpCuotas.readOnly = true;
+        inpCuotas.style.background = "#fef3c7";
+        inpCuotas.style.color = "#92400e";
+        if (!bannerCont) {
+          bannerCont = document.createElement("div");
+          bannerCont.id = "aviso-solo-contado-asesor";
+          bannerCont.style.cssText = "background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;padding:8px 12px;border-radius:8px;font-size:0.78rem;font-weight:900;margin:8px 0;text-align:center;";
+          bannerCont.innerText = "💵 MODALIDAD EXCLUSIVA AL CONTADO: Este proyecto no admite financiamiento mensual.";
+          inpCuotas.closest("table, .card, div")?.parentElement?.insertBefore(bannerCont, inpCuotas.closest("table, .card, div"));
+        }
+      } else {
+        inpCuotas.readOnly = false;
+        if (bannerCont) bannerCont.remove();
+      }
+      const meses = esSoloContado ? 1 : Math.max(1, parseInt(inpCuotas.value, 10) || 12);
       const tea = Number(p.tasaTea ?? 0);
       const mSin = Number(p.mesesSinInteres ?? 12);
-      const modo = p.modoInteres || (tea <= 0 ? "sin_interes" : (mSin > 0 ? "mixto" : "desde_mes_1"));
+      const modo = esSoloContado ? "solo_contado" : (p.modoInteres || (tea <= 0 ? "sin_interes" : (mSin > 0 ? "mixto" : "desde_mes_1")));
       const aplicaTea = (modo === "desde_mes_1") || (modo === "mixto" && meses > mSin);
       const tasaFinal = (aplicaTea && tea > 0) ? tea : 0;
       if (filaInt) filaInt.style.display = "table-row";

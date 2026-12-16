@@ -826,3 +826,27 @@ async function guardarMarcaBlanca() {
     if (st) st.textContent = "⚠️ Guardado local (inicia servidor.py para persistir en archivo): " + err.message;
   }
 }
+
+(function syncRegimenGerencia() {
+  const pintar = () => {
+    const el = document.getElementById("ger-regimen-comercial");
+    if (!el || typeof PROYECTO === "undefined" || !PROYECTO) return;
+    const p = PROYECTO;
+    if (p.modoInteres === "solo_contado" || p.soloContado === true) {
+      el.style.background = "rgba(245,158,11,0.18)"; el.style.borderColor = "#f59e0b"; el.style.color = "#fde047";
+      el.innerText = "💵 Régimen: Solo Pago al Contado";
+    } else if (p.modoInteres === "mixto" && Number(p.tasaTea) > 0) {
+      el.style.background = "rgba(56,189,248,0.16)"; el.style.borderColor = "#38bdf8"; el.style.color = "#7dd3fc";
+      el.innerText = "🟡 Régimen: 0% hasta " + (p.mesesSinInteres ?? 12) + " cuotas (+" + p.tasaTea + "% > " + (p.mesesSinInteres ?? 12) + ")";
+    } else if (p.modoInteres === "desde_mes_1" && Number(p.tasaTea) > 0) {
+      el.style.background = "rgba(249,115,22,0.18)"; el.style.borderColor = "#fb923c"; el.style.color = "#fed7aa";
+      el.innerText = "🟠 Régimen: +" + p.tasaTea + "% Interés desde Cuota 1";
+    } else {
+      el.style.background = "rgba(16,185,129,0.16)"; el.style.borderColor = "#10b981"; el.style.color = "#6ee7b7";
+      el.innerText = "🟢 Régimen: Financiamiento Sin Interés (0%)";
+    }
+  };
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", pintar);
+  else pintar();
+  setTimeout(pintar, 900);
+})();
