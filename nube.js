@@ -83,7 +83,7 @@ const NubeInmobiliaria = (function() {
       badge.style.background = "#78350f";
       badge.style.color = "#fef3c7";
       badge.style.border = "1px solid #f59e0b";
-      badge.innerText = "⏳ Sin señal: " + pendientes + (pendientes === 1 ? " cambio pendiente" : " cambios pendientes");
+      badge.innerText = "☁️ Pendiente de sincronizar: " + pendientes + (pendientes === 1 ? " cambio pendiente" : " cambios pendientes");
     }
   }
 

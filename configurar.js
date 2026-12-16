@@ -3514,161 +3514,68 @@ function cerrarEditorLoteTxt() {
   if (pnl) pnl.style.display = "none";
 }
 
+function actualizarVistaPreviaMarcaWL() {
+  const nom = (document.getElementById("wl-nombre")?.value || "").trim() || "Tu Inmobiliaria";
+  const sub = (document.getElementById("wl-subtitulo")?.value || "").trim() || "Asesoría Inmobiliaria — Portafolio Oficial";
+  const slo = (document.getElementById("wl-slogan")?.value || "").trim() || "Construye hoy tu mejor inversión.";
+  const elN = document.getElementById("wl-prev-nombre"); if (elN) elN.innerText = nom;
+  const elS = document.getElementById("wl-prev-sub"); if (elS) elS.innerText = sub;
+  const elSl = document.getElementById("wl-prev-slogan"); if (elSl) elSl.innerText = "✨ " + slo;
+  const b64 = window.__MARCA_WL_B64 || localStorage.getItem("arcocasas_marca_logo_b64") || "";
+  const img = document.getElementById("wl-logo-preview");
+  if (img && b64.startsWith("data:image")) { img.src = b64; img.style.opacity = "1"; }
+}
+function subirFotoMarcaWL(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const inp = document.getElementById("wl-logo");
+  if (inp) inp.value = file.name;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    comprimirImagenLogoAuto(e.target.result, 360, (b64Ok) => {
+      window.__MARCA_WL_B64 = b64Ok;
+      try { localStorage.setItem("arcocasas_marca_logo_b64", b64Ok); } catch (_) {}
+      actualizarVistaPreviaMarcaWL();
+    });
+  };
+  reader.readAsDataURL(file);
+}
 (function iniciarCamposMarcaWL() {
-  const mp = (typeof MARCA_PERSONAL !== "undefined") ? MARCA_PERSONAL : {};
+  let mpLoc = {};
+  try { mpLoc = JSON.parse(localStorage.getItem("arcocasas_marca_personal") || "{}"); } catch (_) {}
+  const mp = Object.assign({}, (typeof MARCA_PERSONAL !== "undefined") ? MARCA_PERSONAL : {}, mpLoc);
   const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
   setV("wl-nombre", mp.nombreAsesor || "");
   setV("wl-subtitulo", mp.subtituloAsesor || "");
   setV("wl-cargo", mp.cargoCorto || "");
   setV("wl-slogan", mp.sloganCatalogo || "");
-  setV("wl-logo", mp.logoAsesor || "logo-gerente.png");
+  setV("wl-logo", mp.logoNombre || (mp.logoAsesor && !mp.logoAsesor.startsWith("data:") ? mp.logoAsesor : "logo.png"));
+  if (mp.logoAsesor && mp.logoAsesor.startsWith("data:image")) window.__MARCA_WL_B64 = mp.logoAsesor;
+  actualizarVistaPreviaMarcaWL();
 })();
 
 async function guardarMarcaWhiteLabel() {
+  const b64 = window.__MARCA_WL_B64 || localStorage.getItem("arcocasas_marca_logo_b64") || "";
+  const nomFile = (document.getElementById("wl-logo")?.value || "logo.png").trim();
   const data = {
     nombreAsesor: (document.getElementById("wl-nombre")?.value || "").trim(),
     subtituloAsesor: (document.getElementById("wl-subtitulo")?.value || "").trim(),
     cargoCorto: (document.getElementById("wl-cargo")?.value || "").trim(),
     sloganCatalogo: (document.getElementById("wl-slogan")?.value || "").trim(),
-    logoAsesor: (document.getElementById("wl-logo")?.value || "logo-gerente.png").trim()
+    logoNombre: nomFile,
+    logoAsesor: b64.startsWith("data:image") ? b64 : nomFile
   };
-  const contenido = "const MARCA_PERSONAL = " + JSON.stringify(data, null, 2) + ";\n";
-  try {
-    const res = await fetch("/api/guardar-config", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contenido: contenido, rutaArchivo: "MARCA_ASESOR.js" })
-    });
-    if (res.ok) {
-      alert("✅ Identidad White-Label guardada en MARCA_ASESOR.js.");
-      return;
-    }
-  } catch (e) {}
-  const blob = new Blob([contenido], { type: "application/javascript" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "MARCA_ASESOR.js";
-  a.click();
+  try { localStorage.setItem("arcocasas_marca_personal", JSON.stringify(data)); } catch (_) {}
+  actualizarVistaPreviaMarcaWL();
+  const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")).replace(/\/+$/, "");
+  if (fbBase && fbBase.includes(".firebaseio.com")) {
+    try { await fetch(`${fbBase}/inmobiliaria/marca_personal.json`, { method: "PUT", body: JSON.stringify(data) }); } catch (_) {}
+  }
+  if (typeof setEstado === "function") setEstado("✅ Perfil Corporativo guardado y sincronizado en portada.");
+  alert("✅ ¡Perfil Corporativo guardado! Ya se refleja en tu Catálogo del Cliente y del Asesor.");
 }
 
 
-function abrirDbVideosCfg() {
-  return new Promise((res, rej) => {
-    const req = indexedDB.open("arcocasas_videos_db", 1);
-    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("videos")) req.result.createObjectStore("videos"); };
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
-}
-async function guardarBlobVideoDb(clave, blob) {
-  try {
-    const db = await abrirDbVideosCfg();
-    return await new Promise((res) => {
-      const tx = db.transaction("videos", "readwrite");
-      tx.objectStore("videos").put(blob, clave);
-      tx.oncomplete = () => res(true);
-      tx.onerror = () => res(false);
-    });
-  } catch (_) { return false; }
-}
-async function leerBlobVideoDb(clave) {
-  try {
-    const db = await abrirDbVideosCfg();
-    return await new Promise((res) => {
-      const tx = db.transaction("videos", "readonly");
-      const r = tx.objectStore("videos").get(clave);
-      r.onsuccess = () => res(r.result || null);
-      r.onerror = () => res(null);
-    });
-  } catch (_) { return null; }
-}
-function comprimirVideoMovilAuto(file, onProgreso) {
-  return new Promise((resolve) => {
-    if (file.size <= 2.5 * 1024 * 1024 || typeof MediaRecorder === "undefined") { resolve(file); return; }
-    const url = URL.createObjectURL(file);
-    const vid = document.createElement("video");
-    vid.src = url;
-    vid.muted = true;
-    vid.playsInline = true;
-    vid.onloadedmetadata = () => {
-      const maxW = 854;
-      const esc = Math.min(1, maxW / (vid.videoWidth || maxW));
-      const w = Math.max(2, Math.round((vid.videoWidth || 640) * esc));
-      const h = Math.max(2, Math.round((vid.videoHeight || 360) * esc));
-      const canvas = document.createElement("canvas");
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      const stream = canvas.captureStream(24);
-      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8") ? "video/webm;codecs=vp8" : "video/webm";
-      let rec;
-      try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 850000 }); }
-      catch (_) { URL.revokeObjectURL(url); resolve(file); return; }
-      const chunks = [];
-      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      rec.onstop = () => {
-        URL.revokeObjectURL(url);
-        const blobOut = new Blob(chunks, { type: mime });
-        resolve(blobOut.size > 1000 && blobOut.size < file.size ? blobOut : file);
-      };
-      rec.start();
-      vid.play().catch(() => { rec.stop(); });
-      const pintar = () => {
-        if (vid.paused || vid.ended) { if (rec.state !== "inactive") rec.stop(); return; }
-        ctx.drawImage(vid, 0, 0, w, h);
-        if (onProgreso && vid.duration) onProgreso(Math.min(99, Math.round((vid.currentTime / vid.duration) * 100)));
-        requestAnimationFrame(pintar);
-      };
-      pintar();
-    };
-    vid.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-  });
-}
-function obtenerGaleriaVideosProy() {
-  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
-  const proy = (typeof listaProyectos === "object" && listaProyectos[pid]) ? listaProyectos[pid] : {};
-  if (!Array.isArray(proy.videosGaleria)) proy.videosGaleria = [];
-  return proy.videosGaleria;
-}
-async function renderizarListaVideosCfg() {
-  const cont = document.getElementById("lista-videos-cfg");
-  if (!cont) return;
-  const lista = obtenerGaleriaVideosProy();
-  if (!lista.length) { cont.innerHTML = ""; return; }
-  const cards = await Promise.all(lista.map(async (v, idx) => {
-    let srcPrev = v.url || "";
-    if (v.dbKey) {
-      const b = await leerBlobVideoDb(v.dbKey);
-      if (b) srcPrev = URL.createObjectURL(b);
-    }
-    const esArchivo = Boolean(v.dbKey) || /\.(mp4|webm|mov)(\?|$)/i.test(srcPrev);
-    const mediaHtml = esArchivo && srcPrev
-      ? `<video src="${srcPrev}" controls playsinline preload="metadata" style="width:100%;height:120px;object-fit:cover;border-radius:8px;background:#000;"></video>`
-      : `<div style="height:120px;display:flex;align-items:center;justify-content:center;background:#020617;border-radius:8px;color:#38bdf8;font-size:0.76rem;padding:8px;word-break:break-all;">🔗 ${srcPrev}</div>`;
-    return `<div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;">
-      ${mediaHtml}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span style="font-size:0.74rem;font-weight:800;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${v.nombre || 'Video'}">🎬 ${v.nombre || "Video " + (idx + 1)} ${v.pesoMb ? "(" + v.pesoMb + " MB)" : ""}</span>
-        <button type="button" onclick="eliminarVideoGaleria(${idx})" style="background:#be123c;color:#fff;border:0;border-radius:6px;padding:3px 7px;font-size:0.7rem;font-weight:800;cursor:pointer;">🗑️</button>
-      </div>
-    </div>`;
-  }));
-  cont.innerHTML = cards.join("");
-}
-function eliminarVideoGaleria(idx) {
-  const lista = obtenerGaleriaVideosProy();
-  lista.splice(idx, 1);
-  const inp = document.getElementById("cfg-video-tour");
-  if (inp) inp.value = lista[0] ? (lista[0].url || lista[0].nombre || "") : "";
-  renderizarListaVideosCfg();
-}
-function agregarUrlVideoGaleria() {
-  const inp = document.getElementById("cfg-video-tour");
-  const u = (inp ? inp.value : "").trim();
-  if (!u) return alert("Pega primero la URL de YouTube o video.");
-  const lista = obtenerGaleriaVideosProy();
-  lista.push({ nombre: "Enlace Video " + (lista.length + 1), url: u });
-  renderizarListaVideosCfg();
-}
 async function subirVideoProyecto(input) {
   const files = Array.from((input && input.files) || []);
   if (!files.length) return;

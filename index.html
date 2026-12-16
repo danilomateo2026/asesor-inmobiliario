@@ -157,15 +157,34 @@
         </div>
       </div>
       <div class="card">
-        <h3>🏷️ Identidad de Marca (White-Label / SaaS)</h3>
+        <h3>🏢 Perfil Corporativo y Portada del Catálogo</h3>
+        <p style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Define el nombre, eslogan y foto/logotipo principal que verán tus clientes y asesores en la portada de tu portafolio.</p>
+        <div id="preview-perfil-wl" style="display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#0f172a,#1e293b); border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:12px 16px; margin-bottom:14px;">
+          <img id="wl-logo-preview" src="logo.png" onerror="this.style.opacity='0.35'" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; background:#fff; flex-shrink:0;" />
+          <div style="min-width:0; flex:1;">
+            <span id="wl-prev-slogan" style="display:inline-block; font-size:0.68rem; font-weight:800; color:#38bdf8; background:rgba(56,189,248,0.14); padding:2px 9px; border-radius:99px; margin-bottom:4px;">✨ Construye hoy tu mejor inversión.</span>
+            <div id="wl-prev-nombre" style="font-size:1.05rem; font-weight:900; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tu Inmobiliaria</div>
+            <div id="wl-prev-sub" style="font-size:0.78rem; color:#94a3b8;">Asesoría Inmobiliaria — Portafolio Oficial</div>
+          </div>
+          <span style="font-size:0.68rem; font-weight:800; color:#6ee7b7; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.4); padding:4px 9px; border-radius:8px; white-space:nowrap;">👁️ Vista Previa Portada</span>
+        </div>
         <div class="grid-2">
-          <div class="campo"><label>Nombre Asesor / Inmobiliaria</label><input type="text" id="wl-nombre" /></div>
-          <div class="campo"><label>Subtítulo Portafolio</label><input type="text" id="wl-subtitulo" /></div>
-          <div class="campo"><label>Cargo Corto</label><input type="text" id="wl-cargo" /></div>
-          <div class="campo"><label>Slogan Catálogo</label><input type="text" id="wl-slogan" /></div>
-          <div class="campo"><label>Archivo Logo (ej. logo-gerente.png)</label><input type="text" id="wl-logo" /></div>
+          <div class="campo"><label>Nombre de Empresa o Asesor Titular</label><input type="text" id="wl-nombre" oninput="actualizarVistaPreviaMarcaWL()" placeholder="Ej. Grupo Inmobiliario Horizonte" /></div>
+          <div class="campo"><label>Subtítulo del Portafolio</label><input type="text" id="wl-subtitulo" oninput="actualizarVistaPreviaMarcaWL()" placeholder="Ej. Portafolio Oficial de Proyectos" /></div>
+          <div class="campo"><label>Cargo o Especialidad</label><input type="text" id="wl-cargo" placeholder="Ej. Gerencia Comercial / Asesor" /></div>
+          <div class="campo"><label>Frase / Eslogan Comercial</label><input type="text" id="wl-slogan" oninput="actualizarVistaPreviaMarcaWL()" placeholder="Ej. Invierte seguro con título de propiedad" /></div>
+          <div class="campo">
+            <label>Foto de Perfil o Logotipo Corporativo</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="wl-logo" placeholder="Sube tu foto o logo..." style="flex:1;" />
+              <label style="background:#0284c7; color:#fff; padding:9px 12px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap; margin:0;">
+                📷 Subir Foto
+                <input type="file" accept="image/*" onchange="subirFotoMarcaWL(this)" style="display:none;" />
+              </label>
+            </div>
+          </div>
           <div class="campo" style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn-top btn-guardar" style="height:40px;" onclick="guardarMarcaWhiteLabel()">💾 Guardar Mi Marca</button>
+            <button type="button" class="btn-top btn-guardar" style="height:40px; width:100%;" onclick="guardarMarcaWhiteLabel()">💾 Guardar Perfil Corporativo</button>
           </div>
         </div>
       </div>
