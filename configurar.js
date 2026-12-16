@@ -2119,7 +2119,7 @@ function redibujarEstudioPlano() {
     const cx = Math.round(p.puntos.reduce((s, pt) => s + pt.x, 0) / p.puntos.length), cy = Math.round(p.puntos.reduce((s, pt) => s + pt.y, 0) / p.puntos.length);
     ctx.fillStyle = "#0f172a"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("LOTE " + p.lote, cx, cy);
   });
-  ESTUDIO_CALLES.forEach((c) => {
+  if (!window._omitirCallesBase) ESTUDIO_CALLES.forEach((c) => {
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate((c.angulo * Math.PI) / 180);
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.fillRect(-110, -14, 220, 26);
     ctx.fillStyle = "#38bdf8"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(c.texto, 0, 4); ctx.restore();
@@ -2629,7 +2629,7 @@ function actualizarPropCalle(prop, val) {
 
 function eliminarCalleSeleccionada() {
   if (ESTUDIO_CALLE_SEL_IDX < 0) return;
-  ESTUDIO_CALLES.splice(ESTUDIO_CALLE_SEL_IDX, 1); if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
+  window._borrandoCalleManual = true; ESTUDIO_CALLES.splice(ESTUDIO_CALLE_SEL_IDX, 1); window._BACKUP_CALLES_ESTUDIO = ESTUDIO_CALLES.map(x => Object.assign({}, x)); window._borrandoCalleManual = false; if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
   cerrarEditorCalle();
 }
 
@@ -2691,10 +2691,13 @@ function dibujarCalleProCanvas(ctx, c, seleccionada) {
 
 const _redibujarAntesCallePro = redibujarEstudioPlano;
 window.redibujarEstudioPlano = function() {
-  const respaldoCalles = [...ESTUDIO_CALLES];
-  ESTUDIO_CALLES = [];
-  _redibujarAntesCallePro();
-  ESTUDIO_CALLES = respaldoCalles;
+  if (Array.isArray(ESTUDIO_CALLES) && ESTUDIO_CALLES.length > 0) {
+    window._BACKUP_CALLES_ESTUDIO = ESTUDIO_CALLES.map(x => Object.assign({}, x));
+  } else if (Array.isArray(window._BACKUP_CALLES_ESTUDIO) && window._BACKUP_CALLES_ESTUDIO.length > 0 && !window._borrandoCalleManual) {
+    ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length, ...window._BACKUP_CALLES_ESTUDIO.map(x => Object.assign({}, x)));
+  }
+  window._omitirCallesBase = true;
+  try { _redibujarAntesCallePro(); } finally { window._omitirCallesBase = false; }
   const canvas = document.getElementById("canvas-estudio-plano");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
