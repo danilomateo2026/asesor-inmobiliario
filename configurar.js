@@ -2528,7 +2528,7 @@ guardarPlanoDesdeEstudio = async function(silencioso = false) {
   const canvas = document.getElementById("canvas-estudio-plano");
   if (!canvas) return;
   let elems = "";
-  if (typeof dibujarPistasEnCanvas === "function") dibujarPistasEnCanvas(ctx, canvas);
+  if (typeof dibujarPistasEnCanvas === "function") dibujarPistasEnCanvas(canvas.getContext("2d"), canvas);
   ESTUDIO_LINEAS.forEach(lin => {
     if (lin.length < 2) return;
     const ptsStr = lin.map(pt => pt.x + "," + pt.y).join(" ");
@@ -2975,7 +2975,7 @@ window.redibujarEstudioPlano = function() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(ESTUDIO_BG_IMG, 0, 0, canvas.width, canvas.height);
   }
-  if (typeof dibujarPistasEnCanvas === "function") dibujarPistasEnCanvas(ctx, canvas);
+  if (typeof dibujarPistasEnCanvas === "function") dibujarPistasEnCanvas(canvas.getContext("2d"), canvas);
   ESTUDIO_LINEAS.forEach(lin => {
     if (lin.length < 2) return;
     ctx.save(); ctx.beginPath(); ctx.moveTo(lin[0].x, lin[0].y); lin.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
