@@ -92,7 +92,12 @@ const NubeInmobiliaria = (function() {
     try {
       const q = JSON.parse(localStorage.getItem("arcocasas_cola_offline") || "[]");
       const limpia = q.filter(it => it && typeof it.url === "string" && it.url.includes("-default-rtdb.") && (!it.ts || (Date.now() - it.ts) < 600000));
-      if (limpia.length !== q.length) { localStorage.setItem("arcocasas_cola_offline", JSON.stringify(limpia)); actualizarBadgeOffline(); }
+      if (limpia.length !== q.length) { localStorage.setItem("arcocasas_cola_offline", JSON.stringify(limpia)); try {
+    const _q0 = JSON.parse(localStorage.getItem("arcocasas_cola_offline") || "[]");
+    const _q1 = _q0.filter(it => it && typeof it.url === "string" && it.url.includes("-default-rtdb.") && (!it.ts || (Date.now() - it.ts) < 600000));
+    if (_q1.length !== _q0.length) localStorage.setItem("arcocasas_cola_offline", JSON.stringify(_q1));
+  } catch (e) {}
+  actualizarBadgeOffline(); }
     } catch (e) {}
     if (_procesandoCola) return 0;
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
