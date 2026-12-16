@@ -2478,7 +2478,7 @@ window.redibujarEstudioPlano = function() {
   const ctx = canvas.getContext("2d");
 
   // Dibujar lineas guardadas (calles/bordes)
-  if (typeof dibujarPistasEnCanvas === "function") dibujarPistasEnCanvas(ctx, canvas);
+  if (typeof dibujarPistasEnCanvas === "function") dibujarPistasEnCanvas(canvas.getContext("2d"), canvas);
   ESTUDIO_LINEAS.forEach(lin => {
     if (lin.length < 2) return;
     ctx.save();
