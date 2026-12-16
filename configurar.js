@@ -2524,7 +2524,7 @@ window.redibujarEstudioPlano = function() {
   }
 };
 
-guardarPlanoDesdeEstudio = async function() {
+guardarPlanoDesdeEstudio = async function(silencioso = false) {
   const canvas = document.getElementById("canvas-estudio-plano");
   if (!canvas) return;
   let elems = "";
@@ -2562,7 +2562,7 @@ guardarPlanoDesdeEstudio = async function() {
     elems += `<g transform="translate(${c.x},${c.y}) rotate(${c.angulo || 0})">${fondo}<text x="0" y="${Math.round(tam*0.35)}" fill="${col}" font-family="${c.fuente || 'sans-serif'}" font-size="${tam}" font-weight="bold" text-anchor="middle"${strokeTxt}>${c.texto}</text></g>`;
   });
   const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
-  const proyDestino = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (document.getElementById("sel-proyecto-activo")?.value || "proyecto-ejemplo-1");
+  const proyDestino = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (document.getElementById("sel-proyecto-cfg")?.value || "proyecto-ejemplo-1");
   const resp = location.hostname.endsWith("github.io") ? null : await fetch("/api/guardar-plano", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -2588,6 +2588,16 @@ guardarPlanoDesdeEstudio = async function() {
     }
   }
   const inpSvg = document.getElementById("cfg-arch-svg");
+  if (inpSvg) {
+    inpSvg.value = svgFinal ? "plano.svg" : "";
+    inpSvg.style.borderColor = svgFinal ? "#10b981" : "";
+  }
+  const calSvgEl = document.getElementById("cal-img-svg");
+  if (calSvgEl) {
+    calSvgEl.innerHTML = svgFinal || "";
+    const sEl = calSvgEl.querySelector("svg");
+    if (sEl) { sEl.removeAttribute("width"); sEl.removeAttribute("height"); sEl.setAttribute("preserveAspectRatio", "xMidYMid meet"); sEl.style.width = "100%"; sEl.style.height = "100%"; }
+  }
   if (inpSvg) {
     inpSvg.value = svgFinal ? "plano.svg" : "";
     inpSvg.style.borderColor = "#10b981";
