@@ -163,7 +163,7 @@ async function iniciarMapaYDatos() {
       const bgMvLoc = localStorage.getItem("arcocasas_fondo_movil_" + pidAs);
       if (bgMvLoc) CFG.fondoMovil = bgMvLoc;
     } catch (_) {}
-    const fbBase = (CFG.urlFirebase || (typeof NubeInmobiliaria !== "undefined" && NubeInmobiliaria.obtenerUrlBase ? NubeInmobiliaria.obtenerUrlBase() : "") || "https://firebaseio.com").replace(/\/+$/, "");
+    const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "");
     if (fbBase && fbBase.startsWith("http")) {
       try {
         const [rCfg, rPl] = await Promise.all([
@@ -1467,7 +1467,7 @@ function procesarFotoAsesor(input) {
       const loc = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
       Object.entries(loc).forEach(([k, v]) => { if (v && typeof v === "object") mapa[k] = v.nombreProyecto || mapa[k] || k; });
     } catch (_) {}
-    const fbBase = (CFG.urlFirebase || (typeof NubeInmobiliaria !== "undefined" && NubeInmobiliaria.obtenerUrlBase ? NubeInmobiliaria.obtenerUrlBase() : "") || "https://firebaseio.com").replace(/\/+$/, "");
+    const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "");
     if (fbBase && fbBase.startsWith("http")) {
       try {
         const res = await fetch(fbBase + "/inmobiliaria.json?shallow=true&t=" + Date.now());

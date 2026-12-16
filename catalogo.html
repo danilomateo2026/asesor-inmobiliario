@@ -217,8 +217,8 @@
 
     async function iniciarCatalogo() {
       let telDefecto = telParam || "51964910011";
-      const fbCat = "https://firebaseio.com";
-      try {
+      const fbCat = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || ""));
+      if (fbCat && fbCat.includes(".firebaseio.com")) try {
         const rKeys = await fetchConTimeout(fbCat + "/inmobiliaria.json?shallow=true&t=" + Date.now(), 2500);
         if (rKeys.ok) {
           const objK = await rKeys.json();

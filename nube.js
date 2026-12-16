@@ -1,3 +1,26 @@
+
+window.obtenerUrlFirebaseSegura = function() {
+  try {
+    const cands = [
+      (typeof CFG !== "undefined" && CFG && CFG.urlFirebase) || "",
+      (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || "",
+      localStorage.getItem("arcocasas_firebase_url") || ""
+    ];
+    try {
+      const loc = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+      Object.values(loc).forEach(v => { if (v && v.urlFirebase) cands.push(v.urlFirebase); });
+    } catch (_) {}
+    for (const u of cands) {
+      const lim = String(u || "").trim().replace(/\/+$/, "");
+      if (lim.startsWith("https://") && lim.includes(".firebaseio.com") && lim !== "https://firebaseio.com") {
+        try { localStorage.setItem("arcocasas_firebase_url", lim); } catch (_) {}
+        return lim;
+      }
+    }
+  } catch (_) {}
+  return "";
+};
+
 const NubeInmobiliaria = (function() {
   function obtenerConfig() {
     const cfg = typeof PROYECTO !== "undefined" ? PROYECTO : {};
