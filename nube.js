@@ -298,7 +298,7 @@ const NubeInmobiliaria = (function() {
     const esLocal = !host || host === "localhost" || host === "127.0.0.1" || window.location.protocol === "file:";
     const keyCache = "arcocasas_lic_saas_" + slug;
 
-    const wspSoporteDefecto = "51964910011";
+    const wspSoporteDefecto = "51900000000";
     function abrirModalRenovacionSaaS(asunto, wspCustom) {
       const viejo = document.getElementById("modal-renovacion-saas");
       if (viejo) viejo.remove();
@@ -358,7 +358,7 @@ const NubeInmobiliaria = (function() {
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;font-size:12px;">'
         + '<div style="' + cardStyle + '"><div style="font-weight:800;color:#c084fc;font-size:13px;">📱 YAPE (Inmediato)</div>'
         + '<div style="margin:6px 0;"><img src="qr-yape.png" alt="QR Yape" title="Toca para ampliar" onclick="this.style.width=this.style.width===\'170px\'?\'94px\':\'170px\';this.style.height=this.style.width;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" style="width:94px;height:94px;object-fit:contain;border-radius:8px;background:#fff;padding:4px;margin:0 auto 4px;display:block;" /><div style="display:none;width:94px;height:94px;border-radius:8px;background:#1e293b;border:1px dashed #64748b;color:#94a3b8;font-size:10px;align-items:center;justify-content:center;padding:6px;margin:0 auto 4px;">Falta archivo qr-yape.png</div><div style="color:#f8fafc;font-weight:800;font-size:14px;font-family:monospace;letter-spacing:0.5px;">+51 964 910 011</div></div>'
-        + '<button type="button" data-copy="964910011" class="btn-copy-saas" style="' + btnStyle + '">📋 Copiar Yape</button></div>'
+        + '<button type="button" data-copy="900000000" class="btn-copy-saas" style="' + btnStyle + '">📋 Copiar Yape</button></div>'
         + '<div style="' + cardStyle + '"><div style="font-weight:800;color:#60a5fa;font-size:13px;">🏦 BCP Soles</div>'
         + '<div style="margin:auto 0;width:100%;"><div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">Cuenta Corriente / Ahorros</div><div style="color:#fff;font-weight:800;font-size:14px;font-family:monospace;letter-spacing:0.5px;margin:2px 0 6px;">355-9646739-0-43</div><div style="font-size:10px;color:#94a3b8;">CCI Interbancario</div><div style="color:#cbd5e1;font-size:11px;font-family:monospace;">002-355-196467390043-63</div></div>'
         + '<div style="display:flex;gap:6px;justify-content:center;width:100%;"><button type="button" data-copy="35596467390043" class="btn-copy-saas" style="' + btnStyle + '">📋 Cta</button><button type="button" data-copy="00235519646739004363" class="btn-copy-saas" style="' + btnStyle + '">📋 CCI</button></div></div>'

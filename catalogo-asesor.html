@@ -4,7 +4,7 @@
   <script src="seguridad-xss.js?v=2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Danilo Mateo — Portafolio Inmobiliario Exclusivo</title>
+  <title>Portafolio Inmobiliario Oficial</title>
   <script>document.write('<script src="PROYECTOS_INDEX.js?t=' + Date.now() + '"><\/script>');</script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -88,7 +88,7 @@
   <header>
     <div class="perfil">
       <div class="perfil-foto" id="perfil-foto-box"><img id="perfil-img" src="logo-gerente.png" onerror="this.src='logo.png'" alt="Asesor" /></div>
-      <div><div class="perfil-tit" id="perfil-nombre">Danilo Mateo</div><div class="perfil-sub" id="perfil-sub">Asesor Inmobiliario — Panel Comercial del Asesor</div></div>
+      <div><div class="perfil-tit" id="perfil-nombre">Tu Inmobiliaria</div><div class="perfil-sub" id="perfil-sub">Asesor Inmobiliario — Panel Comercial del Asesor</div></div>
     </div>
     <div class="hdr-acciones">
       <button type="button" class="btn-portal" id="btn-compartir-cat" onclick="compartirEnlaceCatalogo()" style="background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;border-color:#7dd3fc;cursor:pointer;">📋 Copiar Link para Cliente</button>
@@ -125,7 +125,7 @@
     const paramsUrl = new URLSearchParams(window.location.search);
     const asesorParam = paramsUrl.get("asesor") || "", telParam = paramsUrl.get("tel") || "";
     
-    const MP = typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : { nombreAsesor: "Danilo Mateo", subtituloAsesor: "Asesor Inmobiliario — Panel Comercial del Asesor", sloganCatalogo: "Construye hoy tu mejor inversión.", logoAsesor: "logo-gerente.png" };
+    const MP = typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : { nombreAsesor: "Tu Inmobiliaria", subtituloAsesor: "Asesor Inmobiliario — Panel Comercial del Asesor", sloganCatalogo: "Construye hoy tu mejor inversión.", logoAsesor: "logo-gerente.png" };
     if (!asesorParam) {
       document.getElementById("perfil-nombre").innerText = MP.nombreAsesor;
       document.getElementById("perfil-sub").innerText = MP.subtituloAsesor;
@@ -154,7 +154,7 @@
       const urlObj = new URL(window.location.href);
       urlObj.pathname = urlObj.pathname.replace("catalogo-asesor.html", "catalogo.html");
       const urlActual = urlObj.toString();
-      const titulo = (asesorParam || "Danilo Mateo") + " — Portafolio Inmobiliario";
+      const titulo = (asesorParam || "Tu Inmobiliaria") + " — Portafolio Inmobiliario";
       if (navigator.share) {
         try { await navigator.share({ title: titulo, text: "Explora nuestros lotes, terrenos y departamentos en tiempo real:", url: urlActual }); return; } catch (e) {}
       }
@@ -203,7 +203,7 @@
       if (telParam) q.set("tel", telParam);
       const tel = (telParam || cfg.numeroWhatsapp || telDefecto).replace(/[^0-9]/g, "");
       const telF = tel.startsWith("51") ? tel : "51" + tel;
-      const urlWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=" + encodeURIComponent("Hola, vi el portafolio de Danilo Mateo y deseo información sobre " + (cfg.nombreProyecto || item.nombre) + ".");
+      const urlWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=" + encodeURIComponent("Hola, vi el portafolio de Tu Inmobiliaria y deseo información sobre " + (cfg.nombreProyecto || item.nombre) + ".");
       const tipoLower = tipo.toLowerCase();
       const textoUrgencia = "🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles");
       const textoAvance = pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")";
@@ -215,7 +215,7 @@
     }
 
     async function iniciarCatalogo() {
-      let telDefecto = telParam || "51964910011";
+      let telDefecto = telParam || "51900000000";
       try {
         const locP = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
         Object.entries(locP).forEach(([k, v]) => {
@@ -251,7 +251,7 @@
 
       const reales = [];
       listaSub.forEach((it, idx) => {
-        if (it.id !== "proyecto-ejemplo-1" || (configs[idx] && configs[idx].nombreEmpresa && configs[idx].nombreEmpresa !== "Inmobiliaria Ejemplo S.A.C.")) {
+        if (it.id !== "proyecto-ejemplo-1" || (configs[idx] && configs[idx].nombreEmpresa && configs[idx].nombreEmpresa !== "Tu Inmobiliaria S.A.C.")) {
           reales.push({ it, cfg: configs[idx] });
         }
       });
@@ -263,7 +263,7 @@
       if (!asesorParam && configs[0]) {
         const empReal = (configs[0].nombreEmpresa || "").trim();
         const elNom = document.getElementById("perfil-nombre");
-        if (elNom && empReal && empReal !== "Inmobiliaria Ejemplo S.A.C." && (elNom.innerText === "Nombre del Asesor" || !elNom.innerText.trim())) {
+        if (elNom && empReal && empReal !== "Tu Inmobiliaria S.A.C." && (elNom.innerText === "Nombre del Asesor" || !elNom.innerText.trim())) {
           elNom.innerText = empReal;
           document.title = empReal + " — Portafolio Inmobiliario";
         }
@@ -286,7 +286,7 @@
         document.getElementById("stat-disp").innerText = totalDispGlobal;
         const tGen = String(telDefecto).replace(/[^0-9]/g, "");
         const tGenF = tGen.startsWith("51") ? tGen : "51" + tGen;
-        document.getElementById("btn-wsp-general").href = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + tGenF + "&text=" + encodeURIComponent("Hola Danilo, vi tu portafolio inmobiliario y quisiera asesoría personalizada.");
+        document.getElementById("btn-wsp-general").href = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + tGenF + "&text=" + encodeURIComponent("Hola, vi su portafolio inmobiliario y quisiera asesoría personalizada.");
         renderizarTarjetas("TODOS");
       };
 

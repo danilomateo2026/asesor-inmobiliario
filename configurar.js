@@ -1183,7 +1183,7 @@ function generarSvgParqueInteractivo(p, idx) {
 const leerJSONStorage = window.leerJSONStorage || function(k, d){ try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch(e){ return d; } };
 const BASE_DEFAULT = typeof PROYECTO !== "undefined" ? PROYECTO : {
 nombreEmpresa: "Nombre de Inmobiliaria S.A.C.",
-nombreProyecto: "Proyecto: Residencial Ejemplo I",
+nombreProyecto: "Proyecto Principal",
 tipoInmueble: "Lote",
 galeriaFotos: [],
 logoEmpresa: "logo.png",

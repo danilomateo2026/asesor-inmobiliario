@@ -7,7 +7,7 @@ const TIPO_UNIDAD_CFG = (typeof PROYECTO !== "undefined" && PROYECTO.tipoInmuebl
 const ETIQUETA_UNIDAD = TIPO_UNIDAD_CFG === "Departamento" ? "Dpto." : (TIPO_UNIDAD_CFG === "Terreno" ? "Terreno" : "Lote");
 const CFG = typeof PROYECTO !== "undefined" ? PROYECTO : {
   nombreEmpresa: "Tu Inmobiliaria S.A.C.",
-  nombreProyecto: "Proyecto Ejemplo 1",
+  nombreProyecto: "Proyecto Principal",
   logoEmpresa: "logo.png",
   pinAsesor: "2026",
   numeroWhatsapp: "51900000000",

@@ -11,7 +11,7 @@ function construirUrlWspGerencia(telefono, texto) {
 
 const BASE_CFG = typeof PROYECTO !== "undefined" ? PROYECTO : {
   nombreEmpresa: "Tu Inmobiliaria S.A.C.",
-  nombreProyecto: "Proyecto Ejemplo 1",
+  nombreProyecto: "Proyecto Principal",
   logoEmpresa: "logo.png",
   pinGerente: "202699",
   numeroWhatsapp: "51900000000",
