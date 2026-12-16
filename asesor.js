@@ -177,7 +177,7 @@ async function iniciarMapaYDatos() {
         }
         if (rPl && typeof rPl === "object") {
           if (rPl.svgPlano && rPl.svgPlano.includes("<svg")) CFG.svgPlano = rPl.svgPlano;
-          if (rPl.fondoPc) CFG.fondoPc = rPl.fondoPc;
+          if (rPl.fondoPc && (CFG.estilos?.archivoTerrenoPc || "") !== "") CFG.fondoPc = rPl.fondoPc;
           if (rPl.fondoMovil) CFG.fondoMovil = rPl.fondoMovil;
         }
       } catch (_) {}
