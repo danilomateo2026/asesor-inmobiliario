@@ -2187,8 +2187,14 @@ async function guardarPlanoDesdeEstudio() {
     elems += `<g transform="translate(${c.x},${c.y}) rotate(${c.angulo || 0})">${fondo}<text x="0" y="${Math.round(tam*0.35)}" fill="${col}" font-family="${c.fuente || 'sans-serif'}" font-size="${tam}" font-weight="bold" text-anchor="middle"${strokeTxt}>${c.texto}</text></g>`;
   });
   const svgStr = `<svg xmlns="http://w3.org" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
-  const resp = await fetch("/api/guardar-plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proyectoId: idActivo, svgContenido: ESTUDIO_POLIGONOS.length ? (window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(svgStr) : svgStr) : "", fondoBase64: ESTUDIO_BG_DATAURL || "" }) });
-  if ((await resp.json()).ok) { await guardarTodoSistema(); alert("✅ Plano SVG, calles y estados guardados correctamente."); }
+  const svgLimpio = (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? (window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(svgStr) : svgStr) : "";
+  if (typeof listaProyectos !== "undefined" && listaProyectos[idActivo]) { listaProyectos[idActivo].svgPlano = svgLimpio; listaProyectos[idActivo].archivoPlanoSvg = "plano.svg"; }
+  const inpSvg1 = document.getElementById("cfg-arch-svg"); if (inpSvg1) { inpSvg1.value = "plano.svg"; inpSvg1.style.borderColor = "#10b981"; }
+  if (svgLimpio && typeof urlsLocalesPlanos !== "undefined") urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgLimpio);
+  if (!location.hostname.endsWith("github.io")) { try { await fetch("/api/guardar-plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proyectoId: idActivo, svgContenido: svgLimpio, fondoBase64: ESTUDIO_BG_DATAURL || "" }) }); } catch(_) {} }
+  await guardarTodoSistema(true);
+  if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+  alert("✅ Plano grabado automáticamente en Archivo Plano SVG y sincronizado en la nube.");
 }
 setTimeout(iniciarEstudioPlano, 400);
 
@@ -2527,7 +2533,7 @@ guardarPlanoDesdeEstudio = async function() {
   });
   const svgStr = `<svg xmlns="http://w3.org" viewBox="0 0 ${canvas.width} ${canvas.height}">${elems}</svg>`;
   const proyDestino = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (document.getElementById("sel-proyecto-activo")?.value || "proyecto-ejemplo-1");
-  const resp = await fetch("/api/guardar-plano", {
+  const resp = location.hostname.endsWith("github.io") ? null : await fetch("/api/guardar-plano", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

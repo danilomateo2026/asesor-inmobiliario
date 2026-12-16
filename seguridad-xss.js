@@ -52,3 +52,22 @@
   }, true);
   w.SeguridadArchivos = { validarArchivo };
 })(window);
+
+(function(){
+  if (typeof document === "undefined" || window._btnFeedbackOk) return;
+  window._btnFeedbackOk = true;
+  const st = document.createElement("style");
+  st.textContent = "button,.btn,.btn-top,[role='button']{transition:transform .12s ease,filter .18s ease,box-shadow .22s ease!important}button:active,.btn:active,.btn-top:active,.btn-clic-activo{filter:brightness(1.24) saturate(.80)!important;box-shadow:0 0 16px rgba(56,189,248,.85),inset 0 0 10px rgba(255,255,255,.38)!important;transform:scale(.97)!important}";
+  (document.head || document.documentElement).appendChild(st);
+  const activar = e => {
+    const b = e.target && e.target.closest("button,.btn,.btn-top,[role='button']");
+    if (!b || b.disabled) return;
+    b.classList.remove("btn-clic-activo");
+    void b.offsetWidth;
+    b.classList.add("btn-clic-activo");
+    clearTimeout(b._tClic);
+    b._tClic = setTimeout(() => b.classList.remove("btn-clic-activo"), 260);
+  };
+  document.addEventListener("pointerdown", activar, true);
+  document.addEventListener("click", activar, true);
+})();
