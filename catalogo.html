@@ -128,7 +128,7 @@
     const asesorParam = paramsUrl.get("asesor") || localStorage.getItem("arcocasas_ref_asesor") || "";
     const telParam = paramsUrl.get("tel") || localStorage.getItem("arcocasas_ref_tel") || "";
     
-    const MP = typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : { nombreAsesor: "Tu Inmobiliaria", subtituloAsesor: "Asesor Inmobiliario — Portafolio Oficial", sloganCatalogo: "Construye hoy tu mejor inversión.", logoAsesor: "logo-gerente.png" };
+    let _logoLocalReal = ""; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ""; if (k.startsWith("arcocasas_logo_b64_")) { const v = localStorage.getItem(k) || ""; if (v.startsWith("data:image")) { _logoLocalReal = v; break; } } } } catch (_) {} let _mpLoc = {}; try { _mpLoc = JSON.parse(localStorage.getItem("arcocasas_marca_personal") || "{}"); } catch (_) {} const MP = Object.assign({}, typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : { nombreAsesor: "Tu Inmobiliaria", subtituloAsesor: "Asesor Inmobiliario — Portafolio Oficial", sloganCatalogo: "Construye hoy tu mejor inversión.", logoAsesor: "logo-gerente.png" }, _mpLoc); if (_logoLocalReal) MP.logoAsesor = _logoLocalReal;
     if (!asesorParam) {
       document.getElementById("perfil-nombre").innerText = MP.nombreAsesor;
       document.getElementById("perfil-sub").innerText = MP.subtituloAsesor;
@@ -211,7 +211,7 @@
       return {
         dispCount: disp.length,
         tipo,
-        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + ((cfg.imagenTerreno && (cfg.imagenTerreno.startsWith("data:") || cfg.imagenTerreno.startsWith("http"))) ? cfg.imagenTerreno : (ruta + (cfg.imagenTerreno || "terreno.jpg"))) + '" onerror="this.src=\'' + ruta + 'terreno.jpg\'" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia">' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ruta + (cfg.logoEmpresa || "logo.png") + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + (cfg.nombreEmpresa || "Portafolio Inmobiliario") + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?modo=cliente&' + q.toString() + '">🗺️ Ver Plano</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
+        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + ((cfg.imagenTerreno && (cfg.imagenTerreno.startsWith("data:") || cfg.imagenTerreno.startsWith("http"))) ? cfg.imagenTerreno : (ruta + (cfg.imagenTerreno || "terreno.jpg"))) + '" onerror="this.src=\'' + ruta + 'terreno.jpg\'" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia">' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ((_logoLocalReal && _logoLocalReal.startsWith("data:")) ? _logoLocalReal : (cfg.logoEmpresa && cfg.logoEmpresa.startsWith("data:") ? cfg.logoEmpresa : (ruta + (cfg.logoEmpresa || "logo.png")))) + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + (cfg.nombreEmpresa || "Portafolio Inmobiliario") + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?modo=cliente&' + q.toString() + '">🗺️ Ver Plano</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
       };
     }
 
@@ -256,8 +256,7 @@
           reales.push({ it, cfg: configs[idx] });
         }
       });
-      if (reales.length > 0) {
-        listaSub.length = 0;
+      listaSub.length = 0;
         configs.length = 0;
         reales.forEach(x => { listaSub.push(x.it); configs.push(x.cfg); });
       }
@@ -268,7 +267,7 @@
           elNom.innerText = empReal;
           document.title = empReal + " — Portafolio Inmobiliario";
         }
-        const logoReal = configs[0].logoEmpresa || "";
+        const logoReal = _logoLocalReal || configs[0].logoEmpresa || "";
         const elImg = document.getElementById("perfil-img");
         if (elImg && logoReal && logoReal.startsWith("data:")) elImg.src = logoReal;
       }
@@ -331,9 +330,7 @@
         '<article class="card-proy" style="opacity:0.86;border-style:dashed;"><div class="card-portada" style="background:repeating-linear-gradient(135deg,#0f172a,#0f172a 14px,#1e293b 14px,#1e293b 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><span style="background:rgba(16,185,129,0.18);border:1px solid #10b981;color:#6ee7b7;padding:5px 14px;border-radius:99px;font-size:0.74rem;font-weight:900;">PREVENTA EXCLUSIVA</span><div style="font-size:2.4rem;">🚧</div></div><div class="card-body" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;"><div><h3 style="color:#f8fafc;font-size:1.1rem;font-weight:900;margin-bottom:6px;">Proyecto nuevo en camino</h3><p style="color:#94a3b8;font-size:0.84rem;line-height:1.45;margin-bottom:12px;">Sé el primero en enterarte. Ubicación estratégica con facilidades de pago directo y título.</p><div class="chips-beneficios"><span class="chip-ben">💳 Financiamiento Directo</span><span class="chip-ben">⚡ Servicios Completos</span></div></div><div class="card-btns"><a class="btn-wsp-card" style="width:100%;justify-content:center;" href="https://whatsapp.com.">💬 Reservar Preventa</a></div></div></article>'
       ];
       let htmlFinal = lista.map(t => t.html).join("");
-      if (filtro === "TODOS" && lista.length < 3) {
-        htmlFinal += rellenos.slice(0, 3 - lista.length).join("");
-      }
+      if (filtro === "TODOS") { const cantTap = lista.length < 3 ? (3 - lista.length) : 1; for (let k = 0; k < cantTap; k++) htmlFinal += rellenos[k % rellenos.length]; }
       grid.innerHTML = htmlFinal || '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#94a3b8;font-weight:700;">Próximamente nuevos proyectos en esta categoría.</div>';
     }
 
