@@ -1422,3 +1422,28 @@ function procesarFotoAsesor(input) {
   if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", sincronizarRegla);
   else sincronizarRegla();
 })();
+
+(function aplicarVistaLimpiaCliente() {
+  const esCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
+  if (!esCli) return;
+  const aplicar = () => {
+    document.body.classList.add("vista-cliente-activa");
+    ["btn-vista-cliente","btn-mi-enlace","btn-mi-foto","btn-leads","btn-salir-asesor","caja-comision"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.style.display = "none";
+    });
+    document.querySelectorAll(".btn-nav, header button, header a").forEach(el => {
+      const t = (el.innerText || "").toLowerCase();
+      if (t.includes("comis") || t.includes("leads") || t.includes("mi foto") || t.includes("mi enlace") || t.includes("vista cliente") || t.includes("salir")) {
+        el.style.display = "none";
+      }
+    });
+    const elProy = document.getElementById("hdr-proyecto") || document.querySelector(".hdr-proy");
+    if (elProy && elProy.innerText.includes("— Asesor:")) {
+      elProy.innerText = elProy.innerText.split("— Asesor:")[0].trim();
+    }
+  };
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", aplicar);
+  else aplicar();
+  setTimeout(aplicar, 500);
+  setTimeout(aplicar, 1400);
+})();

@@ -4755,7 +4755,7 @@ async function limpiarPlanoYFondosTotal() {
 (function syncLinksProyectoNav() {
   const act = () => {
     const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (document.getElementById("sel-proyecto-cfg")?.value || "proyecto-ejemplo-1");
-    document.querySelectorAll(".nav-btns a[href^=\"catalogo.html\"]").forEach(a => a.href = "asesor.html?proyecto=" + encodeURIComponent(pid) + "&modo=cliente");
+    document.querySelectorAll(".nav-btns a[href^=\"catalogo.html\"]").forEach(a => a.href = "catalogo.html?proyecto=" + encodeURIComponent(pid));
     document.querySelectorAll(".nav-btns a[href^=\"asesor.html\"]").forEach(a => { if (!a.href.includes("modo=cliente")) a.href = "asesor.html?proyecto=" + encodeURIComponent(pid); });
     document.querySelectorAll(".nav-btns a[href^=\"gerente.html\"]").forEach(a => a.href = "gerente.html?proyecto=" + encodeURIComponent(pid));
   };
