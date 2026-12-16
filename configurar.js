@@ -2165,7 +2165,7 @@ function redibujarEstudioPlano() {
     ctx.beginPath(); ctx.arc(ESTUDIO_CURSOR_ACTUAL.x, ESTUDIO_CURSOR_ACTUAL.y, 11, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
 }
-async function guardarPlanoDesdeEstudio() {
+async function guardarPlanoDesdeEstudio(silencioso = false) {
   try { localStorage.removeItem(claveBorradorPlano()); document.getElementById("banner-restaurar-borrador")?.remove(); } catch(e) {}
   const canvas = document.getElementById("canvas-estudio-plano");
   let elems = "";
@@ -2217,7 +2217,7 @@ async function guardarPlanoDesdeEstudio() {
   if (!location.hostname.endsWith("github.io")) { try { await fetch("/api/guardar-plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proyectoId: idActivo, svgContenido: svgLimpio, fondoBase64: ESTUDIO_BG_DATAURL || "" }) }); } catch(_) {} }
   await guardarTodoSistema(true);
   if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
-  alert("✅ Plano grabado automáticamente en Archivo Plano SVG y sincronizado en la nube.");
+  if (!silencioso) alert("✅ Plano grabado automáticamente en Archivo Plano SVG y sincronizado en la nube.");
 }
 setTimeout(iniciarEstudioPlano, 400);
 
@@ -2569,6 +2569,8 @@ guardarPlanoDesdeEstudio = async function() {
   try { if (resp && resp.ok) resJson = await resp.json(); } catch (_) {}
 
   const svgFinal = (ESTUDIO_POLIGONOS.length || ESTUDIO_LINEAS.length || ESTUDIO_CALLES.length) ? (window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(svgStr) : svgStr) : "";
+  try { if (svgFinal) localStorage.setItem("arcocasas_svg_local_" + proyDestino, svgFinal); } catch (_) {}
+  if (typeof urlsLocalesPlanos !== "undefined") urlsLocalesPlanos.svg = svgFinal ? ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFinal)) : "";
   if (typeof listaProyectos !== "undefined" && listaProyectos[proyDestino]) {
     listaProyectos[proyDestino].svgPlano = svgFinal;
     listaProyectos[proyDestino].archivoPlanoSvg = "plano.svg";
@@ -4546,6 +4548,11 @@ window.generarPinSeguroCfg = function(id, len) {
     window._wrapGuardarPolisNube = true;
     const _origGuardar = guardarTodoSistema;
     window.guardarTodoSistema = async function(silencioso = false) {
+      if (!window._generandoSvgAuto && typeof ESTUDIO_POLIGONOS !== "undefined" && (ESTUDIO_POLIGONOS.length || (typeof ESTUDIO_CALLES !== "undefined" && ESTUDIO_CALLES.length))) {
+        window._generandoSvgAuto = true;
+        try { if (typeof guardarPlanoDesdeEstudio === "function") await guardarPlanoDesdeEstudio(true); } catch(_) {}
+        window._generandoSvgAuto = false;
+      }
       const res = await _origGuardar.apply(this, arguments);
       try {
         const proy = (typeof listaProyectos !== "undefined" && typeof idActivo !== "undefined") ? listaProyectos[idActivo] : null;
