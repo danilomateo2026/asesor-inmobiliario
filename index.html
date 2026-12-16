@@ -347,8 +347,8 @@
         <div id="panel-editor-calle" style="display:none; background:#0f172a; border:1.5px solid #38bdf8; border-radius:12px; padding:10px 14px; margin-bottom:10px; flex-wrap:wrap; gap:10px; align-items:center; box-shadow:0 8px 24px rgba(0,0,0,0.45);">
           <strong style="font-size:0.78rem; color:#38bdf8;">🛣️ Editar Texto:</strong>
           <input type="text" id="calle-edit-texto" oninput="actualizarPropCalle('texto', this.value)" style="padding:5px 9px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.8rem; width:160px;" />
-          <label style="font-size:0.74rem; color:#cbd5e1;">Tamaño: <input type="range" id="calle-edit-tam" min="10" max="48" value="15" oninput="actualizarPropCalle('tamano', Number(this.value))" style="width:75px; vertical-align:middle;" /></label>
-          <label style="font-size:0.74rem; color:#cbd5e1;">Giro: <input type="range" id="calle-edit-ang" min="-180" max="180" value="0" oninput="actualizarPropCalle('angulo', Number(this.value))" style="width:85px; vertical-align:middle;" /></label>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Tamaño: <input type="range" id="calle-edit-tam" min="10" max="48" value="16" oninput="actualizarPropCalle('tamano', Number(this.value))" style="width:75px; vertical-align:middle;" /> <span id="calle-tam-val" style="color:#38bdf8;font-weight:800;min-width:34px;display:inline-block;">16px</span></label>
+          <label style="font-size:0.74rem; color:#cbd5e1;">Giro: <input type="range" id="calle-edit-ang" min="-180" max="180" value="0" oninput="actualizarPropCalle('angulo', Number(this.value))" style="width:85px; vertical-align:middle;" /> <span id="calle-ang-val" style="color:#fbbf24;font-weight:800;min-width:36px;display:inline-block;">0°</span></label>
           <select id="calle-edit-fuente" onchange="actualizarPropCalle('fuente', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
             <option value="sans-serif">Sans Moderna</option>
             <option value="'Arial Black', sans-serif">Impacto Bold</option>
@@ -357,9 +357,15 @@
           </select>
           <select id="calle-edit-efecto" onchange="actualizarPropCalle('efecto', this.value)" style="padding:5px 7px; border-radius:7px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.76rem;">
             <option value="capsula">Cápsula Oscura</option>
-            <option value="contorno">Solo Texto + Contorno</option>
-            <option value="sombra">Texto + Sombra 3D</option>
+            <option value="ejecutiva-dorada">👑 Placa Dorada VIP</option>
+            <option value="ejecutiva-esmeralda">🌿 Cinta Esmeralda Pro</option>
+            <option value="ejecutiva-azul">🔷 Sello Azul Real</option>
+            <option value="ejecutiva-cristal">💎 Píldora Cristal</option>
+            <option value="ejecutiva-lineas">📐 Doble Línea Arq.</option>
             <option value="blanca">Etiqueta Blanca</option>
+            <option value="contorno">Texto + Contorno</option>
+            <option value="sombra">Texto + Sombra 3D</option>
+            <option value="limpio">✨ Solo Texto Limpio</option>
           </select>
           <label style="font-size:0.74rem; color:#cbd5e1;">Color: <input type="color" id="calle-edit-color" value="#38bdf8" oninput="actualizarPropCalle('color', this.value)" style="width:28px; height:24px; border:none; background:none; cursor:pointer; vertical-align:middle;" /></label>
           <button type="button" onclick="eliminarCalleSeleccionada()" style="background:#ef4444; color:#fff; border:none; border-radius:7px; padding:5px 10px; font-size:0.75rem; font-weight:800; cursor:pointer;">🗑️ Quitar</button>

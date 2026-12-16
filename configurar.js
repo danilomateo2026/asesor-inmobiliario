@@ -2180,7 +2180,9 @@ async function guardarPlanoDesdeEstudio() {
   });
   ESTUDIO_CALLES.forEach((c) => {
     const tam = c.tamano || 15, col = c.color || "#38bdf8", ef = c.efecto || "capsula", w = Math.max(90, (c.texto || "").length * (tam * 0.62) + 24), h = tam + 14;
-    const fondo = (ef === "capsula" || ef === "blanca") ? `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="7" fill="${ef === 'blanca' ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.86)'}" />` : "";
+    const _fMap = { blanca: 'rgba(255,255,255,0.94)', 'ejecutiva-dorada': 'rgba(10,14,23,0.93)', 'ejecutiva-esmeralda': 'rgba(2,44,34,0.92)', 'ejecutiva-azul': 'rgba(12,30,56,0.92)', 'ejecutiva-cristal': 'rgba(15,23,42,0.52)' };
+    const _bMap = { 'ejecutiva-dorada': '#fbbf24', 'ejecutiva-esmeralda': '#10b981', 'ejecutiva-azul': '#38bdf8', 'ejecutiva-cristal': 'rgba(255,255,255,0.75)' };
+    const fondo = ef === "ejecutiva-lineas" ? `<line x1="${-w/2+6}" y1="${-h/2+2}" x2="${w/2-6}" y2="${-h/2+2}" stroke="${col}" stroke-width="1.6" /><line x1="${-w/2+6}" y1="${h/2-2}" x2="${w/2-6}" y2="${h/2-2}" stroke="${col}" stroke-width="1.6" />` : ((ef === "capsula" || ef === "blanca" || ef.startsWith("ejecutiva-")) ? `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="7" fill="${_fMap[ef] || 'rgba(15,23,42,0.86)'}"${_bMap[ef] ? ` stroke="${_bMap[ef]}" stroke-width="1.6"` : ''} />` : "");
     const strokeTxt = ef === "contorno" ? ' stroke="#0f172a" stroke-width="3" paint-order="stroke"' : "";
     elems += `<g transform="translate(${c.x},${c.y}) rotate(${c.angulo || 0})">${fondo}<text x="0" y="${Math.round(tam*0.35)}" fill="${col}" font-family="${c.fuente || 'sans-serif'}" font-size="${tam}" font-weight="bold" text-anchor="middle"${strokeTxt}>${c.texto}</text></g>`;
   });
@@ -2517,7 +2519,9 @@ guardarPlanoDesdeEstudio = async function() {
   });
   ESTUDIO_CALLES.forEach((c) => {
     const tam = c.tamano || 15, col = c.color || "#38bdf8", ef = c.efecto || "capsula", w = Math.max(90, (c.texto || "").length * (tam * 0.62) + 24), h = tam + 14;
-    const fondo = (ef === "capsula" || ef === "blanca") ? `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="7" fill="${ef === 'blanca' ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.86)'}" />` : "";
+    const _fMap = { blanca: 'rgba(255,255,255,0.94)', 'ejecutiva-dorada': 'rgba(10,14,23,0.93)', 'ejecutiva-esmeralda': 'rgba(2,44,34,0.92)', 'ejecutiva-azul': 'rgba(12,30,56,0.92)', 'ejecutiva-cristal': 'rgba(15,23,42,0.52)' };
+    const _bMap = { 'ejecutiva-dorada': '#fbbf24', 'ejecutiva-esmeralda': '#10b981', 'ejecutiva-azul': '#38bdf8', 'ejecutiva-cristal': 'rgba(255,255,255,0.75)' };
+    const fondo = ef === "ejecutiva-lineas" ? `<line x1="${-w/2+6}" y1="${-h/2+2}" x2="${w/2-6}" y2="${-h/2+2}" stroke="${col}" stroke-width="1.6" /><line x1="${-w/2+6}" y1="${h/2-2}" x2="${w/2-6}" y2="${h/2-2}" stroke="${col}" stroke-width="1.6" />` : ((ef === "capsula" || ef === "blanca" || ef.startsWith("ejecutiva-")) ? `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="7" fill="${_fMap[ef] || 'rgba(15,23,42,0.86)'}"${_bMap[ef] ? ` stroke="${_bMap[ef]}" stroke-width="1.6"` : ''} />` : "");
     const strokeTxt = ef === "contorno" ? ' stroke="#0f172a" stroke-width="3" paint-order="stroke"' : "";
     elems += `<g transform="translate(${c.x},${c.y}) rotate(${c.angulo || 0})">${fondo}<text x="0" y="${Math.round(tam*0.35)}" fill="${col}" font-family="${c.fuente || 'sans-serif'}" font-size="${tam}" font-weight="bold" text-anchor="middle"${strokeTxt}>${c.texto}</text></g>`;
   });
@@ -2608,6 +2612,8 @@ function abrirEditorCalle(idx) {
   document.getElementById("calle-edit-texto").value = c.texto || "";
   document.getElementById("calle-edit-tam").value = c.tamano || 15;
   document.getElementById("calle-edit-ang").value = c.angulo || 0;
+  const spT = document.getElementById("calle-tam-val"); if (spT) spT.textContent = (c.tamano || 16) + "px";
+  const spA = document.getElementById("calle-ang-val"); if (spA) spA.textContent = (c.angulo || 0) + "°";
   document.getElementById("calle-edit-fuente").value = c.fuente || "sans-serif";
   document.getElementById("calle-edit-efecto").value = c.efecto || "capsula";
   document.getElementById("calle-edit-color").value = c.color || "#38bdf8";
@@ -2623,7 +2629,9 @@ function cerrarEditorCalle() {
 
 function actualizarPropCalle(prop, val) {
   if (ESTUDIO_CALLE_SEL_IDX < 0 || !ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX]) return;
-  ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX][prop] = prop === "texto" ? String(val).toUpperCase() : val; if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
+  ESTUDIO_CALLES[ESTUDIO_CALLE_SEL_IDX][prop] = prop === "texto" ? String(val).toUpperCase() : val;
+  if (prop === "tamano") { const spT = document.getElementById("calle-tam-val"); if (spT) spT.textContent = val + "px"; }
+  if (prop === "angulo") { const spA = document.getElementById("calle-ang-val"); if (spA) spA.textContent = val + "°"; } if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
   redibujarEstudioPlano();
 }
 
@@ -2657,11 +2665,18 @@ function dibujarCalleProCanvas(ctx, c, seleccionada) {
   const w = ctx.measureText(txt).width + 26;
   const h = tam + 14;
 
-  if (efecto === "capsula" || efecto === "blanca") {
-    ctx.fillStyle = efecto === "blanca" ? "rgba(255,255,255,0.92)" : "rgba(15,23,42,0.86)";
-    ctx.beginPath();
-    ctx.roundRect(-w / 2, -h / 2, w, h, 7);
-    ctx.fill();
+  if (efecto === "capsula" || efecto === "blanca" || efecto.startsWith("ejecutiva-")) {
+    if (efecto === "ejecutiva-lineas") {
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-w / 2 + 6, -h / 2 + 2); ctx.lineTo(w / 2 - 6, -h / 2 + 2);
+      ctx.moveTo(-w / 2 + 6, h / 2 - 2); ctx.lineTo(w / 2 - 6, h / 2 - 2); ctx.stroke();
+    } else {
+      const fills = { blanca: "rgba(255,255,255,0.94)", "ejecutiva-dorada": "rgba(10,14,23,0.93)", "ejecutiva-esmeralda": "rgba(2,44,34,0.92)", "ejecutiva-azul": "rgba(12,30,56,0.92)", "ejecutiva-cristal": "rgba(15,23,42,0.52)" };
+      const borders = { "ejecutiva-dorada": "#fbbf24", "ejecutiva-esmeralda": "#10b981", "ejecutiva-azul": "#38bdf8", "ejecutiva-cristal": "rgba(255,255,255,0.75)" };
+      ctx.fillStyle = fills[efecto] || "rgba(15,23,42,0.86)";
+      ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 7); ctx.fill();
+      if (borders[efecto]) { ctx.strokeStyle = borders[efecto]; ctx.lineWidth = 1.6; ctx.stroke(); }
+    }
   }
   if (efecto === "sombra") {
     ctx.shadowColor = "rgba(0,0,0,0.85)";
