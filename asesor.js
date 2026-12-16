@@ -149,8 +149,48 @@ function activarSesionEnUI() {
 
 async function iniciarMapaYDatos() {
   try {
+    const pidAs = obtenerIdProyAsesor();
+    try {
+      const locAll = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+      if (locAll[pidAs]) {
+        Object.assign(CFG, locAll[pidAs]);
+        if (locAll[pidAs].estilos) CFG.estilos = Object.assign({}, CFG.estilos || {}, locAll[pidAs].estilos);
+      }
+      const svgLoc = localStorage.getItem("arcocasas_svg_local_" + pidAs);
+      if (svgLoc && svgLoc.includes("<svg")) CFG.svgPlano = svgLoc;
+      const bgPcLoc = localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs);
+      if (bgPcLoc) CFG.fondoPc = bgPcLoc;
+      const bgMvLoc = localStorage.getItem("arcocasas_fondo_movil_" + pidAs);
+      if (bgMvLoc) CFG.fondoMovil = bgMvLoc;
+    } catch (_) {}
+    const fbBase = (CFG.urlFirebase || (typeof NubeInmobiliaria !== "undefined" && NubeInmobiliaria.obtenerUrlBase ? NubeInmobiliaria.obtenerUrlBase() : "") || "https://firebaseio.com").replace(/\/+$/, "");
+    if (fbBase && fbBase.startsWith("http")) {
+      try {
+        const [rCfg, rPl] = await Promise.all([
+          fetch(`${fbBase}/inmobiliaria/${pidAs}/config.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`${fbBase}/inmobiliaria/${pidAs}/estudio_plano.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null)
+        ]);
+        if (rCfg && typeof rCfg === "object") {
+          Object.assign(CFG, rCfg);
+          if (rCfg.estilos) CFG.estilos = Object.assign({}, CFG.estilos || {}, rCfg.estilos);
+        }
+        if (rPl && typeof rPl === "object") {
+          if (rPl.svgPlano && rPl.svgPlano.includes("<svg")) CFG.svgPlano = rPl.svgPlano;
+          if (rPl.fondoPc) CFG.fondoPc = rPl.fondoPc;
+          if (rPl.fondoMovil) CFG.fondoMovil = rPl.fondoMovil;
+        }
+      } catch (_) {}
+    }
+    if (typeof PROYECTO !== "undefined" && PROYECTO) Object.assign(PROYECTO, CFG);
+    const elEmp = document.getElementById("hdr-empresa") || document.querySelector(".hdr-emp");
+    if (elEmp && CFG.nombreEmpresa) elEmp.innerText = CFG.nombreEmpresa.toUpperCase();
+    const elProy = document.getElementById("hdr-proyecto") || document.querySelector(".hdr-proy");
+    if (elProy && CFG.nombreProyecto) elProy.innerHTML = CFG.nombreProyecto + (typeof sesionAsesor !== "undefined" && sesionAsesor?.nombre ? ` — Asesor: ${sesionAsesor.nombre}` : "");
+    if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor();
+
+    const svgVivo = (CFG.svgPlano && CFG.svgPlano.includes("<svg")) ? CFG.svgPlano : "";
     const archivoSvg = CFG.estilos && CFG.estilos.archivoPlanoSvg ? CFG.estilos.archivoPlanoSvg : "";
-    const rutaSvg = archivoSvg && archivoSvg.startsWith("data:") ? archivoSvg : (RUTA_PROYECTO ? RUTA_PROYECTO + (archivoSvg || "plano.svg") : "");
+    const rutaSvg = svgVivo ? ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgVivo)) : (archivoSvg && archivoSvg.startsWith("data:") ? archivoSvg : (RUTA_PROYECTO && archivoSvg ? RUTA_PROYECTO + archivoSvg : ""));
     const caja = document.getElementById("caja-mapa");
     if (!rutaSvg) {
       caja.style.transform = "none";
