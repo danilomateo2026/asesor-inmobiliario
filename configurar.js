@@ -1656,18 +1656,33 @@ if (b64Prev && b64Prev.startsWith("data:image")) {
   if (imgPrev) imgPrev.src = b64Prev;
 }
 }
-function cargarArchivoPlano(input, inputTextoId, tipo) {
-if (!input.files || !input.files[0]) return;
-const file = input.files[0];
-document.getElementById(inputTextoId).value = file.name;
-const reader = new FileReader();
-reader.onload = e => {
-urlsLocalesPlanos[tipo] = e.target.result;
-if (document.getElementById("visor-calibrador-cfg").style.display !== "none") {
-activarCalibradorCfg(modoCalibradorActual);
-}
-};
-reader.readAsDataURL(file);
+async function cargarArchivoPlano(input, inputTextoId, tipo) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const inpTxt = document.getElementById(inputTextoId);
+  if (inpTxt) inpTxt.value = file.name;
+  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
+  if (tipo === "svg") {
+    const rawSvg = await file.text();
+    const limpio = window.SeguridadXSS ? SeguridadXSS.sanitizarSVG(rawSvg) : rawSvg;
+    urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(limpio);
+    if (typeof listaProyectos !== "undefined" && listaProyectos[pid]) listaProyectos[pid].svgPlano = limpio;
+    try { localStorage.setItem("arcocasas_svg_local_" + pid, limpio); } catch (_) {}
+    if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+    return;
+  }
+  const b64 = (typeof comprimirImagenWebHD === "function") ? await comprimirImagenWebHD(file, tipo === "movil" ? 1200 : 1600, 0.85) : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(file); });
+  urlsLocalesPlanos[tipo] = b64;
+  try { localStorage.setItem("arcocasas_fondo_" + tipo + "_" + pid, b64); } catch (_) {}
+  if (typeof listaProyectos !== "undefined" && listaProyectos[pid]) {
+    if (tipo === "pc") listaProyectos[pid].fondoPc = b64;
+    if (tipo === "movil") listaProyectos[pid].fondoMovil = b64;
+  }
+  if (tipo === "pc") {
+    ESTUDIO_BG_DATAURL = b64;
+    const im = new Image(); im.onload = () => { ESTUDIO_BG_IMG = im; if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano(); }; im.src = b64;
+  }
+  if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(tipo);
 }
 function activarCalibradorCfg(modo) {
 modoCalibradorActual = modo;
@@ -1693,7 +1708,7 @@ const wrap = document.getElementById("cal-wrapper"); if (wrap) { wrap.style.widt
 imgFondo.src = urlsLocalesPlanos.pc || (typeof ESTUDIO_BG_DATAURL !== "undefined" && ESTUDIO_BG_DATAURL) || localStorage.getItem("arcocasas_bg_local_" + idActivo) || resolverRutaProy(document.getElementById("cfg-arch-pc").value, "terreno.jpg");
 } else {
 const wrap = document.getElementById("cal-wrapper"); if (wrap) { wrap.style.width = (800 * 0.45) + "px"; wrap.style.height = (1200 * 0.45) + "px"; } lienzo.style.width = "800px"; lienzo.style.height = "1200px"; lienzo.style.transform = "scale(0.45)";
-imgFondo.src = urlsLocalesPlanos.movil || resolverRutaProy(document.getElementById("cfg-arch-movil").value, "terreno-movil.jpg");
+imgFondo.src = urlsLocalesPlanos.movil || localStorage.getItem("arcocasas_fondo_movil_" + idActivo) || resolverRutaProy(document.getElementById("cfg-arch-movil").value, "terreno-movil.jpg");
 }
 const _svgGuardado = urlsLocalesPlanos.svg
   || (typeof listaProyectos !== "undefined" && listaProyectos[idActivo] && listaProyectos[idActivo].svgPlano ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(listaProyectos[idActivo].svgPlano) : "")
@@ -1955,6 +1970,7 @@ async function procesarFotosSubidas(files) {
     const b64 = await comprimirImagenWebHD(file, 1600, 0.82);
     const nombreJpg = file.name.replace(/\.[^.]+$/, "") + ".jpg";
     try {
+      if (location.hostname.endsWith("github.io")) throw new Error("gh");
       const resp = await fetch("/api/subir-foto", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1964,7 +1980,7 @@ async function procesarFotosSubidas(files) {
       if (json.ok && json.rutaRel) {
         if (!window.GALERIA_ACTUAL_CFG.includes(json.rutaRel)) window.GALERIA_ACTUAL_CFG.push(json.rutaRel);
       }
-    } catch (e) { alert("Inicia servidor.py para subir fotos desde tu Mac."); }
+    } catch (e) { if (!window.GALERIA_ACTUAL_CFG.includes(b64)) window.GALERIA_ACTUAL_CFG.push(b64); }
   }
   renderizarMiniaturasGaleria();
 }
