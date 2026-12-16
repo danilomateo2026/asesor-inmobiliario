@@ -3141,7 +3141,7 @@ function enlazarControladorCanvasUnificado() {
     if (ESTUDIO_MODO === "calle") {
       const nom = prompt("Nombre de la calle o avenida (Ej. AV. PRINCIPAL):");
       if (!nom) return;
-      ESTUDIO_CALLES.push({ x: raw.x, y: raw.y, texto: nom.toUpperCase(), angulo: 0, tamano: 16, fuente: "sans-serif", color: "#38bdf8", efecto: "capsula" });
+      ESTUDIO_CALLES.push({ x: raw.x, y: raw.y, texto: nom.toUpperCase(), angulo: 0, tamano: 16, fuente: "sans-serif", color: "#38bdf8", efecto: "capsula" }); try { const _k = claveBorradorPlano(), _b = JSON.parse(localStorage.getItem(_k) || "{}"); _b.calles = [...ESTUDIO_CALLES]; _b.poligonos = [...ESTUDIO_POLIGONOS]; _b.hora = new Date().toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit",second:"2-digit"}); localStorage.setItem(_k, JSON.stringify(_b)); } catch(_) {}
       if (typeof programarAutoSavePlano === "function") programarAutoSavePlano();
       abrirEditorCalle(ESTUDIO_CALLES.length - 1);
       return;
@@ -4532,7 +4532,7 @@ window.generarPinSeguroCfg = function(id, len) {
           if (typeof ESTUDIO_POLIGONOS !== "undefined" && (!ESTUDIO_POLIGONOS.length || ESTUDIO_POLIGONOS.length < d.poligonos.length)) {
             ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length, ...d.poligonos);
             if (Array.isArray(d.lineas) && typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS.splice(0, ESTUDIO_LINEAS.length, ...d.lineas);
-            if (Array.isArray(d.calles) && typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length, ...d.calles);
+            if (Array.isArray(d.calles) && d.calles.length > 0 && typeof ESTUDIO_CALLES !== "undefined" && ESTUDIO_CALLES.length === 0 && !localStorage.getItem(claveBorradorPlano())) ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length, ...d.calles);
             if (Array.isArray(d.pistas) && typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.splice(0, ESTUDIO_PISTAS.length, ...d.pistas);
             if (Array.isArray(d.mobiliario) && typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length, ...d.mobiliario);
             if (proy && d.svgPlano) {
