@@ -205,9 +205,14 @@ async function iniciarMapaYDatos() {
       return;
     }
     const est = CFG.estilos || {};
-    caja.style.transform = esMovil()
-      ? (est.calibracionMovil || "translate(0px, 0px) rotate(0deg) scale(1)")
-      : (est.calibracionPc || "translate(0px, 0px) rotate(0deg) scale(1)");
+    const tieneFondoActivo = esMovil()
+      ? Boolean(CFG.fondoMovil || (est.archivoTerrenoMovil || "").trim())
+      : Boolean(CFG.fondoPc || (est.archivoTerrenoPc || "").trim());
+    caja.style.transform = !tieneFondoActivo
+      ? "translate(0px, 0px) rotate(0deg) scale(1)"
+      : (esMovil()
+          ? (est.calibracionMovil || "translate(0px, 0px) rotate(0deg) scale(1)")
+          : (est.calibracionPc || "translate(0px, 0px) rotate(0deg) scale(1)"));
     caja.innerHTML = svgText;
     const svgEl = caja.querySelector("svg");
     if (svgEl) {
