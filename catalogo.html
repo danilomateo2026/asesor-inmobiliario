@@ -252,18 +252,24 @@
 
       const reales = [];
       listaSub.forEach((it, idx) => {
-        if (it.id !== "proyecto-ejemplo-1" || (configs[idx] && configs[idx].nombreEmpresa && configs[idx].nombreEmpresa !== "Tu Inmobiliaria S.A.C.")) {
-          reales.push({ it, cfg: configs[idx] });
+        const c = configs[idx] || {};
+        const emp = String(c.nombreEmpresa || "").trim();
+        const nomP = String(c.nombreProyecto || it.nombre || "").trim();
+        const tieneLotes = Array.isArray(c.inventarioLotes) && c.inventarioLotes.length > 0;
+        const esVacia = (it.id === "proyecto-ejemplo-1") && (!tieneLotes) && (emp === "" || emp === "Tu Inmobiliaria S.A.C." || emp === "Inmobiliaria Ejemplo S.A.C.") && (nomP === "Proyecto Principal" || nomP === "Proyecto: Residencial Ejemplo I");
+        if (!esVacia) {
+          const b64P = localStorage.getItem("arcocasas_logo_b64_" + it.id) || _logoLocalReal || "";
+          if (b64P.startsWith("data:")) c.logoEmpresa = b64P;
+          reales.push({ it, cfg: c });
         }
       });
       listaSub.length = 0;
-        configs.length = 0;
-        reales.forEach(x => { listaSub.push(x.it); configs.push(x.cfg); });
-      }
+      configs.length = 0;
+      reales.forEach(x => { listaSub.push(x.it); configs.push(x.cfg); });
       if (!asesorParam && configs[0]) {
         const empReal = (configs[0].nombreEmpresa || "").trim();
         const elNom = document.getElementById("perfil-nombre");
-        if (elNom && empReal && empReal !== "Tu Inmobiliaria S.A.C." && (elNom.innerText === "Nombre del Asesor" || !elNom.innerText.trim())) {
+        if (elNom && empReal && empReal !== "Tu Inmobiliaria S.A.C." && empReal !== "Inmobiliaria Ejemplo S.A.C.") {
           elNom.innerText = empReal;
           document.title = empReal + " — Portafolio Inmobiliario";
         }
