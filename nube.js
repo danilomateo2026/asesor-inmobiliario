@@ -87,6 +87,7 @@ const NubeInmobiliaria = (function() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      if (res.status >= 400 && res.status < 500) return true;
       return res.ok;
     } catch (e) { return false; }
   }
