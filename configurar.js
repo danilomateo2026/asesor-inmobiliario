@@ -1701,21 +1701,23 @@ const resolverRutaProy = (val, def) => {
   if (v.startsWith("data:") || v.startsWith("http") || v.startsWith("proyectos/")) return v;
   return prefijoProy + v + "?v=" + Date.now();
 };
-const fallbackImg = (typeof ESTUDIO_BG_DATAURL !== "undefined" && ESTUDIO_BG_DATAURL) ? ESTUDIO_BG_DATAURL : (prefijoProy + "terreno.jpg?v=" + Date.now());
-imgFondo.onerror = () => { if (imgFondo.src !== fallbackImg) imgFondo.src = fallbackImg; };
+imgFondo.onerror = () => { imgFondo.style.display = "none"; };
+let _srcFondoCal = "";
 if (modo === "pc") {
 const wrap = document.getElementById("cal-wrapper"); if (wrap) { wrap.style.width = (1376 * 0.55) + "px"; wrap.style.height = (768 * 0.55) + "px"; } lienzo.style.width = "1376px"; lienzo.style.height = "768px"; lienzo.style.transform = "scale(0.55)";
-imgFondo.src = urlsLocalesPlanos.pc || (typeof ESTUDIO_BG_DATAURL !== "undefined" && ESTUDIO_BG_DATAURL) || localStorage.getItem("arcocasas_bg_local_" + idActivo) || ((document.getElementById("cfg-arch-pc").value || "").trim() ? resolverRutaProy(document.getElementById("cfg-arch-pc").value, "") : "");
+_srcFondoCal = urlsLocalesPlanos.pc || localStorage.getItem("arcocasas_fondo_pc_" + idActivo) || (typeof ESTUDIO_BG_DATAURL !== "undefined" && ESTUDIO_BG_DATAURL) || localStorage.getItem("arcocasas_bg_local_" + idActivo) || ((document.getElementById("cfg-arch-pc").value || "").trim() ? resolverRutaProy(document.getElementById("cfg-arch-pc").value, "") : "");
 } else {
 const wrap = document.getElementById("cal-wrapper"); if (wrap) { wrap.style.width = (800 * 0.45) + "px"; wrap.style.height = (1200 * 0.45) + "px"; } lienzo.style.width = "800px"; lienzo.style.height = "1200px"; lienzo.style.transform = "scale(0.45)";
-imgFondo.src = urlsLocalesPlanos.movil || localStorage.getItem("arcocasas_fondo_movil_" + idActivo) || ((document.getElementById("cfg-arch-movil").value || "").trim() ? resolverRutaProy(document.getElementById("cfg-arch-movil").value, "") : "");
+_srcFondoCal = urlsLocalesPlanos.movil || localStorage.getItem("arcocasas_fondo_movil_" + idActivo) || ((document.getElementById("cfg-arch-movil").value || "").trim() ? resolverRutaProy(document.getElementById("cfg-arch-movil").value, "") : "");
 }
+if (_srcFondoCal) { imgFondo.style.display = "block"; imgFondo.src = _srcFondoCal; } else { imgFondo.style.display = "none"; imgFondo.removeAttribute("src"); }
 const _svgGuardado = urlsLocalesPlanos.svg
   || (typeof listaProyectos !== "undefined" && listaProyectos[idActivo] && listaProyectos[idActivo].svgPlano ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(listaProyectos[idActivo].svgPlano) : "")
   || (localStorage.getItem("arcocasas_svg_local_" + idActivo) ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(localStorage.getItem("arcocasas_svg_local_" + idActivo)) : "");
 const _valSvg = (document.getElementById("cfg-arch-svg").value || "").trim();
 const rutaSvg = _svgGuardado || (_valSvg ? resolverRutaProy(_valSvg, "") : "");
-fetch(rutaSvg).then(function(r) { if (!r.ok) throw new Error("SVG no encontrado"); return r.text(); }).then(function(txt) {
+if (!rutaSvg) { imgSvg.innerHTML = ""; } else fetch(rutaSvg).then(function(r) { if (!r.ok) throw new Error("SVG no encontrado"); return r.text(); }).then(function(txt) {
+  if (!txt.includes("<svg")) { imgSvg.innerHTML = ""; return; }
   imgSvg.innerHTML = txt.replace(/<\?xml.*?\?>/g, "").trim();
   const sEl = imgSvg.querySelector("svg");
   if (sEl) {
