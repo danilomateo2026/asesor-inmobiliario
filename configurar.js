@@ -2580,7 +2580,8 @@ guardarPlanoDesdeEstudio = async function() {
   if (typeof urlsLocalesPlanos !== "undefined") urlsLocalesPlanos.svg = svgFinal ? ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFinal)) : "";
   if (typeof listaProyectos !== "undefined" && listaProyectos[proyDestino]) {
     listaProyectos[proyDestino].svgPlano = svgFinal;
-    listaProyectos[proyDestino].archivoPlanoSvg = "plano.svg";
+    listaProyectos[proyDestino].archivoPlanoSvg = svgFinal ? "plano.svg" : "";
+    if (listaProyectos[proyDestino].estilos) listaProyectos[proyDestino].estilos.archivoPlanoSvg = svgFinal ? "plano.svg" : "";
     if (ESTUDIO_BG_DATAURL) {
       listaProyectos[proyDestino].fondoPc = ESTUDIO_BG_DATAURL;
       listaProyectos[proyDestino].fondoMovil = ESTUDIO_BG_DATAURL;
@@ -2613,6 +2614,10 @@ guardarPlanoDesdeEstudio = async function() {
       const inpPc = document.getElementById("cfg-arch-pc");
       const inpMov = document.getElementById("cfg-arch-movil");
       if (inpPc) inpPc.value = "terreno.jpg";
+    }
+    if (!silencioso) {
+      if (svgFinal) alert("✅ Plano guardado automáticamente en Archivo Plano SVG (" + ESTUDIO_POLIGONOS.length + " lotes, " + ESTUDIO_CALLES.length + " calles).");
+      else alert("⚠️ Dibuja al menos 1 lote o calle en el Estudio de Planos antes de guardar el SVG.");
       if (inpMov) inpMov.value = "terreno-movil.jpg";
     }
     if (typeof activarCalibradorCfg === "function") {
