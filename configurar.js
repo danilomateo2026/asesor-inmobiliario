@@ -3521,6 +3521,8 @@ function actualizarVistaPreviaMarcaWL() {
   const elN = document.getElementById("wl-prev-nombre"); if (elN) elN.innerText = nom;
   const elS = document.getElementById("wl-prev-sub"); if (elS) elS.innerText = sub;
   const elSl = document.getElementById("wl-prev-slogan"); if (elSl) elSl.innerText = "✨ " + slo;
+  const espejo = [["wl-nombre","cfg-marca-nombre"],["wl-subtitulo","cfg-marca-sub"],["wl-cargo","cfg-marca-cargo"],["wl-slogan","cfg-marca-slogan"],["wl-logo","cfg-marca-logo"],["wl-logo","cfg-logo-ruta"]];
+  espejo.forEach(([o, d]) => { const eo = document.getElementById(o), ed = document.getElementById(d); if (eo && ed) ed.value = eo.value; });
   const elHdrEmp = document.getElementById("hdr-emp"); if (elHdrEmp && nom !== "Tu Inmobiliaria") elHdrEmp.innerText = nom.toUpperCase();
   const b64 = window.__MARCA_WL_B64 || localStorage.getItem("arcocasas_marca_logo_b64") || "";
   const img = document.getElementById("wl-logo-preview");
