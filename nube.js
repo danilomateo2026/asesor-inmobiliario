@@ -83,7 +83,7 @@ const NubeInmobiliaria = (function() {
       badge.style.background = "#78350f";
       badge.style.color = "#fef3c7";
       badge.style.border = "1px solid #f59e0b";
-      badge.innerText = "☁️ Pendiente de sincronizar: " + pendientes + (pendientes === 1 ? " cambio pendiente" : " cambios pendientes");
+      badge.style.fontSize = "11px"; badge.style.padding = "4px 9px"; badge.style.opacity = "0.88"; badge.innerHTML = "☁️ " + pendientes + " pend. <span onclick=\"localStorage.removeItem('arcocasas_cola_offline');this.parentElement.style.display='none';\" style=\"margin-left:6px;cursor:pointer;font-weight:900;\">✕</span>";
     }
   }
 
