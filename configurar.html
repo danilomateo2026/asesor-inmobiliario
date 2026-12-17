@@ -267,7 +267,7 @@
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Carga el logotipo oficial del proyecto (con cualquier nombre de archivo) y ajusta su encuadre para encabezados y proformas.</p>
         <div class="grid-2">
           <div class="campo"><label>Archivo de Logo en Carpeta</label><input type="text" id="cfg-logo-ruta" value="logo.png" oninput="actualizarVistaPrevia()" /></div>
-          <div class="campo"><label>Probar Nuevo Logo desde tu MacBook</label><input type="file" id="cfg-logo-file" accept="image/*" onchange="previsualizarLogoLocal(this)" /></div>
+          <div class="campo"><label>Probar Nuevo Logo desde tu Equipo o Celular</label><input type="file" id="cfg-logo-file" accept="image/*" onchange="previsualizarLogoLocal(this)" /></div>
         </div>
         <div class="preview-box" id="box-preview-tema">
           <div style="display:flex; align-items:center; gap:12px;">
@@ -280,12 +280,33 @@
       <div class="card">
         <h3>👤 Marca Personal del Asesor (Vitrina y Portadas)</h3>
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Personaliza los datos comerciales del asesor titular para las vitrinas de venta y enlaces compartidos.</p>
+        <div id="demo-marca-asesor-box" style="display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:12px 16px;margin-bottom:14px;">
+          <img id="demo-marca-asesor-img" src="logo.png" onerror="this.style.opacity='0.35'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;background:#fff;flex-shrink:0;" />
+          <div style="min-width:0;flex:1;">
+            <span id="demo-marca-asesor-slogan" style="display:inline-block;font-size:0.68rem;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.14);padding:2px 9px;border-radius:99px;margin-bottom:4px;">✨ Construye hoy tu mejor inversión.</span>
+            <div id="demo-marca-asesor-nom" style="font-size:1.05rem;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Asesor Titular</div>
+            <div id="demo-marca-asesor-sub" style="font-size:0.78rem;color:#94a3b8;">Asesor Inmobiliario — Portafolio Oficial</div>
+          </div>
+          <span style="font-size:0.68rem;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);padding:4px 9px;border-radius:8px;white-space:nowrap;">👁️ Demo Vitrina</span>
+        </div>
         <div class="grid-2">
-          <div class="campo"><label>Nombre del Asesor Titular</label><input type="text" id="cfg-marca-nombre" placeholder="Ej. Nombre del Asesor" /></div>
-          <div class="campo"><label>Cargo / Subtítulo Portadas</label><input type="text" id="cfg-marca-cargo" placeholder="Ej. Asesor Inmobiliario" /></div>
-          <div class="campo"><label>Subtítulo Catálogo Público</label><input type="text" id="cfg-marca-sub" placeholder="Ej. Asesor Inmobiliario — Portafolio Oficial" /></div>
-          <div class="campo"><label>Slogan del Catálogo</label><input type="text" id="cfg-marca-slogan" placeholder="Ej. Construye hoy tu mejor inversión." /></div>
-          <div class="campo"><label>Archivo Logo / Foto Personal</label><input type="text" id="cfg-marca-logo" placeholder="logo-gerente.png" /></div>
+          <div class="campo"><label>Nombre del Asesor Titular</label><input type="text" id="cfg-marca-nombre" oninput="actualizarDemoMarcaAsesor()" placeholder="Ej. Tu Nombre o Marca" /></div>
+          <div class="campo"><label>Cargo / Subtítulo Portadas</label><input type="text" id="cfg-marca-cargo" oninput="actualizarDemoMarcaAsesor()" placeholder="Ej. Asesor Inmobiliario" /></div>
+          <div class="campo"><label>Subtítulo Catálogo Público</label><input type="text" id="cfg-marca-sub" oninput="actualizarDemoMarcaAsesor()" placeholder="Ej. Asesor Inmobiliario — Portafolio Oficial" /></div>
+          <div class="campo"><label>Slogan del Catálogo</label><input type="text" id="cfg-marca-slogan" oninput="actualizarDemoMarcaAsesor()" placeholder="Ej. Construye hoy tu mejor inversión." /></div>
+          <div class="campo">
+            <label>Foto Personal o Logotipo</label>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="cfg-marca-logo" placeholder="Sube tu foto personal..." style="flex:1;" />
+              <label style="background:#0284c7;color:#fff;padding:9px 12px;border-radius:9px;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;margin:0;">
+                📷 Subir Foto
+                <input type="file" accept="image/*" onchange="subirFotoDemoAsesor(this)" style="display:none;" />
+              </label>
+            </div>
+          </div>
+          <div class="campo" style="display:flex;align-items:flex-end;">
+            <button type="button" class="btn-top btn-guardar" style="height:40px;width:100%;" onclick="guardarDemoMarcaAsesor()">💾 Guardar Marca del Asesor</button>
+          </div>
         </div>
       </div>
       <div class="card">

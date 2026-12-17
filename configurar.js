@@ -4825,3 +4825,60 @@ async function limpiarPlanoYFondosTotal() {
   else act();
   setInterval(act, 1000);
 })();
+
+
+function actualizarDemoMarcaAsesor() {
+  const nom = (document.getElementById("cfg-marca-nombre")?.value || "").trim() || "Asesor Titular";
+  const sub = (document.getElementById("cfg-marca-sub")?.value || document.getElementById("cfg-marca-cargo")?.value || "").trim() || "Asesor Inmobiliario — Portafolio Oficial";
+  const slo = (document.getElementById("cfg-marca-slogan")?.value || "").trim() || "Construye hoy tu mejor inversión.";
+  const elN = document.getElementById("demo-marca-asesor-nom"); if (elN) elN.innerText = nom;
+  const elS = document.getElementById("demo-marca-asesor-sub"); if (elS) elS.innerText = sub;
+  const elSl = document.getElementById("demo-marca-asesor-slogan"); if (elSl) elSl.innerText = "✨ " + slo;
+  const b64 = window.__MARCA_WL_B64 || localStorage.getItem("arcocasas_marca_logo_b64") || "";
+  const img = document.getElementById("demo-marca-asesor-img");
+  if (img && b64.startsWith("data:image")) { img.src = b64; img.style.opacity = "1"; }
+}
+function subirFotoDemoAsesor(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const inp = document.getElementById("cfg-marca-logo"); if (inp) inp.value = file.name;
+  const inpWl = document.getElementById("wl-logo"); if (inpWl) inpWl.value = file.name;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    comprimirImagenLogoAuto(e.target.result, 360, (b64Ok) => {
+      window.__MARCA_WL_B64 = b64Ok;
+      try { localStorage.setItem("arcocasas_marca_logo_b64", b64Ok); } catch (_) {}
+      actualizarDemoMarcaAsesor();
+      if (typeof actualizarVistaPreviaMarcaWL === "function") actualizarVistaPreviaMarcaWL();
+    });
+  };
+  reader.readAsDataURL(file);
+}
+async function guardarDemoMarcaAsesor() {
+  const b64 = window.__MARCA_WL_B64 || localStorage.getItem("arcocasas_marca_logo_b64") || "";
+  const nomFile = (document.getElementById("cfg-marca-logo")?.value || "logo.png").trim();
+  const data = {
+    nombreAsesor: (document.getElementById("cfg-marca-nombre")?.value || "").trim(),
+    cargoCorto: (document.getElementById("cfg-marca-cargo")?.value || "").trim(),
+    subtituloAsesor: (document.getElementById("cfg-marca-sub")?.value || "").trim(),
+    sloganCatalogo: (document.getElementById("cfg-marca-slogan")?.value || "").trim(),
+    logoNombre: nomFile,
+    logoAsesor: b64.startsWith("data:image") ? b64 : nomFile
+  };
+  try { localStorage.setItem("arcocasas_marca_personal", JSON.stringify(data)); } catch (_) {}
+  actualizarDemoMarcaAsesor();
+  if (typeof guardarMarcaWhiteLabel === "function") {
+    ["nombre","subtitulo","cargo","slogan"].forEach(k => {
+      const srcEl = document.getElementById("cfg-marca-" + (k === "subtitulo" ? "sub" : k));
+      const dstEl = document.getElementById("wl-" + k);
+      if (srcEl && dstEl && srcEl.value) dstEl.value = srcEl.value;
+    });
+  }
+  const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")).replace(/\/+$/, "");
+  if (fbBase && fbBase.includes(".firebaseio.com")) {
+    try { await fetch(`${fbBase}/inmobiliaria/marca_personal.json`, { method: "PUT", body: JSON.stringify(data) }); } catch (_) {}
+  }
+  if (typeof setEstado === "function") setEstado("✅ Marca del Asesor guardada y sincronizada.");
+  alert("✅ ¡Marca Personal del Asesor guardada! Ya se muestra en tu Catálogo y Vitrina.");
+}
+window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarcaAsesor, 250));
