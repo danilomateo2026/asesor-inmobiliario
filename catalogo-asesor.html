@@ -302,7 +302,7 @@
       const tipoLower = tipo.toLowerCase();
       const agotado = lotes.length > 0 && disp.length === 0;
       const pctReal = agotado ? 100 : pctVendido;
-      const nombreAsesorCard = (asesorParam || (typeof MP !== "undefined" && MP.nombreAsesor) || cfg.nombreEmpresa || "Asesor Inmobiliario").trim();
+      const nombreAsesorCard = (asesorParam || (typeof MP !== "undefined" && MP.nombreAsesor) || cfg.nombreEmpresa || "Danilo Mateo Paredes").trim();
       const textoUrgencia = agotado ? ("🏆 ¡100% " + tipo.toUpperCase() + "S VENDIDOS!") : ("🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles"));
       const estiloUrgencia = agotado ? ' style="background:linear-gradient(135deg,#be123c,#e11d48);color:#fff;border-color:#fda4af;"' : '';
       const textoAvance = agotado ? ("100% vendido (" + lotes.length + " de " + lotes.length + ")") : (pctReal + "% vendido (" + colocados + " de " + lotes.length + ")");

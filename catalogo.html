@@ -204,7 +204,7 @@
       const q = new URLSearchParams({ proyecto: item.id });
       if (asesorParam) q.set("asesor", asesorParam);
       if (telParam) q.set("tel", telParam);
-      const nombreAsesorCard = (asesorParam || (typeof MP !== "undefined" && MP.nombreAsesor) || cfg.nombreEmpresa || "Asesor Inmobiliario").trim();
+      const nombreAsesorCard = (asesorParam || (typeof MP !== "undefined" && MP.nombreAsesor) || cfg.nombreEmpresa || "Danilo Mateo Paredes").trim();
       const tel = (telParam || cfg.numeroWhatsapp || telDefecto).replace(/[^0-9]/g, "");
       const telF = tel.startsWith("51") ? tel : "51" + tel;
       const urlWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=" + encodeURIComponent("Hola " + nombreAsesorCard + ", vi su portafolio y deseo información sobre " + (cfg.nombreProyecto || item.nombre) + ".");
@@ -331,7 +331,8 @@
         const baseLotes = lotesBasePorProy[idx];
         const fbUse = (cfg.urlFirebase && cfg.urlFirebase.startsWith("http")) ? cfg.urlFirebase : fbCat; if (!fbUse || !fbUse.startsWith("http")) return baseLotes;
         try {
-          const r = await fetchConTimeout(fbUse.replace(/\/+$/, "") + "/inmobiliaria/" + item.id + "/lotes.json?t=" + Date.now(), 2200);
+          const r = await fetchConTimeout(fbUse.replace(/\/+$/, "") + "/inmobiliaria/" + item.id + "/lotes.json?t=" + Date.now(), 3000);
+          if (!r.ok) { const rEp = await fetchConTimeout(fbUse.replace(/\/+$/, "") + "/inmobiliaria/" + item.id + "/estudio_plano/lotes.json?t=" + Date.now(), 3000).catch(()=>null); if (rEp && rEp.ok) { const dEp = await rEp.json(); if (dEp) return (Array.isArray(dEp) ? dEp : Object.values(dEp)).filter(x => x && typeof x === "object"); } return baseLotes; }
           if (!r.ok) return baseLotes;
           const d = await r.json();
           const raw = d && d.lotes ? d.lotes : d;
