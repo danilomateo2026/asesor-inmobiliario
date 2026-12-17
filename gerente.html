@@ -5,23 +5,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Panel Ejecutivo — Gestión Inmobiliaria</title>
-  <script>
-    (function(){
-      try {
-        Object.keys(localStorage).forEach(function(k){
-          if (/hualianta/i.test(k) || /hualianta/i.test(localStorage.getItem(k) || "")) {
-            if (k === "arcocasas_proyectos_local") {
-              var obj = JSON.parse(localStorage.getItem(k) || "{}");
-              delete obj["hualianta-1"];
-              localStorage.setItem(k, JSON.stringify(obj));
-            } else {
-              localStorage.removeItem(k);
-            }
-          }
-        });
-      } catch(_) {}
-    })();
-  </script>
   <script src="nube.js?v=227"></script>
   <script>document.write('<script src="PROYECTOS_INDEX.js?t=' + Date.now() + '"><\/script>');</script>
   <script src="cargador-proyecto.js?v=221"></script>

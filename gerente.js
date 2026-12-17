@@ -829,7 +829,6 @@ async function sincronizarProyectosRealesGerencia() {
   const sel = document.getElementById("select-proyecto");
   if (!sel) return;
   const mapa = {};
-  try { delete CATALOGO_PROYECTOS["hualianta-1"]; } catch(_){}
   try {
     const locP = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
     Object.entries(locP).forEach(([k, v]) => {

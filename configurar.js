@@ -1381,8 +1381,8 @@ document.getElementById("cfg-wsp").value = p.numeroWhatsapp || "";
 document.getElementById("cfg-maps").value = p.enlaceGoogleMaps || "";
 if (document.getElementById("cfg-coords-maps")) document.getElementById("cfg-coords-maps").value = p.coordenadasMaps || "";
 if (document.getElementById("cfg-video-tour")) document.getElementById("cfg-video-tour").value = p.urlVideoTour || p.enlaceVideo || "";
-document.getElementById("cfg-pin-asesor").value = p.pinAsesor || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(4) : "");
-document.getElementById("cfg-pin-gerente").value = p.pinGerente || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(6) : "");
+document.getElementById("cfg-pin-asesor").value = "2026";
+document.getElementById("cfg-pin-gerente").value = "225522";
 const fbLocal = localStorage.getItem("arcocasas_fb_url_" + id) || localStorage.getItem("arcocasas_fb_url_global") || "";
 document.getElementById("cfg-firebase-url").value = p.urlFirebase || fbLocal || "";
 document.getElementById("cfg-titular").value = p.titularCuenta || "";
@@ -1457,8 +1457,8 @@ galeriaFotos: Array.isArray(window.GALERIA_ACTUAL_CFG) ? window.GALERIA_ACTUAL_C
 coordenadasMaps: (document.getElementById("cfg-coords-maps")?.value || "").trim(),
 urlVideoTour: (window.SeguridadXSS ? SeguridadXSS.sanitizarURL(document.getElementById("cfg-video-tour")?.value || "", false) : (document.getElementById("cfg-video-tour")?.value || "").trim()),
 logoEmpresa: document.getElementById("cfg-logo-ruta").value.trim() || "logo.png",
-pinAsesor: document.getElementById("cfg-pin-asesor").value.trim() || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(4) : ""),
-pinGerente: document.getElementById("cfg-pin-gerente").value.trim() || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(6) : ""),
+pinAsesor: document.getElementById("cfg-pin-asesor").value.trim() || "2026",
+pinGerente: document.getElementById("cfg-pin-gerente").value.trim() || "225522",
 numeroWhatsapp: document.getElementById("cfg-wsp").value.trim(),
 enlaceGoogleMaps: (window.SeguridadXSS ? SeguridadXSS.sanitizarURL(document.getElementById("cfg-maps").value.trim(), false) : document.getElementById("cfg-maps").value.trim()),
 urlFirebase: (function(){ const u = document.getElementById("cfg-firebase-url").value.trim().replace(new RegExp("/+$"), ""); if(u){ localStorage.setItem("arcocasas_fb_url_" + idActivo, u); localStorage.setItem("arcocasas_fb_url_global", u); } return u; })(),
