@@ -501,7 +501,7 @@ function renderizarEquipoGerencia() {
   const tbody = document.getElementById("tbody-equipo");
   if (!tbody) return;
   tbody.innerHTML = "";
-  const base = window.location.href.split("?")[0].replace("gerente.html", "index.html");
+  const base = window.location.href.split("?")[0].replace("gerente.html", "catalogo-asesor.html");
   if (equipo.length === 0) {
     const trV = document.createElement("tr"), tdV = crearCelda("Agrega a tus asesores para generar sus enlaces.", false, "#94a3b8");
     tdV.colSpan = 6; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
@@ -509,7 +509,7 @@ function renderizarEquipoGerencia() {
   equipo.forEach(function(a, idx) {
     const telClean = (a.tel || "").replace(/[^0-9]/g, "");
     const telFull = telClean.startsWith("51") ? telClean : "51" + telClean;
-    const linkVenta = base + "?asesor=" + encodeURIComponent(a.nombre) + "&tel=" + telFull;
+    const linkVenta = base + "?asesor=" + encodeURIComponent(a.nombre) + "&tel=" + telFull + "&proyecto=" + encodeURIComponent(proyectoActualId);
     const msgAsesor = "Hola *" + a.nombre + "*, aquí tienes tu enlace de ventas para *" + CFG.nombreProyecto + "*:\n" + linkVenta;
 
     const opsAsesor = todasOps.filter(function(op) {
