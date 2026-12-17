@@ -1572,6 +1572,8 @@ if (!location.hostname.endsWith("github.io")) { const res = await fetch("/api/gu
 if (res.ok) guardadoDisco = true; }
 } catch (e) {}
 let guardadoNube = false;
+if ((!proy.urlFirebase || proy.urlFirebase === "https://firebaseio.com")) proy.urlFirebase = "https://firebaseio.com";
+if (typeof window.PROYECTO === "object" && window.PROYECTO) { window.PROYECTO.id = idActivo; window.PROYECTO.urlFirebase = proy.urlFirebase; }
 if (proy.urlFirebase && typeof NubeInmobiliaria !== "undefined") {
 const mapaLotes = {};
 (proy.inventarioLotes || []).forEach(it => { mapaLotes[it.id] = it; });
@@ -1584,7 +1586,16 @@ guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFir
       galeriaFotos: proy.galeriaFotos || [],
       numeroWhatsapp: proy.numeroWhatsapp,
       enlaceGoogleMaps: proy.enlaceGoogleMaps,
-      mostrarFiltros: Boolean(proy.estilos && proy.estilos.mostrarFiltros)
+      mostrarFiltros: Boolean(proy.estilos && proy.estilos.mostrarFiltros),
+      publicado: true
+    }, proy.urlFirebase);
+    await NubeInmobiliaria.subirDatos("estudio_plano", {
+      fondoPc: proy.fondoPc || "",
+      fondoMovil: proy.fondoMovil || "",
+      svgPlano: proy.svgPlano || "",
+      calibracionPc: (proy.estilos && proy.estilos.calibracionPc) || "",
+      calibracionMovil: (proy.estilos && proy.estilos.calibracionMovil) || "",
+      lotes: proy.inventarioLotes || []
     }, proy.urlFirebase);
 }
 if (guardadoDisco && guardadoNube) {

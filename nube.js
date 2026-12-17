@@ -24,11 +24,13 @@ window.obtenerUrlFirebaseSegura = function() {
 const NubeInmobiliaria = (function() {
   function obtenerConfig() {
     const cfg = typeof PROYECTO !== "undefined" ? PROYECTO : {};
-    const urlBase = (cfg.urlFirebase || "").trim().replace(new RegExp("/+$"), "");
-    const slug = (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID) ||
-                 (typeof PROYECTOS !== "undefined" ? Object.keys(PROYECTOS)[0] : "") ||
-                 (cfg.nombreProyecto || "proyecto").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") ||
-                 "proyecto-default";
+    let urlBase = (cfg.urlFirebase || (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com").trim().replace(new RegExp("/+$"), "");
+    if (!urlBase || urlBase === "https://firebaseio.com") urlBase = "https://firebaseio.com";
+    const slug = (typeof idActivo !== "undefined" && idActivo) ||
+                 (cfg && cfg.id) ||
+                 (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID) ||
+                 (cfg.nombreProyecto || "hualianta-1").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") ||
+                 "hualianta-1";
     return { urlBase, slug, activa: urlBase.startsWith("http") };
   }
 
