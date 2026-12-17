@@ -249,14 +249,17 @@ function aplicarCalibracionAsesor() {
   const imgMov = document.getElementById("img-terreno-movil");
   if (!caja) return;
   const pidAs = obtenerIdProyAsesor();
-  if (esMovil()) {
+  const nomMvCheck = (est.archivoTerrenoMovil || "").trim();
+  const srcMvCheck = localStorage.getItem("arcocasas_fondo_movil_" + pidAs) || CFG.fondoMovil || ((nomMvCheck && nomMvCheck !== "terreno-movil.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomMvCheck) : "");
+  if (esMovil() && srcMvCheck) {
     if (lienzo) { lienzo.style.width = "800px"; lienzo.style.height = "1200px"; }
+    if (caja) { caja.style.width = "800px"; caja.style.height = "1200px"; }
     if (imgPc) imgPc.style.display = "none";
-    const nomMv = (est.archivoTerrenoMovil || "").trim();
-    const srcMv = localStorage.getItem("arcocasas_fondo_movil_" + pidAs) || CFG.fondoMovil || ((nomMv && nomMv !== "terreno-movil.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomMv) : "");
-    if (imgMov) { if (srcMv) { imgMov.style.display = "block"; imgMov.src = srcMv; imgMov.onerror = () => { imgMov.style.display = "none"; }; } else { imgMov.style.display = "none"; imgMov.removeAttribute("src"); } }
+    if (imgMov) { imgMov.style.display = "block"; imgMov.src = srcMvCheck; imgMov.onerror = () => { imgMov.style.display = "none"; }; }
     caja.style.transform = est.calibracionMovil || est.transformMovil || CFG.calibracionMovil || CFG.transformMovil || "translate(0px, 0px) rotate(0deg) scale(1)";
   } else {
+    if (lienzo) { lienzo.style.width = "1376px"; lienzo.style.height = "768px"; }
+    if (caja) { caja.style.width = "1376px"; caja.style.height = "768px"; }
     if (lienzo) { lienzo.style.width = "1376px"; lienzo.style.height = "768px"; }
     const nomPc = (est.archivoTerrenoPc || "").trim();
     const srcPc = localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || CFG.fondoPc || ((nomPc && nomPc !== "terreno.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomPc) : "");
@@ -1594,3 +1597,5 @@ function procesarFotoAsesor(input) {
   if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", cargarSel);
   else cargarSel();
 })();
+
+(function(){ function ajV(){ const h=document.querySelector("header"), v=document.getElementById("visor"); if(h&&v) v.style.top=h.offsetHeight+"px"; } window.addEventListener("DOMContentLoaded", ajV); window.addEventListener("resize", ajV); setTimeout(ajV, 350); })();
