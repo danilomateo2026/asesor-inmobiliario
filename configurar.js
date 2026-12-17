@@ -2690,13 +2690,13 @@ guardarPlanoDesdeEstudio = async function(silencioso = false) {
       else alert("⚠️ Dibuja al menos 1 lote o calle en el Estudio de Planos antes de guardar el SVG.");
       if (inpMov) inpMov.value = "terreno-movil.jpg";
     }
-    if (typeof activarCalibradorCfg === "function") {
+    if (!silencioso && typeof activarCalibradorCfg === "function") {
       activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
     }
     if (!resJson.ok) {
-      if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
+      if (typeof guardarTodoSistema === "function") await guardarTodoSistema(silencioso);
       if (typeof setEstado === "function") setEstado("✅ Plano SVG vinculado a plano.svg y guardado en Firebase", "#4ade80");
-      alert("✅ Plano SVG guardado en la nube y actualizado en el Calibrador.");
+      if (!silencioso) alert("✅ Plano SVG guardado en la nube y actualizado en el Calibrador.");
       return;
     }
     urlsLocalesPlanos.svg = null;
