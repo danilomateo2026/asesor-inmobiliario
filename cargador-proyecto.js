@@ -67,6 +67,17 @@ window.CFG = window.CFG || window.PROYECTO;
 if (RUTA_PROYECTO) {
   document.write('<script src="' + RUTA_PROYECTO + 'CONFIGURACION.js?v=' + Date.now() + '" onerror="window.PROYECTO=window.PROYECTO||{};window.CFG=window.CFG||window.PROYECTO;"><\/script>');
 }
+try {
+  const _locMap = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+  const _locProy = _locMap[PROYECTO_ACTUAL_ID] || _locMap[PROYECTO_ACTUAL_ID.toLowerCase()];
+  if (_locProy && typeof _locProy === "object") {
+    window.PROYECTO = Object.assign({}, window.PROYECTO || {}, _locProy, { id: PROYECTO_ACTUAL_ID });
+    if (!_locProy.urlFirebase || _locProy.urlFirebase === "https://firebaseio.com") {
+      window.PROYECTO.urlFirebase = _URL_FB_MAESTRA;
+    }
+    window.CFG = window.PROYECTO;
+  }
+} catch (_) {}
 
 window.addEventListener("DOMContentLoaded", function() {
   if (typeof NubeInmobiliaria !== "undefined" && typeof NubeInmobiliaria.validarLicenciaSaaS === "function") {
