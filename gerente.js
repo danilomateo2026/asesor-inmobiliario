@@ -541,7 +541,7 @@ function renderizarEquipoGerencia() {
     tr.appendChild(tdL);
 
     const tdA = document.createElement("td"); tdA.style.display = "flex"; tdA.style.gap = "6px"; tdA.style.flexWrap = "wrap";
-    const bHist = document.createElement("button"); bHist.type = "button"; bHist.className = "btn-accion"; bHist.style.padding = "6px 9px"; bHist.style.fontSize = "0.74rem"; bHist.style.background = "#e2e8f0"; bHist.style.border = "1px solid #cbd5e1";
+    const bHist = document.createElement("button"); bHist.type = "button"; bHist.className = "btn-accion"; bHist.style.padding = "6px 9px"; bHist.style.fontSize = "0.74rem"; bHist.style.background = "#334155"; bHist.style.color = "#ffffff"; bHist.style.border = "1px solid #1e293b";
     bHist.textContent = "📋 Historial (" + opsAsesor.length + ") ▼";
     const aW = document.createElement("a"); aW.className = "btn-wsp-sm"; aW.href = construirUrlWspGerencia(a.tel, msgAsesor); aW.target = "_self"; aW.textContent = "📲 Link";
     const bC = document.createElement("button"); bC.type = "button"; bC.className = "btn-accion"; bC.style.padding = "6px 9px"; bC.style.fontSize = "0.74rem"; bC.textContent = "📋 Copiar";
