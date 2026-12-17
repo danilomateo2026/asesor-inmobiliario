@@ -59,11 +59,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
-window.ingresarGerencia = function() {
+window.ingresarGerencia = async function() {
   const inp = document.getElementById("ger-pin-input");
   const pin = (inp ? inp.value : "").trim();
   if (!pin) { alert("⚠️ Ingresa el PIN Maestro de Gerencia."); return; }
-  const pinesValidos = new Set(["202699", "9999"]);
+  const pinesValidos = new Set(["225522", "202699", "9999"]);
   if (typeof CFG === "object" && CFG && CFG.pinGerente) pinesValidos.add(String(CFG.pinGerente).trim());
   try {
     const locP = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
@@ -71,6 +71,19 @@ window.ingresarGerencia = function() {
     const pinCfg = localStorage.getItem("arcocasas_pin_gerente");
     if (pinCfg) pinesValidos.add(String(pinCfg).trim());
   } catch (_) {}
+  if (!pinesValidos.has(pin)) {
+    const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")).replace(/\/+$/, "");
+    if (fbBase && fbBase.includes(".firebaseio.com")) {
+      try {
+        const allCfg = await fetch(`${fbBase}/inmobiliaria.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null);
+        if (allCfg && typeof allCfg === "object") {
+          Object.values(allCfg).forEach(v => {
+            if (v && v.config && v.config.pinGerente) pinesValidos.add(String(v.config.pinGerente).trim());
+          });
+        }
+      } catch (_) {}
+    }
+  }
   if (pinesValidos.has(pin)) {
     try {
       sessionStorage.setItem("arcocasas_gerente_ok", "1");
