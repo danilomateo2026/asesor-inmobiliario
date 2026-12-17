@@ -1526,6 +1526,16 @@ function procesarFotoAsesor(input) {
     }
     if (!mapa[pidActual]) mapa[pidActual] = CFG.nombreProyecto || pidActual;
     sel.innerHTML = Object.entries(mapa).map(([k, nom]) => `<option value="${k}" ${k === pidActual ? "selected" : ""}>📂 ${nom}</option>`).join("");
+    const esCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
+    const bCom = document.getElementById("badge-comision-asesor");
+    if (bCom) bCom.style.display = esCli ? "none" : "inline-flex";
+    const otrosProys = Object.keys(mapa).filter(k => k !== "hualianta-1" && k !== "publicados");
+    if (pidActual === "hualianta-1" && otrosProys.length > 0 && (!Array.isArray(CFG.inventarioLotes) || !CFG.inventarioLotes.length)) {
+      const u = new URL(window.location.href);
+      u.searchParams.set("proyecto", otrosProys[0]);
+      window.location.replace(u.toString());
+      return;
+    }
     const btnCli = document.getElementById("btn-vista-cliente");
     if (btnCli) btnCli.href = "asesor.html?proyecto=" + encodeURIComponent(pidActual) + "&modo=cliente";
   };
