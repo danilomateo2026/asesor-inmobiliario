@@ -1717,7 +1717,9 @@ async function cargarArchivoPlano(input, inputTextoId, tipo) {
     urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(limpio);
     if (typeof listaProyectos !== "undefined" && listaProyectos[pid]) listaProyectos[pid].svgPlano = limpio;
     try { localStorage.setItem("arcocasas_svg_local_" + pid, limpio); } catch (_) {}
-    if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+    const _fmGuardado = localStorage.getItem("arcocasas_fondo_movil_" + (typeof idActivo !== "undefined" ? idActivo : "proyecto-ejemplo-1"));
+  if (_fmGuardado && _fmGuardado.startsWith("data:")) urlsLocalesPlanos.movil = _fmGuardado;
+  if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
     return;
   }
   const b64 = (typeof comprimirImagenWebHD === "function") ? await comprimirImagenWebHD(file, tipo === "movil" ? 1200 : 1600, 0.85) : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(file); });
@@ -1725,7 +1727,14 @@ async function cargarArchivoPlano(input, inputTextoId, tipo) {
   try { localStorage.setItem("arcocasas_fondo_" + tipo + "_" + pid, b64); } catch (_) {}
   if (typeof listaProyectos !== "undefined" && listaProyectos[pid]) {
     if (tipo === "pc") listaProyectos[pid].fondoPc = b64;
-    if (tipo === "movil") listaProyectos[pid].fondoMovil = b64;
+    if (tipo === "movil") {
+      listaProyectos[pid].fondoMovil = b64;
+      window.__FONDO_MOVIL_FIJO_MANUAL = true;
+      const fbM = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")).replace(/\/+$/, "");
+      if (fbM && fbM.includes(".firebaseio.com")) {
+        fetch(`${fbM}/inmobiliaria/${pid}/config/fondoMovil.json`, { method: "PUT", body: JSON.stringify(b64) }).catch(() => {});
+      }
+    }
   }
   if (tipo === "pc") {
     ESTUDIO_BG_DATAURL = b64;
@@ -2272,6 +2281,8 @@ async function guardarPlanoDesdeEstudio(silencioso = false) {
   try { if (svgLimpio) localStorage.setItem("arcocasas_svg_local_" + idActivo, svgLimpio); } catch(_) {}
   if (!location.hostname.endsWith("github.io")) { try { await fetch("/api/guardar-plano", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proyectoId: idActivo, svgContenido: svgLimpio, fondoBase64: ESTUDIO_BG_DATAURL || "" }) }); } catch(_) {} }
   await guardarTodoSistema(true);
+  const _fmGuardado = localStorage.getItem("arcocasas_fondo_movil_" + (typeof idActivo !== "undefined" ? idActivo : "proyecto-ejemplo-1"));
+  if (_fmGuardado && _fmGuardado.startsWith("data:")) urlsLocalesPlanos.movil = _fmGuardado;
   if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
   if (!silencioso) alert("✅ Plano grabado automáticamente en Archivo Plano SVG y sincronizado en la nube.");
 }
@@ -4811,6 +4822,8 @@ async function limpiarPlanoYFondosTotal() {
   }
   ["arcocasas_svg_local_","arcocasas_fondo_pc_","arcocasas_fondo_movil_","arcocasas_borrador_plano_"].forEach(k => { try { localStorage.removeItem(k + pid); } catch(_) {} });
   if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
+  const _fmGuardado = localStorage.getItem("arcocasas_fondo_movil_" + (typeof idActivo !== "undefined" ? idActivo : "proyecto-ejemplo-1"));
+  if (_fmGuardado && _fmGuardado.startsWith("data:")) urlsLocalesPlanos.movil = _fmGuardado;
   if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
   await guardarTodoSistema(true);
   alert("✅ Plano y fondos limpiados por completo. Ya puedes subir tus imágenes nuevas.");
