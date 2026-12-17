@@ -319,10 +319,16 @@
     async function iniciarCatalogo() {
       let telDefecto = telParam || "51900000000";
       try {
+        const proyAct = (localStorage.getItem("arcocasas_proyecto_activo") || "").trim();
+        if (proyAct && !listaSub.some(x => x.id === proyAct)) {
+          listaSub.push({ id: proyAct, nombre: proyAct, carpeta: "proyectos/hualianta-1" });
+        }
         const locP = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
         Object.entries(locP).forEach(([k, v]) => {
-          if (v && typeof v === "object" && !listaSub.some(x => x.id === k)) {
-            listaSub.push({ id: k, nombre: v.nombreProyecto || k, carpeta: "proyectos/proyecto-ejemplo-1", _localCfg: v });
+          if (v && typeof v === "object") {
+            const ex = listaSub.find(x => x.id === k);
+            if (ex) ex._localCfg = v;
+            else listaSub.push({ id: k, nombre: v.nombreProyecto || k, carpeta: "proyectos/hualianta-1", _localCfg: v });
           }
         });
       } catch (_) {}
@@ -417,15 +423,21 @@
       const lotesBasePorProy = configs.map((cfg, i) => {
         const pid = listaSub[i]?.id || "";
         let arr = Array.isArray(cfg.inventarioLotes) ? cfg.inventarioLotes.filter(x => x && typeof x === "object") : [];
-        if (!arr.length && pid) {
-          try {
-            const exLoc = JSON.parse(localStorage.getItem("arcocasas_excel_" + pid) || "[]");
-            if (Array.isArray(exLoc) && exLoc.length) arr = exLoc.filter(x => x && typeof x === "object");
-          } catch (_) {}
+        const proyAct2 = (localStorage.getItem("arcocasas_proyecto_activo") || "").trim();
+        const candidatos = [pid, proyAct2, "proyecto-principal", "hualianta-1"].filter((v, idx, a) => v && a.indexOf(v) === idx);
+        if (!arr.length) {
+          for (const cid of candidatos) {
+            try {
+              const exLoc = JSON.parse(localStorage.getItem("arcocasas_excel_" + cid) || "[]");
+              if (Array.isArray(exLoc) && exLoc.length) { arr = exLoc.filter(x => x && typeof x === "object"); break; }
+            } catch (_) {}
+          }
         }
-        if (!cfg.imagenTerreno && pid) {
-          const fLoc = localStorage.getItem("arcocasas_fondo_pc_" + pid) || localStorage.getItem("arcocasas_bg_local_" + pid) || localStorage.getItem("arcocasas_fondo_movil_" + pid) || "";
-          if (fLoc) cfg.imagenTerreno = fLoc;
+        if (!cfg.imagenTerreno) {
+          for (const cid of candidatos) {
+            const fLoc = localStorage.getItem("arcocasas_fondo_pc_" + cid) || localStorage.getItem("arcocasas_bg_local_" + cid) || localStorage.getItem("arcocasas_fondo_movil_" + cid) || "";
+            if (fLoc) { cfg.imagenTerreno = fLoc; break; }
+          }
         }
         return arr;
       });
@@ -437,9 +449,9 @@
         const baseLotes = lotesBasePorProy[idx];
         if (!cfg.urlFirebase || !cfg.urlFirebase.startsWith("http")) return baseLotes;
         try {
-          if (typeof NubeInmobiliaria !== "undefined" && typeof NubeInmobiliaria.descargarDatos === "function") {
+          if (typeof NubeInmobiliaria !== "undefined" && typeof NubeInmobiliaria.leerDatos === "function") {
             try {
-              const dNube = await NubeInmobiliaria.descargarDatos("lotes", cfg.urlFirebase, item.id);
+              const dNube = await NubeInmobiliaria.leerDatos("lotes", fbUse);
               if (dNube && typeof dNube === "object") {
                 const arrN = (Array.isArray(dNube) ? dNube : Object.values(dNube)).filter(x => x && typeof x === "object");
                 if (arrN.length) return arrN;
