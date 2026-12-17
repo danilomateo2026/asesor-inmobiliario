@@ -312,6 +312,13 @@
       <div class="card">
         <h3>Paleta de Colores, Garantias y Tipografia</h3>
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Elige los colores institucionales, tipo de letra y los 3 pilares de garantía que destacan cada proyecto en el catálogo.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+          <span style="font-size:0.75rem; font-weight:800; color:#94a3b8;">Selección rápida:</span>
+          <button type="button" class="btn-top" style="border-color:#0284c7; background:rgba(2,132,199,0.16);" onclick="aplicarTemaMarcaPreset('confianza')">🛡️ Azul Institucional</button>
+          <button type="button" class="btn-top" style="border-color:#059669; background:rgba(5,150,105,0.16);" onclick="aplicarTemaMarcaPreset('eco')">🌿 Verde Esmeralda</button>
+          <button type="button" class="btn-top" style="border-color:#d97706; background:rgba(217,119,6,0.16);" onclick="aplicarTemaMarcaPreset('plusvalia')">👑 Dorado VIP</button>
+          <button type="button" class="btn-top" style="border-color:#ea580c; background:rgba(234,88,12,0.16);" onclick="aplicarTemaMarcaPreset('hogar')">🧱 Terracota Hogar</button>
+        </div>
         <div class="grid-3">
           <div class="campo"><label>Color Primario</label><input type="color" id="cfg-col-primario" value="#0284c7" oninput="actualizarVistaPrevia()" /></div>
           <div class="campo"><label>Color Botones WhatsApp</label><input type="color" id="cfg-col-secundario" value="#16a34a" oninput="actualizarVistaPrevia()" /></div>
