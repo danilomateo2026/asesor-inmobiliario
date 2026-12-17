@@ -129,12 +129,45 @@
   <script>
     (function(){
       try {
+        const qp = new URLSearchParams(window.location.search);
+        const aUrl = (qp.get("asesor") || "").trim();
+        const tUrl = (qp.get("tel") || "").replace(/[^0-9]/g, "").slice(-9);
+        if (aUrl) { const elN = document.getElementById("cat-ase-nom"); if (elN) { elN.value = aUrl; elN.readOnly = true; elN.style.opacity = "0.85"; } }
+        if (tUrl.length === 9) { const elT = document.getElementById("cat-ase-tel"); if (elT) { elT.value = tUrl; elT.readOnly = true; elT.style.opacity = "0.85"; } }
         const s = JSON.parse(localStorage.getItem("arcocasas_sesion_asesor") || "null");
         if (s && s.nombre && s.tel && s.pinPersonal) {
           document.getElementById("modal-login-cat-asesor").style.display = "none";
+          reportarPresenciaAsesor(s.nombre, s.tel, "conectado");
         }
       } catch(_) {}
     })();
+    function reportarPresenciaAsesor(nom, tel, estado) {
+      try {
+        const t9 = String(tel || "").replace(/[^0-9]/g, "").slice(-9);
+        if (t9.length < 9) return;
+        const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com";
+        const payload = { nombre: nom, tel: t9, estado: estado || "conectado", confirmado: true, ultimoPing: Date.now(), horaTexto: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) };
+        localStorage.setItem("arcocasas_presencia_" + t9, JSON.stringify(payload));
+        fetch(fb.replace(/\/+$/, "") + "/inmobiliaria/equipo_presencia/" + t9 + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        }).catch(function(){});
+      } catch(_) {}
+    }
+    setInterval(function(){
+      try {
+        const s = JSON.parse(localStorage.getItem("arcocasas_sesion_asesor") || "null");
+        if (s && s.nombre && s.tel && s.pinPersonal) reportarPresenciaAsesor(s.nombre, s.tel, "conectado");
+      } catch(_) {}
+    }, 45000);
+    window.addEventListener("beforeunload", function(){
+      try {
+        const s = JSON.parse(localStorage.getItem("arcocasas_sesion_asesor") || "null");
+        if (s && s.nombre && s.tel && s.pinPersonal) reportarPresenciaAsesor(s.nombre, s.tel, "desconectado");
+      } catch(_) {}
+    });
     function validarLoginCatAsesor() {
       const nom = document.getElementById("cat-ase-nom").value.trim();
       const tel = document.getElementById("cat-ase-tel").value.replace(/[^0-9]/g, "");
@@ -145,6 +178,7 @@
         if (pin !== guardado) return alert("PIN personal incorrecto.");
         localStorage.setItem("arcocasas_sesion_asesor", JSON.stringify({ nombre: nom, tel: tel, pinPersonal: guardado }));
         document.getElementById("modal-login-cat-asesor").style.display = "none";
+        reportarPresenciaAsesor(nom, tel, "conectado");
         return;
       }
       if (pin !== "2026") return alert("PIN inicial incorrecto (usa 2026 en tu primer ingreso).");
@@ -162,6 +196,7 @@
       const d = window._tmpCatAse || {};
       localStorage.setItem("arcocasas_pin_personal_" + d.tel, p1);
       localStorage.setItem("arcocasas_sesion_asesor", JSON.stringify({ nombre: d.nombre, tel: d.tel, pinPersonal: p1 }));
+      reportarPresenciaAsesor(d.nombre, d.tel, "conectado");
       document.getElementById("modal-login-cat-asesor").style.display = "none";
     }
   </script>

@@ -445,7 +445,7 @@ function renderizarPostoresGerencia() {
   tbody.innerHTML = "";
   if (general.length === 0) {
     const trV = document.createElement("tr"), tdV = crearCelda("Sin postores registrados aún.", false, "#64748b");
-    tdV.colSpan = 6; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
+    tdV.colSpan = 7; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
   }
   general.forEach(function(p) {
     const telNum = String(p.telefono || "").replace(/[^0-9]/g, ""), tr = document.createElement("tr");
@@ -505,13 +505,13 @@ function renderizarEquipoGerencia() {
   const base = window.location.href.split("?")[0].replace("gerente.html", "catalogo-asesor.html");
   if (equipo.length === 0) {
     const trV = document.createElement("tr"), tdV = crearCelda("Agrega a tus asesores para generar sus enlaces.", false, "#64748b");
-    tdV.colSpan = 6; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
+    tdV.colSpan = 7; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
   }
   equipo.forEach(function(a, idx) {
     const telClean = (a.tel || "").replace(/[^0-9]/g, "");
     const telFull = telClean.startsWith("51") ? telClean : "51" + telClean;
     const linkVenta = base + "?asesor=" + encodeURIComponent(a.nombre) + "&tel=" + telFull + "&proyecto=" + encodeURIComponent(proyectoActualId);
-    const msgAsesor = "Hola *" + a.nombre + "*, aquí tienes tu enlace de ventas para *" + CFG.nombreProyecto + "*:\n" + linkVenta;
+    const msgAsesor = "Hola *" + a.nombre + "*, aquí tienes tu enlace exclusivo de ventas para *" + CFG.nombreProyecto + "*:\n" + linkVenta + "\n\n🔐 *PIN inicial (1er ingreso):* 2026\n_(Al entrar, el sistema te pedirá crear tu propio PIN personal privado)_";
 
     const opsAsesor = todasOps.filter(function(op) {
       const opTel = (op.asesorTel || "").replace(/[^0-9]/g, "");
@@ -530,8 +530,21 @@ function renderizarEquipoGerencia() {
       totalCom += op._com;
     });
 
+    const t9Pres = telClean.slice(-9);
+    let presObj = null;
+    try { presObj = (window._PRESENCIA_EQUIPO && window._PRESENCIA_EQUIPO[t9Pres]) || JSON.parse(localStorage.getItem("arcocasas_presencia_" + t9Pres) || "null"); } catch(_) {}
+    const activoAhora = presObj && presObj.estado === "conectado" && (Date.now() - Number(presObj.ultimoPing || 0)) < 130000;
+    const tdEst = document.createElement("td");
+    if (activoAhora) {
+      tdEst.innerHTML = '<span class="pill pill-disp">🟢 Conectado</span>';
+    } else if (presObj && presObj.confirmado) {
+      tdEst.innerHTML = '<span class="pill" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">⚪ Desconectado' + (presObj.horaTexto ? ' · ' + presObj.horaTexto : '') + '</span>';
+    } else {
+      tdEst.innerHTML = '<span class="pill pill-sep">⏳ Pendiente 1er ingreso</span>';
+    }
     const tr = document.createElement("tr");
     tr.appendChild(crearCelda(a.nombre, true));
+    tr.appendChild(tdEst);
     tr.appendChild(crearCelda(a.tel, false));
     tr.appendChild(crearCelda(valCom > 0 ? (a.comisionTipo === "soles" ? "S/ " + valCom.toFixed(2) : valCom + "%") : "Sin definir", false, "#64748b"));
     tr.appendChild(crearCelda("S/ " + totalCom.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), true, totalCom > 0 ? "#15803d" : "#64748b"));
@@ -553,7 +566,7 @@ function renderizarEquipoGerencia() {
     tbody.appendChild(tr);
 
     const trH = document.createElement("tr"); trH.style.display = "none"; trH.style.background = "rgba(15,23,42,0.75)";
-    const tdH = document.createElement("td"); tdH.colSpan = 6; tdH.style.padding = "12px 16px";
+    const tdH = document.createElement("td"); tdH.colSpan = 7; tdH.style.padding = "12px 16px";
     if (opsAsesor.length === 0) {
       tdH.innerHTML = "<div style=\"color:#64748b;font-size:0.8rem;text-align:center;\">Sin separaciones o ventas registradas por este asesor.</div>";
     } else {
@@ -915,3 +928,21 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   sincronizarProyectosRealesGerencia();
 });
+
+window._PRESENCIA_EQUIPO = window._PRESENCIA_EQUIPO || {};
+async function actualizarPresenciaEquipoNube() {
+  try {
+    const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com";
+    if (!fb.includes(".firebaseio.com")) return;
+    const r = await fetch(fb.replace(/\/+$/, "") + "/inmobiliaria/equipo_presencia.json?t=" + Date.now());
+    if (r.ok) {
+      const d = await r.json();
+      if (d && typeof d === "object") {
+        window._PRESENCIA_EQUIPO = d;
+        if (typeof renderizarEquipoGerencia === "function") renderizarEquipoGerencia();
+      }
+    }
+  } catch(_) {}
+}
+setTimeout(actualizarPresenciaEquipoNube, 1200);
+setInterval(actualizarPresenciaEquipoNube, 30000);
