@@ -471,8 +471,9 @@ const NubeInmobiliaria = (function() {
 
     let lic = null, fechaSrv = null, respOk = false;
     if (activa) {
+      let uLic = "";
       try {
-        const uLic = armarUrl("licencia_saas");
+        uLic = armarUrl("licencia_saas");
         if (uLic) {
           const rLic = await fetch(uLic + "?t=" + Date.now(), { cache: "no-store" });
           const hdrDate = rLic.headers.get("date");

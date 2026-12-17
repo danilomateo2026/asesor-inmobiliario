@@ -1,4 +1,4 @@
-const MARCA_PERSONAL = {
+window.MARCA_PERSONAL = {
   "nombreAsesor": "Danilo Mateo",
   "cargoCorto": "Asesor Inmobiliario",
   "subtituloAsesor": "Asesor Inmobiliario — Portafolio Oficial",
