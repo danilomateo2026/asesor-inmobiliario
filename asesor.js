@@ -633,16 +633,37 @@ function abrirCotizadorParaLote(id) {
   const pEx = document.getElementById("panel-excel");
   if (_esModoCli && pEx) {
     pEx.style.borderColor = "#0284c7";
-    const hdrEx = pEx.querySelector(".excel-header, div:first-child");
+    const hdrEx = pEx.querySelector(".excel-header");
     if (hdrEx) hdrEx.style.background = "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)";
-    const titEx = document.getElementById("titulo-excel");
-    if (titEx) titEx.innerHTML = "🏡 COTIZADOR INTERACTIVO — " + (CFG.nombreProyecto || "PROYECTO");
+    const titEx = pEx.querySelector(".excel-header h3");
+    if (titEx) titEx.textContent = "🏡 COTIZADOR INTERACTIVO — " + (CFG.nombreProyecto || "PROYECTO");
     const inpDesc = document.getElementById("xl-descuento");
-    if (inpDesc && inpDesc.closest("tr")) inpDesc.closest("tr").style.display = "none";
-    ["btn-postores", "btn-bloquear-lote"].forEach(idB => {
+    if (inpDesc) { inpDesc.value = 0; if (inpDesc.closest("tr")) inpDesc.closest("tr").style.display = "none"; }
+    const trPromo = document.getElementById("xl-precio-final");
+    if (trPromo && trPromo.closest("tr")) trPromo.closest("tr").style.display = "none";
+    ["btn-xl-postores", "btn-xl-bloquear"].forEach(idB => {
       const b = document.getElementById(idB);
       if (b) b.style.display = "none";
     });
+    const gridBtns = pEx.querySelector(".grid-botones-excel");
+    if (gridBtns && !document.getElementById("btn-xl-wsp-cli")) {
+      const bw = document.createElement("button");
+      bw.type = "button";
+      bw.id = "btn-xl-wsp-cli";
+      bw.className = "btn-excel";
+      bw.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#0284c7,#0369a1);font-size:0.86rem;padding:12px;";
+      bw.innerHTML = "💬 Separar / Consultar Lote por WhatsApp";
+      bw.onclick = function() {
+        const loteTxt = document.getElementById("xl-select-lote")?.selectedOptions[0]?.textContent || loteActivoId || "Lote";
+        const cuotaTxt = document.getElementById("xl-cuota-mensual")?.textContent || "";
+        const nomCli = (document.getElementById("xl-cliente-nombre")?.value || "").trim();
+        const telAs = (new URLSearchParams(location.search).get("tel") || CFG.numeroWhatsapp || "51964910011").replace(/[^0-9]/g, "");
+        const telF = telAs.startsWith("51") ? telAs : "51" + telAs;
+        const msg = "Hola" + (nomCli ? " soy " + nomCli + "," : ",") + " me interesa el *" + loteTxt + "* de *" + (CFG.nombreProyecto || "Proyecto") + "* (Cuota referencial: " + cuotaTxt + "). Quisiera información para separarlo.";
+        window.open(["https://","api.","whatsapp.","com/send?phone="].join("") + telF + "&text=" + encodeURIComponent(msg), "_blank");
+      };
+      gridBtns.appendChild(bw);
+    }
   }
   pEx.style.display = "block";
   recalcularExcel();

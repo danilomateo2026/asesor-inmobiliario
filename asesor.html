@@ -28,8 +28,8 @@
     #visor { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     #panzoom-area { cursor: grab; touch-action: none; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     #lienzo-rigido { position: relative; width: 1376px; height: 768px; flex-shrink: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.85); }
-    #img-terreno-pc { width: 100%; height: 100%; object-fit: cover; display: block; }
-    #img-terreno-movil { width: 100%; height: 100%; object-fit: cover; display: none; }
+    #img-terreno-pc { width: 100%; height: 100%; object-fit: fill; display: block; }
+    #img-terreno-movil { width: 100%; height: 100%; object-fit: fill; display: none; }
     #caja-mapa { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 1376px; height: 768px; transform-origin: center center; transform: translate(0px, 0px) rotate(0deg) scale(1); }
     #caja-mapa svg { width: 100%; height: 100%; max-width: none; max-height: none; overflow: visible; }
     #Capa_Fondo path, #Capa_Fondo line, #Capa_Fondo rect, #Capa_Fondo polyline, #Capa_Fondo polygon { stroke: #ffffff; stroke-width: 2.5px; opacity: 0.92; }
@@ -102,7 +102,7 @@
     .lote.sep:hover, .lote.sep.seleccionado   { fill-opacity: 0.80 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
     .lote.vend:hover, .lote.vend.seleccionado { fill-opacity: 0.78 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
   </style>
-  <script src="MARCA_ASESOR.js?v=221"></script>
+  <script src="MARCA_ASESOR.js?v=230"></script>
   <script>
     (function() {
       const q = new URLSearchParams(window.location.search);
