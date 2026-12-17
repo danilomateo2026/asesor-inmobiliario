@@ -77,21 +77,28 @@
       <button type="button" class="btn-top btn-guardar" style="width:100%; justify-content:center; padding:12px; font-size:0.95rem; border-radius:10px;" onclick="ingresarConfig()">Ingresar</button>
     </div>
   </div>
-  <header>
-    <div class="marca">
+  <header style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:nowrap;padding:12px 22px;">
+    <div class="marca" style="min-width:0;flex:1;">
       <div class="marca-logo-box"><img id="hdr-logo" src="logo-gerente.png?v=15" onerror="this.src='logo.png'" alt="Logo" /></div>
-      <div>
-        <div class="marca-emp" id="hdr-emp">TU INMOBILIARIA — PORTAFOLIO OFICIAL</div>
-        <div class="marca-proy">Panel de Configuración Integral</div>
+      <div style="min-width:0;">
+        <div class="marca-emp" id="hdr-emp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px;">TU INMOBILIARIA</div>
+        <div class="marca-proy" style="font-size:1.08rem;">Panel de Configuración</div>
       </div>
     </div>
-    <div class="nav-btns">
-      <button type="button" class="btn-top btn-guardar" onclick="guardarTodoSistema()">Guardar y Sincronizar</button>
-      <button type="button" class="btn-top" style="border-color:#10b981;" onclick="descargarConfiguracionJS()">Descargar CONFIGURACION.js</button>
-      <button type="button" class="btn-top" style="border-color:#38bdf8;" onclick="descargarMarcaAsesorJS()">Descargar MARCA_ASESOR.js</button>
+    <div class="nav-btns" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
+      <button type="button" class="btn-top btn-guardar" onclick="guardarTodoSistema()">💾 Guardar y Sincronizar</button>
       <a class="btn-top" style="border-color:#22c55e;" href="catalogo.html" target="_blank">👥 Cliente</a>
       <a class="btn-top" style="border-color:#38bdf8;" href="catalogo-asesor.html" target="_blank">🧑‍💼 Asesor</a>
       <a class="btn-top" style="border-color:#a855f7;" href="gerente.html" target="_blank">📊 Gerente</a>
+      <div style="position:relative;">
+        <button type="button" class="btn-top" style="border-color:#64748b;" onclick="const m=document.getElementById('menu-respaldos-cfg');m.style.display=m.style.display==='flex'?'none':'flex';">📦 Respaldos ▾</button>
+        <div id="menu-respaldos-cfg" style="display:none;flex-direction:column;gap:6px;position:absolute;right:0;top:42px;z-index:999;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:10px;min-width:235px;box-shadow:0 14px 32px rgba(0,0,0,0.65);">
+          <button type="button" class="btn-top" style="width:100%;justify-content:flex-start;border-color:#10b981;" onclick="descargarConfiguracionJS()">⬇️ Descargar CONFIGURACION.js</button>
+          <button type="button" class="btn-top" style="width:100%;justify-content:flex-start;border-color:#38bdf8;" onclick="descargarMarcaAsesorJS()">⬇️ Descargar MARCA_ASESOR.js</button>
+          <button type="button" class="btn-top" style="width:100%;justify-content:flex-start;border-color:#0ea5e9;" onclick="if(typeof exportarPaqueteMarcaBlanca==='function')exportarPaqueteMarcaBlanca();">📤 Exportar Paquete (.json)</button>
+          <button type="button" class="btn-top" style="width:100%;justify-content:flex-start;border-color:#6366f1;" onclick="const inp=document.getElementById('inp-importar-paquete-wl');if(inp)inp.click();">📥 Importar Paquete (.json)</button>
+        </div>
+      </div>
       <button type="button" class="btn-top btn-salir" onclick="salirConfig()">Salir</button>
     </div>
   </header>
