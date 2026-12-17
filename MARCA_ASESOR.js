@@ -1,5 +1,5 @@
 const MARCA_PERSONAL = {
-  "nombreAsesor": "Nombre del Asesor",
+  "nombreAsesor": "Danilo Mateo",
   "cargoCorto": "Asesor Inmobiliario",
   "subtituloAsesor": "Asesor Inmobiliario — Portafolio Oficial",
   "sloganCatalogo": "Construye hoy tu mejor inversión.",

@@ -254,14 +254,14 @@ function aplicarCalibracionAsesor() {
     const nomMv = (est.archivoTerrenoMovil || "").trim();
     const srcMv = localStorage.getItem("arcocasas_fondo_movil_" + pidAs) || CFG.fondoMovil || ((nomMv && nomMv !== "terreno-movil.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomMv) : "");
     if (imgMov) { if (srcMv) { imgMov.style.display = "block"; imgMov.src = srcMv; imgMov.onerror = () => { imgMov.style.display = "none"; }; } else { imgMov.style.display = "none"; imgMov.removeAttribute("src"); } }
-    caja.style.transform = est.calibracionMovil || CFG.calibracionMovil || "translate(0px, 0px) rotate(0deg) scale(1)";
+    caja.style.transform = est.calibracionMovil || est.transformMovil || CFG.calibracionMovil || CFG.transformMovil || "translate(0px, 0px) rotate(0deg) scale(1)";
   } else {
     if (lienzo) { lienzo.style.width = "1376px"; lienzo.style.height = "768px"; }
     const nomPc = (est.archivoTerrenoPc || "").trim();
     const srcPc = localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || CFG.fondoPc || ((nomPc && nomPc !== "terreno.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomPc) : "");
     if (imgPc) { if (srcPc) { imgPc.style.display = "block"; imgPc.src = srcPc; imgPc.onerror = () => { imgPc.style.display = "none"; }; } else { imgPc.style.display = "none"; imgPc.removeAttribute("src"); } }
     if (imgMov) imgMov.style.display = "none";
-    caja.style.transform = est.calibracionPc || CFG.calibracionPc || "translate(0px, 0px) rotate(0deg) scale(1)";
+    caja.style.transform = est.calibracionPc || est.transformPc || CFG.calibracionPc || CFG.transformPc || "translate(0px, 0px) rotate(0deg) scale(1)";
   }
 }
 
@@ -630,7 +630,21 @@ function abrirCotizadorParaLote(id) {
   if (elInt && CFG.tasaTea !== undefined && !elInt.dataset.editado) {
     elInt.value = Math.max(0, parseFloat(CFG.tasaTea) || 0);
   }
-  document.getElementById("panel-excel").style.display = "block";
+  const pEx = document.getElementById("panel-excel");
+  if (_esModoCli && pEx) {
+    pEx.style.borderColor = "#0284c7";
+    const hdrEx = pEx.querySelector(".excel-header, div:first-child");
+    if (hdrEx) hdrEx.style.background = "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)";
+    const titEx = document.getElementById("titulo-excel");
+    if (titEx) titEx.innerHTML = "🏡 COTIZADOR INTERACTIVO — " + (CFG.nombreProyecto || "PROYECTO");
+    const inpDesc = document.getElementById("xl-descuento");
+    if (inpDesc && inpDesc.closest("tr")) inpDesc.closest("tr").style.display = "none";
+    ["btn-postores", "btn-bloquear-lote"].forEach(idB => {
+      const b = document.getElementById(idB);
+      if (b) b.style.display = "none";
+    });
+  }
+  pEx.style.display = "block";
   recalcularExcel();
 }
 
