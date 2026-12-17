@@ -1581,7 +1581,11 @@ function procesarFotoAsesor(input) {
       } catch (_) {}
     }
     if (!mapa[pidActual]) mapa[pidActual] = CFG.nombreProyecto || pidActual;
-    sel.innerHTML = Object.entries(mapa).map(([k, nom]) => `<option value="${k}" ${k === pidActual ? "selected" : ""}>📂 ${nom}</option>`).join("");
+    delete mapa["publicados"];
+    if (Object.keys(mapa).length > 1 && pidActual !== "hualianta-1") delete mapa["hualianta-1"];
+    const entradas = Object.entries(mapa);
+    sel.innerHTML = entradas.map(([k, nom]) => `<option value="${k}" ${k === pidActual ? "selected" : ""}>📂 ${nom}</option>`).join("");
+    if (entradas.length <= 1) sel.style.display = "none";
     const esCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
     const bCom = document.getElementById("badge-comision-asesor");
     if (bCom) bCom.style.display = esCli ? "none" : "inline-flex";
