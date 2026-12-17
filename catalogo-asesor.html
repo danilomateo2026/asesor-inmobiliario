@@ -158,7 +158,7 @@
       try {
         const t9 = String(tel || "").replace(/[^0-9]/g, "").slice(-9);
         if (t9.length < 9) return;
-        const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com";
+        const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
         const payload = { nombre: nom, tel: t9, estado: estado || "conectado", confirmado: true, ultimoPing: Date.now(), horaTexto: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) };
         localStorage.setItem("arcocasas_presencia_" + t9, JSON.stringify(payload));
         fetch(fb.replace(/\/+$/, "") + "/inmobiliaria/equipo_presencia/" + t9 + ".json", {
@@ -344,8 +344,8 @@
           }
         });
       } catch (_) {}
-      let fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://firebaseio.com").trim().replace(/\/+$/, "");
-      if (!fbCat || fbCat === "https://firebaseio.com") fbCat = "https://firebaseio.com";
+      let fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").trim().replace(/\/+$/, "");
+      if (!fbCat || fbCat === "") fbCat = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
       try {
         const rMp = await fetchConTimeout(fbCat + "/inmobiliaria/marca_personal.json?t=" + Date.now(), 2200).then(r => r.ok ? r.json() : null).catch(() => null);
         if (rMp && typeof rMp === "object") {

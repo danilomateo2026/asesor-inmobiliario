@@ -53,7 +53,7 @@ const INFO_PROY_ACTIVO = _ENCONTRADO_LOCAL
 
 const PROYECTO_ACTUAL_ID = String(INFO_PROY_ACTIVO.id || "proyecto-ejemplo-1").trim();
 const RUTA_PROYECTO = INFO_PROY_ACTIVO.carpeta ? (String(INFO_PROY_ACTIVO.carpeta).replace(/\/+$/, "") + "/") : "";
-const _URL_FB_MAESTRA = "https://firebaseio.com";
+const _URL_FB_MAESTRA = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
 
 window.PROYECTO = window.PROYECTO || {
   id: PROYECTO_ACTUAL_ID,
@@ -72,7 +72,7 @@ try {
   const _locProy = _locMap[PROYECTO_ACTUAL_ID] || _locMap[PROYECTO_ACTUAL_ID.toLowerCase()];
   if (_locProy && typeof _locProy === "object") {
     window.PROYECTO = Object.assign({}, window.PROYECTO || {}, _locProy, { id: PROYECTO_ACTUAL_ID });
-    if (!_locProy.urlFirebase || _locProy.urlFirebase === "https://firebaseio.com") {
+    if (!_locProy.urlFirebase || _locProy.urlFirebase === "") {
       window.PROYECTO.urlFirebase = _URL_FB_MAESTRA;
     }
     window.CFG = window.PROYECTO;

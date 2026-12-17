@@ -12,7 +12,7 @@ window.obtenerUrlFirebaseSegura = function() {
     } catch (_) {}
     for (const u of cands) {
       const lim = String(u || "").trim().replace(/\/+$/, "");
-      if (lim.startsWith("https://") && lim.includes(".firebaseio.com") && lim !== "https://firebaseio.com") {
+      if (lim.startsWith("https://") && lim.includes(".firebaseio.com") && lim .includes("-default-rtdb.")) {
         try { localStorage.setItem("arcocasas_firebase_url", lim); } catch (_) {}
         return lim;
       }
@@ -24,8 +24,8 @@ window.obtenerUrlFirebaseSegura = function() {
 const NubeInmobiliaria = (function() {
   function obtenerConfig() {
     const cfg = typeof PROYECTO !== "undefined" ? PROYECTO : {};
-    let urlBase = (cfg.urlFirebase || (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com").trim().replace(new RegExp("/+$"), "");
-    if (!urlBase || urlBase === "https://firebaseio.com") urlBase = "https://firebaseio.com";
+    let urlBase = (cfg.urlFirebase || (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").trim().replace(new RegExp("/+$"), "");
+    if (!urlBase || urlBase === "") urlBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     const slug = (typeof idActivo !== "undefined" && idActivo) ||
                  (cfg && cfg.id) ||
                  (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID) ||

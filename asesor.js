@@ -167,7 +167,8 @@ async function iniciarMapaYDatos() {
       const bgMvLoc = localStorage.getItem("arcocasas_fondo_movil_" + pidAs);
       if (bgMvLoc) CFG.fondoMovil = bgMvLoc;
     } catch (_) {}
-    const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "");
+    let fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
+    if (!fbBase || fbBase === "") fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (fbBase && fbBase.startsWith("http")) {
       try {
         const [rCfg, rPl] = await Promise.all([
@@ -181,8 +182,11 @@ async function iniciarMapaYDatos() {
         if (rPl && typeof rPl === "object") {
           if (rPl.svgPlano && rPl.svgPlano.includes("<svg")) CFG.svgPlano = rPl.svgPlano;
           if (rPl.fondoPc) CFG.fondoPc = rPl.fondoPc;
-          if (rPl.estilos && typeof rPl.estilos === "object") CFG.estilos = Object.assign({}, CFG.estilos || {}, rPl.estilos);
           if (rPl.fondoMovil) CFG.fondoMovil = rPl.fondoMovil;
+          if (rPl.estilos && typeof rPl.estilos === "object") CFG.estilos = Object.assign({}, CFG.estilos || {}, rPl.estilos);
+          CFG.estilos = CFG.estilos || {};
+          if (rPl.calibracionPc) CFG.estilos.calibracionPc = rPl.calibracionPc;
+          if (rPl.calibracionMovil) CFG.estilos.calibracionMovil = rPl.calibracionMovil;
         }
       } catch (_) {}
     }

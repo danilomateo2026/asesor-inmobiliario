@@ -931,7 +931,7 @@ window.addEventListener("DOMContentLoaded", () => {
 window._PRESENCIA_EQUIPO = window._PRESENCIA_EQUIPO || {};
 async function actualizarPresenciaEquipoNube() {
   try {
-    const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com";
+    const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (!fb.includes(".firebaseio.com")) return;
     const r = await fetch(fb.replace(/\/+$/, "") + "/inmobiliaria/equipo_presencia.json?t=" + Date.now());
     if (r.ok) {

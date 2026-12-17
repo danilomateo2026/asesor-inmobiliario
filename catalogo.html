@@ -254,8 +254,8 @@
           }
         });
       } catch (_) {}
-      let fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://firebaseio.com").trim().replace(/\/+$/, "");
-      if (!fbCat || fbCat === "https://firebaseio.com") fbCat = "https://firebaseio.com";
+      let fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").trim().replace(/\/+$/, "");
+      if (!fbCat || fbCat === "") fbCat = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
       try {
         const rMp = await fetchConTimeout(fbCat + "/inmobiliaria/marca_personal.json?t=" + Date.now(), 2200).then(r => r.ok ? r.json() : null).catch(() => null);
         if (rMp && typeof rMp === "object") {

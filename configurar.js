@@ -1572,7 +1572,7 @@ if (!location.hostname.endsWith("github.io")) { const res = await fetch("/api/gu
 if (res.ok) guardadoDisco = true; }
 } catch (e) {}
 let guardadoNube = false;
-if ((!proy.urlFirebase || proy.urlFirebase === "https://firebaseio.com")) proy.urlFirebase = "https://firebaseio.com";
+if ((!proy.urlFirebase || proy.urlFirebase === "")) proy.urlFirebase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
 if (typeof window.PROYECTO === "object" && window.PROYECTO) { window.PROYECTO.id = idActivo; window.PROYECTO.urlFirebase = proy.urlFirebase; }
 if (proy.urlFirebase && typeof NubeInmobiliaria !== "undefined") {
 const mapaLotes = {};
@@ -4723,7 +4723,7 @@ window.generarPinSeguroCfg = function(id, len) {
         const proy = (typeof listaProyectos !== "undefined" && typeof idActivo !== "undefined") ? listaProyectos[idActivo] : null;
         const fbUrl = (document.getElementById("inp-fb-url") && document.getElementById("inp-fb-url").value.trim())
           || (proy && proy.urlFirebase)
-          || "https://firebaseio.com";
+          || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
         if (!fbUrl || !fbUrl.startsWith("http")) return;
         const slug = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-ejemplo-1";
         const r = await fetch(fbUrl.replace(/\/+$/, "") + "/inmobiliaria/" + encodeURIComponent(slug) + "/estudio_plano.json?t=" + Date.now());
