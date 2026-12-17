@@ -106,6 +106,62 @@
     </div>
     <div id="badge-asesor-cat" class="badge-colega"></div>
   </section>
+  <div id="modal-login-cat-asesor" style="position:fixed;inset:0;background:rgba(4,9,20,0.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;">
+    <div style="background:#0f172a;border:1px solid rgba(56,189,248,0.4);border-radius:18px;padding:26px 22px;width:100%;max-width:390px;box-shadow:0 20px 50px rgba(0,0,0,0.65);color:#f8fafc;">
+      <h2 id="tit-mod-cat-ase" style="font-size:1.18rem;color:#38bdf8;margin-bottom:6px;text-align:center;">🔐 Acceso Catálogo Asesores</h2>
+      <p id="sub-mod-cat-ase" style="font-size:0.83rem;color:#94a3b8;margin-bottom:14px;text-align:center;">Ingresa tus datos y tu PIN inicial (2026) o tu PIN personal.</p>
+      <div id="box-step1-cat-ase">
+        <input type="text" id="cat-ase-nom" placeholder="Tu Nombre y Apellido" style="width:100%;padding:11px;margin-bottom:10px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.9rem;font-weight:700;" />
+        <input type="tel" id="cat-ase-tel" maxlength="9" placeholder="Tu WhatsApp (9 dígitos)" style="width:100%;padding:11px;margin-bottom:10px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.9rem;font-weight:700;" />
+        <input type="password" id="cat-ase-pin" maxlength="8" placeholder="PIN de Acceso" style="width:100%;padding:11px;margin-bottom:14px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.95rem;text-align:center;font-weight:700;" />
+        <button type="button" onclick="validarLoginCatAsesor()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0369a1,#0284c7,#38bdf8);color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;">Ingresar al Catálogo</button>
+      </div>
+      <div id="box-step2-cat-ase" style="display:none;">
+        <input type="password" id="cat-ase-newpin1" maxlength="8" placeholder="Nuevo PIN Personal (4-8 dígitos)" style="width:100%;padding:11px;margin-bottom:10px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.95rem;text-align:center;font-weight:700;" />
+        <input type="password" id="cat-ase-newpin2" maxlength="8" placeholder="Confirma tu Nuevo PIN" style="width:100%;padding:11px;margin-bottom:14px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.95rem;text-align:center;font-weight:700;" />
+        <button type="button" onclick="guardarNuevoPinCatAsesor()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;">Guardar PIN y Continuar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      try {
+        const s = JSON.parse(localStorage.getItem("arcocasas_sesion_asesor") || "null");
+        if (s && s.nombre && s.tel && s.pinPersonal) {
+          document.getElementById("modal-login-cat-asesor").style.display = "none";
+        }
+      } catch(_) {}
+    })();
+    function validarLoginCatAsesor() {
+      const nom = document.getElementById("cat-ase-nom").value.trim();
+      const tel = document.getElementById("cat-ase-tel").value.replace(/[^0-9]/g, "");
+      const pin = document.getElementById("cat-ase-pin").value.trim();
+      if (!nom || tel.length < 9) return alert("Ingresa tu nombre completo y WhatsApp de 9 dígitos.");
+      const guardado = localStorage.getItem("arcocasas_pin_personal_" + tel);
+      if (guardado) {
+        if (pin !== guardado) return alert("PIN personal incorrecto.");
+        localStorage.setItem("arcocasas_sesion_asesor", JSON.stringify({ nombre: nom, tel: tel, pinPersonal: guardado }));
+        document.getElementById("modal-login-cat-asesor").style.display = "none";
+        return;
+      }
+      if (pin !== "2026") return alert("PIN inicial incorrecto (usa 2026 en tu primer ingreso).");
+      window._tmpCatAse = { nombre: nom, tel: tel };
+      document.getElementById("tit-mod-cat-ase").innerText = "🛡️ Crea tu PIN Personal";
+      document.getElementById("sub-mod-cat-ase").innerText = "Por seguridad, reemplaza el PIN inicial 2026 por tu propio PIN privado (mínimo 4 dígitos).";
+      document.getElementById("box-step1-cat-ase").style.display = "none";
+      document.getElementById("box-step2-cat-ase").style.display = "block";
+    }
+    function guardarNuevoPinCatAsesor() {
+      const p1 = document.getElementById("cat-ase-newpin1").value.trim();
+      const p2 = document.getElementById("cat-ase-newpin2").value.trim();
+      if (!/^[0-9]{4,8}$/.test(p1) || p1 === "2026") return alert("Crea un PIN numérico de 4 a 8 dígitos distinto de 2026.");
+      if (p1 !== p2) return alert("Los PIN ingresados no coinciden.");
+      const d = window._tmpCatAse || {};
+      localStorage.setItem("arcocasas_pin_personal_" + d.tel, p1);
+      localStorage.setItem("arcocasas_sesion_asesor", JSON.stringify({ nombre: d.nombre, tel: d.tel, pinPersonal: p1 }));
+      document.getElementById("modal-login-cat-asesor").style.display = "none";
+    }
+  </script>
   <div class="filtros-cat">
     <button type="button" class="chip-cat activo" onclick="filtrarCatalogo('TODOS', this)">Todos los proyectos</button>
     <button type="button" class="chip-cat" onclick="filtrarCatalogo('Lote', this)">🏡 Lotes</button>
@@ -206,12 +262,18 @@
       const telF = tel.startsWith("51") ? tel : "51" + tel;
       const urlWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=" + encodeURIComponent("Hola, vi el portafolio de Tu Inmobiliaria y deseo información sobre " + (cfg.nombreProyecto || item.nombre) + ".");
       const tipoLower = tipo.toLowerCase();
-      const textoUrgencia = "🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles");
-      const textoAvance = pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")";
+      const agotado = lotes.length > 0 && disp.length === 0;
+      const pctReal = agotado ? 100 : pctVendido;
+      const nombreAsesorCard = (asesorParam || (typeof MP !== "undefined" && MP.nombreAsesor) || cfg.nombreEmpresa || "Asesor Inmobiliario").trim();
+      const textoUrgencia = agotado ? ("🏆 ¡100% " + tipo.toUpperCase() + "S VENDIDOS!") : ("🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles"));
+      const estiloUrgencia = agotado ? ' style="background:linear-gradient(135deg,#be123c,#e11d48);color:#fff;border-color:#fda4af;"' : '';
+      const textoAvance = agotado ? ("100% vendido (" + lotes.length + " de " + lotes.length + ")") : (pctReal + "% vendido (" + colocados + " de " + lotes.length + ")");
+      const imgRaw = cfg.imagenTerreno || cfg.fondoPc || cfg.fondoMovil || "";
+      const imgSrc = (imgRaw && (imgRaw.startsWith("data:") || imgRaw.startsWith("http"))) ? imgRaw : (imgRaw ? (ruta + imgRaw) : "logo-gerente.png");
       return {
         dispCount: disp.length,
         tipo,
-        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + ruta + (cfg.imagenTerreno || "terreno.jpg") + '" onerror="this.src=\'' + ruta + 'terreno.jpg\'" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia">' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ((_logoLocalReal && _logoLocalReal.startsWith("data:")) ? _logoLocalReal : (cfg.logoEmpresa && cfg.logoEmpresa.startsWith("data:") ? cfg.logoEmpresa : (ruta + (cfg.logoEmpresa || "logo.png")))) + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + (cfg.nombreEmpresa || "Portafolio Inmobiliario") + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?' + q.toString() + '">🧑‍💼 Abrir Plano Asesor</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
+        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + imgSrc + '" onerror="this.onerror=null;this.style.opacity=\'0.25\';this.src=\'logo-gerente.png\';" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia"' + estiloUrgencia + '>' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ((_logoLocalReal && _logoLocalReal.startsWith("data:")) ? _logoLocalReal : (cfg.logoEmpresa && cfg.logoEmpresa.startsWith("data:") ? cfg.logoEmpresa : (ruta + (cfg.logoEmpresa || "logo.png")))) + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + nombreAsesorCard + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?' + q.toString() + '">🧑‍💼 Abrir Plano Asesor</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
       };
     }
 
@@ -245,7 +307,7 @@
             fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
-          if (rp && typeof rp === "object" && rp.fondoPc) baseC.imagenTerreno = rp.fondoPc;
+          if (rp && typeof rp === "object") { const fp = rp.fondoPc || rp.fondoMovil || ""; if (fp) baseC.imagenTerreno = fp; }
         } catch (_) {}
         return baseC;
       }));
