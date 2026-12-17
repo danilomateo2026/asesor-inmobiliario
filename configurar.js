@@ -1295,15 +1295,31 @@ if (window.PROYECTO && window.PROYECTO.esDinamicoNube) {
   idActivo = pidNube;
   window.RUTA_PROYECTO = "proyectos/" + pidNube + "/";
 }
+const fbClean = "https://firebaseio.com";
+Object.keys(listaProyectos).forEach(k => {
+  const nomL = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
+  if (/centenario|eucapiltos|eucaliptos|arcocasas/.test(nomL) || /centenario|eucapiltos|eucaliptos/.test(k.toLowerCase())) {
+    delete listaProyectos[k];
+    try {
+      const lp = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+      delete lp[k];
+      localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(lp));
+      fetch(fbClean + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
+    } catch(_) {}
+  }
+});
 const sel = document.getElementById("sel-proyecto-cfg");
 sel.innerHTML = "";
-Object.keys(listaProyectos).forEach(k => {
+const keysLimpias = Object.keys(listaProyectos);
+if (!keysLimpias.includes(idActivo) && keysLimpias.length > 0) idActivo = keysLimpias[0];
+keysLimpias.forEach(k => {
 const opt = document.createElement("option");
 opt.value = k;
 opt.textContent = listaProyectos[k].nombreProyecto || k;
 if (k === idActivo) opt.selected = true;
 sel.appendChild(opt);
 });
+if (idActivo && listaProyectos[idActivo] && typeof cargarFormulario === "function") cargarFormulario(idActivo);
 sel.onchange = e => {
 guardarFormularioEnMemoria();
 if (e && e.target && e.target.value) {
