@@ -130,7 +130,7 @@
     const asesorParam = paramsUrl.get("asesor") || localStorage.getItem("arcocasas_ref_asesor") || "";
     const telParam = paramsUrl.get("tel") || localStorage.getItem("arcocasas_ref_tel") || "";
     
-    let _logoLocalReal = localStorage.getItem("arcocasas_marca_logo_b64") || ""; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ""; if (k.startsWith("arcocasas_logo_b64_")) { const v = localStorage.getItem(k) || ""; if (v.startsWith("data:image")) { _logoLocalReal = v; break; } } } } catch (_) {} let _mpLoc = {}; try { _mpLoc = JSON.parse(localStorage.getItem("arcocasas_marca_personal") || "{}"); } catch (_) {} const MP = Object.assign({}, typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : { nombreAsesor: "Tu Inmobiliaria", subtituloAsesor: "Asesor Inmobiliario — Portafolio Oficial", sloganCatalogo: "Construye hoy tu mejor inversión.", logoAsesor: "logo-gerente.png" }, _mpLoc); if (_logoLocalReal) MP.logoAsesor = _logoLocalReal;
+    let _logoLocalReal = localStorage.getItem("arcocasas_marca_logo_b64") || ""; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ""; if (k.startsWith("arcocasas_logo_b64_")) { const v = localStorage.getItem(k) || ""; if (v.startsWith("data:image")) { _logoLocalReal = v; break; } } } } catch (_) {} let _mpLoc = {}; try { _mpLoc = JSON.parse(localStorage.getItem("arcocasas_marca_personal") || "{}"); } catch (_) {} if (_mpLoc && _mpLoc.nombreAsesor === "Danilo Mateo") _mpLoc.nombreAsesor = "Danilo Mateo Paredes"; const MP = Object.assign({}, typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : { nombreAsesor: "Danilo Mateo Paredes", subtituloAsesor: "Asesor Inmobiliario — Portafolio Oficial", sloganCatalogo: "Construye hoy tu mejor inversión.", logoAsesor: "logo-gerente.png" }, _mpLoc); if (_logoLocalReal) MP.logoAsesor = _logoLocalReal;
     if (!asesorParam) {
       document.getElementById("perfil-nombre").innerText = MP.nombreAsesor;
       document.getElementById("perfil-sub").innerText = MP.subtituloAsesor;
@@ -236,8 +236,17 @@
           }
         });
       } catch (_) {}
-      const fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://firebaseio.com").trim().replace(/\/+$/, "");
-      if (fbCat && fbCat.includes(".firebaseio.com")) try {
+      let fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://firebaseio.com").trim().replace(/\/+$/, "");
+      if (!fbCat || fbCat === "https://firebaseio.com") fbCat = "https://firebaseio.com";
+      try {
+        const rMp = await fetchConTimeout(fbCat + "/inmobiliaria/marca_personal.json?t=" + Date.now(), 2200).then(r => r.ok ? r.json() : null).catch(() => null);
+        if (rMp && typeof rMp === "object") {
+          if (rMp.nombreAsesor) { MP.nombreAsesor = rMp.nombreAsesor; const elPn = document.getElementById("perfil-nombre"); if (elPn && !asesorParam) elPn.innerText = rMp.nombreAsesor; }
+          if (rMp.subtituloAsesor) { MP.subtituloAsesor = rMp.subtituloAsesor; const elPs = document.getElementById("perfil-sub"); if (elPs && !asesorParam) elPs.innerText = rMp.subtituloAsesor; }
+          if (rMp.logoAsesor && rMp.logoAsesor.startsWith("data:")) { MP.logoAsesor = rMp.logoAsesor; _logoLocalReal = rMp.logoAsesor; const elPi = document.getElementById("perfil-img"); if (elPi && !asesorParam) elPi.src = rMp.logoAsesor; }
+        }
+      } catch (_) {}
+      if (fbCat && fbCat.includes("firebaseio.com")) try {
         const rKeys = await fetchConTimeout(fbCat + "/inmobiliaria.json?shallow=true&t=" + Date.now(), 2500);
         if (rKeys.ok) {
           const objK = await rKeys.json();
@@ -270,7 +279,7 @@
       }));
 
       window._PUBS_NUBE = {};
-      if (fbCat && fbCat.includes(".firebaseio.com")) {
+      if (fbCat && fbCat.includes("firebaseio.com")) {
         try {
           const rpNube = await fetch(`${fbCat}/inmobiliaria/publicados.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null);
           if (rpNube && typeof rpNube === "object") window._PUBS_NUBE = rpNube;
