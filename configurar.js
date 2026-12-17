@@ -3460,15 +3460,17 @@ async function borrarProyectoActual() {
         if (rFb.ok) {
           const dFb = await rFb.json();
           if (dFb && typeof dFb === "object") {
+            const _ignorarFb = new Set(["marca_personal", "publicados", "licencias", "config_saas"]);
             Object.entries(dFb).forEach(([k, val]) => {
-              if (!val || typeof val !== "object") return;
+              if (_ignorarFb.has(k) || !val || typeof val !== "object") return;
               const cfgRem = (val.config && typeof val.config === "object") ? val.config : ((val.config_proyecto && typeof val.config_proyecto === "object") ? val.config_proyecto : (val.nombreProyecto || val.nombreEmpresa ? val : null));
               if (cfgRem) {
                 const bLocalFb = (() => { try { return JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + k) || "null"); } catch(e) { return null; } })();
                 listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, cfgRem, bLocalFb || {});
                 const b64Fb = localStorage.getItem("arcocasas_logo_b64_" + k) || "";
                 if (b64Fb && b64Fb.startsWith("data:image")) listaProyectos[k].logoEmpresa = b64Fb;
-                if (Array.isArray(val.lotes) && val.lotes.length) listaProyectos[k].inventarioLotes = val.lotes;
+                const lotesArr = Array.isArray(val.lotes) ? val.lotes : (val.lotes && typeof val.lotes === "object" ? Object.values(val.lotes) : []);
+                if (lotesArr.length) listaProyectos[k].inventarioLotes = lotesArr;
                 huboNuevos = true;
               }
             });
@@ -3478,11 +3480,19 @@ async function borrarProyectoActual() {
     } catch (_) {}
 
     if (huboNuevos) {
-      if (listaProyectos["proyecto-principal"] && Object.keys(listaProyectos).length > 1) {
-        delete listaProyectos["proyecto-principal"];
-        if (idActivo === "proyecto-principal") {
-          idActivo = Object.keys(listaProyectos)[0];
-          window.RUTA_PROYECTO = "proyectos/" + idActivo + "/";
+      ["proyecto-principal", "proyecto-ejemplo-1"].forEach(defId => {
+        if (listaProyectos[defId] && Object.keys(listaProyectos).length > 1) {
+          const pDef = listaProyectos[defId];
+          const sinDatos = (!Array.isArray(pDef.inventarioLotes) || !pDef.inventarioLotes.length) && (!pDef.nombreProyecto || pDef.nombreProyecto === "Proyecto Principal");
+          if (sinDatos) delete listaProyectos[defId];
+        }
+      });
+      if (!listaProyectos[idActivo] && Object.keys(listaProyectos).length > 0) {
+        idActivo = Object.keys(listaProyectos)[0];
+        window.RUTA_PROYECTO = "proyectos/" + idActivo + "/";
+      }
+      if (false) {
+        if (false) {
         }
       }
       if (typeof poblarSelectorProyectos === "function") poblarSelectorProyectos();
