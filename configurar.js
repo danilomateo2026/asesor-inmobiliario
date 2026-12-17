@@ -3371,9 +3371,11 @@ async function publicarProyectoActual() {
   const nombre = proy.nombreProyecto || idActivo;
   proy.publicado = true;
   listaProyectos[idActivo] = proy;
+  const slugPub = String(nombre || idActivo).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || idActivo;
   try {
     const pubs = JSON.parse(localStorage.getItem("arcocasas_publicados") || "{}");
     pubs[idActivo] = true;
+    pubs[slugPub] = true;
     localStorage.setItem("arcocasas_publicados", JSON.stringify(pubs));
   } catch (_) {}
   if (typeof setEstado === "function") setEstado("⏳ Guardando y publicando " + nombre + "...");
