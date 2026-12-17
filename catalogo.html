@@ -226,7 +226,7 @@
           }
         });
       } catch (_) {}
-      const fbCat = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || ""));
+      const fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "").trim().replace(/\/+$/, "");
       if (fbCat && fbCat.includes(".firebaseio.com")) try {
         const rKeys = await fetchConTimeout(fbCat + "/inmobiliaria.json?shallow=true&t=" + Date.now(), 2500);
         if (rKeys.ok) {
@@ -251,6 +251,13 @@
         return baseC;
       }));
 
+      window._PUBS_NUBE = {};
+      if (fbCat && fbCat.includes(".firebaseio.com")) {
+        try {
+          const rpNube = await fetch(`${fbCat}/inmobiliaria/publicados.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null);
+          if (rpNube && typeof rpNube === "object") window._PUBS_NUBE = rpNube;
+        } catch (_) {}
+      }
       const reales = [];
       listaSub.forEach((it, idx) => {
         const c = configs[idx] || {};
