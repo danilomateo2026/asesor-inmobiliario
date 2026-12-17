@@ -165,7 +165,7 @@ function aplicarInventarioNubeGer(nube) {
   const bloqueadosLocales = leerJSONStorage("arcocasas_bloqueos_" + proyectoActualId, {});
   lista.forEach(function(it) {
     if (!it.id) return;
-    if (tieneBaseLocal && !inventarioGer[it.id]) return;
+    if (tieneBaseLocal && !inventarioGer[it.id] && !String(it.id).startsWith("LOTE-")) return;
     let est = String(it.estado || "DISPONIBLE").trim().toUpperCase();
     if (bloqueadosLocales[it.id] && est === "DISPONIBLE") est = "SEPARADO";
     inventarioGer[it.id] = Object.assign({}, inventarioGer[it.id] || {}, {
@@ -191,11 +191,12 @@ function actualizarKPIs() {
     else { cVend++; mVend += item.precioNum; }
   });
   const total = lista.length || 1;
-  document.getElementById("kpi-disp-cnt").innerText = cDisp + " lotes";
+  const fmtL = (n) => n === 1 ? "1 Lote" : (n + " Lotes");
+  document.getElementById("kpi-disp-cnt").innerText = fmtL(cDisp);
   document.getElementById("kpi-disp-monto").innerText = formatSoles(mDisp) + " por colocar";
-  document.getElementById("kpi-sep-cnt").innerText = cSep + " lotes";
+  document.getElementById("kpi-sep-cnt").innerText = fmtL(cSep);
   document.getElementById("kpi-sep-monto").innerText = formatSoles(mSep) + " en reserva";
-  document.getElementById("kpi-vend-cnt").innerText = cVend + " lotes";
+  document.getElementById("kpi-vend-cnt").innerText = fmtL(cVend);
   document.getElementById("kpi-vend-monto").innerText = formatSoles(mVend) + " colocados";
   document.getElementById("kpi-avance-pct").innerText = Math.round(((cVend + cSep) / total) * 100) + "%";
   document.getElementById("bar-vend").style.width = ((cVend / total) * 100) + "%";
@@ -800,9 +801,11 @@ async function guardarMarcaBlanca() {
 function syncRegimenGerencia() {
   const badge = document.getElementById("ger-regimen-comercial");
   if (!badge || !CFG) return;
-  const esCont = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
-  const tea = parseFloat(CFG.tasaTea) || 0;
-  const mSin = parseInt(CFG.mesesSinInteres, 10) || 0;
+  const estC = (CFG && CFG.estilos) || {};
+  const modoI = CFG.modoInteres || estC.modoInteres || "";
+  const esCont = (modoI === "solo_contado" || CFG.soloContado === true || estC.soloContado === true || Number(CFG.tiempoFinanciamiento) === 0);
+  const tea = parseFloat(CFG.tasaTea ?? estC.tasaTea) || 0;
+  const mSin = parseInt(CFG.mesesSinInteres ?? estC.mesesSinInteres, 10) || 0;
   if (esCont) badge.textContent = "💵 Régimen: Solo Pago al Contado";
   else if (CFG.modoInteres === "mixto" || (tea > 0 && mSin > 0)) badge.textContent = `🟡 Sin interés ${mSin || 12} cuotas · +${tea}% desde cuota ${(mSin || 12) + 1}`;
   else if (CFG.modoInteres === "desde_mes_1" || tea > 0) badge.textContent = `🟠 Con ${tea}% interés desde cuota 1`;
@@ -862,6 +865,7 @@ async function sincronizarProyectosRealesGerencia() {
     const elP = document.getElementById("hdr-proyecto"); if (elP) elP.innerText = mpG.nombreAsesor;
   }
   syncRegimenGerencia();
+  if (Array.isArray(CFG.inventarioLotes) && CFG.inventarioLotes.length) { inventarioGer = {}; aplicarInventarioNubeGer(CFG.inventarioLotes); }
   if (sessionStorage.getItem("arcocasas_gerente_ok") === "1" && typeof cargarTodoGerencia === "function") {
     cargarTodoGerencia();
   }
@@ -899,10 +903,12 @@ window.addEventListener("DOMContentLoaded", () => {
   if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") window.ingresarGerencia(); });
   const sel = document.getElementById("select-proyecto");
   if (sel) {
-    sel.addEventListener("change", () => {
+    sel.addEventListener("change", async () => {
       proyectoActualId = sel.value;
+      inventarioGer = {};
       CFG = CATALOGO_PROYECTOS[proyectoActualId] || BASE_CFG;
       syncRegimenGerencia();
+      await sincronizarProyectosRealesGerencia();
       if (typeof cargarTodoGerencia === "function") cargarTodoGerencia();
     });
   }
