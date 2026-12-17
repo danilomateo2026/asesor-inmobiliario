@@ -13,7 +13,7 @@ const BASE_CFG = typeof PROYECTO !== "undefined" ? PROYECTO : {
   nombreEmpresa: "Inmobiliaria Arcocasas E.I.R.L.",
   nombreProyecto: "Proyecto: Centenario III",
   logoEmpresa: "logo.png",
-  pinGerente: "202699",
+  pinGerente: "225522",
   numeroWhatsapp: "51964910011",
   titularCuenta: "Inmobiliaria Arcocasas S.A.C.",
   cuentaBCP: "BCP Soles: 355-00000000-0-00 | CCI: 00235500000000000000",
@@ -62,7 +62,7 @@ document.getElementById("ger-pin-input").addEventListener("keydown", function(e)
 
 function ingresarGerencia() {
   const pinIngresado = document.getElementById("ger-pin-input").value.trim();
-  const pinValido = String(CFG.pinGerente || "202699");
+  const pinValido = String(CFG.pinGerente || "225522");
   if (pinIngresado !== pinValido) return alert("PIN de Gerencia incorrecto.");
   sessionStorage.setItem("arcocasas_gerente_ok", "1");
   document.getElementById("modal-login-gerente").style.display = "none";
@@ -875,7 +875,7 @@ window.ingresarGerencia = async function() {
   const inp = document.getElementById("ger-pin-input");
   const pin = (inp ? inp.value : "").trim();
   if (!pin) { alert("⚠️ Ingresa el PIN Maestro de Gerencia."); return; }
-  const pinesValidos = new Set(["225522", "202699", "9999"]);
+  const pinesValidos = new Set(["225522", "225522", "9999"]);
   if (typeof CFG === "object" && CFG && CFG.pinGerente) pinesValidos.add(String(CFG.pinGerente).trim());
   Object.values(CATALOGO_PROYECTOS || {}).forEach(p => { if (p && p.pinGerente) pinesValidos.add(String(p.pinGerente).trim()); });
   try {
