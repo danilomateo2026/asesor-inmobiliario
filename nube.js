@@ -88,7 +88,7 @@ const NubeInmobiliaria = (function() {
   }
 
   function encolarOffline(url, metodo, payload) {
-    if (!url) return;
+    if (!url || !url.includes(".firebaseio.com")) return;
     const cola = leerColaOffline();
     const idx = cola.findIndex(item => item && item.url === url);
     if (idx >= 0 && metodo === "PATCH" && cola[idx].metodo === "PATCH" && payload && typeof payload === "object" && !Array.isArray(payload)) {
@@ -129,7 +129,7 @@ const NubeInmobiliaria = (function() {
       const restantes = [];
       for (let i = 0; i < cola.length; i++) {
         const op = cola[i];
-        if (!op || !op.url) continue;
+        if (!op || !op.url || !op.url.includes(".firebaseio.com") || (op.ts && (Date.now() - op.ts) > 86400000)) continue;
         const ok = await enviarDirecto(op.url, op.metodo || "PUT", op.payload);
         if (ok) sincronizados++;
         else restantes.push(op);
