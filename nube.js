@@ -69,7 +69,7 @@ const NubeInmobiliaria = (function() {
     if (!badge) {
       badge = document.createElement("div");
       badge.id = "badge-resiliencia-nube";
-      badge.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:10080;padding:8px 13px;border-radius:999px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,0.35);pointer-events:none;transition:opacity 0.25s;";
+      badge.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:10080;padding:8px 13px;border-radius:999px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,0.35);pointer-events:auto;transition:opacity 0.25s;";
       document.body.appendChild(badge);
     }
     badge.style.display = "block";
@@ -83,7 +83,7 @@ const NubeInmobiliaria = (function() {
       badge.style.background = "#78350f";
       badge.style.color = "#fef3c7";
       badge.style.border = "1px solid #f59e0b";
-      badge.style.fontSize = "11px"; badge.style.padding = "4px 9px"; badge.style.opacity = "0.88"; badge.innerHTML = "☁️ " + pendientes + " pend. <span onclick=\"localStorage.removeItem('arcocasas_cola_offline');this.parentElement.style.display='none';\" style=\"margin-left:6px;cursor:pointer;font-weight:900;\">✕</span>";
+      badge.style.fontSize = "11px"; badge.style.padding = "4px 9px"; badge.style.opacity = "0.88"; badge.innerHTML = "☁️ " + pendientes + " pend. <span onclick=\"localStorage.removeItem('arcocasas_cola_nube_offline');this.parentElement.style.display='none';\" style=\"margin-left:6px;cursor:pointer;font-weight:900;\">✕</span>";
     }
   }
 
