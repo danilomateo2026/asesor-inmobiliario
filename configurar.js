@@ -3588,8 +3588,9 @@ async function subirVideoProyecto(input) {
   const lista = obtenerGaleriaVideosProy();
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
-    if (lbl) lbl.textContent = `⏳ Optimizando video ${i + 1}/${files.length} ("${f.name}") para celular...`;
-    const blobComp = await comprimirVideoMovilAuto(f, (pct) => {
+    const esAnimImg = /\.(webp|gif)$/i.test(f.name || "") || /^image\/(webp|gif)/i.test(f.type || "");
+    if (lbl) lbl.textContent = esAnimImg ? `⏳ Cargando animación ligera ${i + 1}/${files.length} ("${f.name}")...` : `⏳ Optimizando video ${i + 1}/${files.length} ("${f.name}") para celular...`;
+    const blobComp = esAnimImg ? f : await comprimirVideoMovilAuto(f, (pct) => {
       if (lbl) lbl.textContent = `⏳ Comprimiendo video ${i + 1}/${files.length} (${pct}%) para carga rápida en móvil...`;
     });
     const dbKey = "vid_" + pid + "_" + Date.now() + "_" + i;
