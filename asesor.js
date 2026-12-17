@@ -45,7 +45,7 @@ const esMovil = () => window.innerWidth <= 768;
   const hdrLogo = document.getElementById("hdr-logo");
   hdrLogo.onerror = function() { this.onerror = null; this.src = _logoMarcaAs || logoFallback; };
   hdrLogo.src = (CFG.logoEmpresa && CFG.logoEmpresa.startsWith("data:")) ? CFG.logoEmpresa : (_logoMarcaAs || (RUTA_PROYECTO ? RUTA_PROYECTO + (CFG.logoEmpresa || "logo.png") : logoFallback));
-  document.getElementById("hdr-empresa").innerText = (CFG.nombreEmpresa && CFG.nombreEmpresa !== "Tu Inmobiliaria S.A.C.") ? CFG.nombreEmpresa : (_mpAs.nombreAsesor || (esClienteSaas ? CLIENTE_SAAS_ACTIVO.toUpperCase() : "Asesor Inmobiliario"));
+  const _nomTitular = (_mpAs.nombreAsesor && !/nombre del asesor/i.test(_mpAs.nombreAsesor)) ? _mpAs.nombreAsesor : "Danilo Mateo"; document.getElementById("hdr-empresa").innerText = (CFG.nombreEmpresa && CFG.nombreEmpresa !== "Tu Inmobiliaria S.A.C." && !/nombre del asesor/i.test(CFG.nombreEmpresa)) ? CFG.nombreEmpresa : _nomTitular;
   const _esModoCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
   document.getElementById("hdr-proyecto").innerText = (CFG.nombreProyecto || (esClienteSaas ? CLIENTE_SAAS_ACTIVO.toUpperCase() : "Proyecto")) + (_esModoCli ? "" : " — Asesor");
   if (esClienteSaas) {
@@ -213,13 +213,14 @@ async function iniciarMapaYDatos() {
     const tieneFondoActivo = esMovil()
       ? Boolean(CFG.fondoMovil || ((est.archivoTerrenoMovil || "").trim() && est.archivoTerrenoMovil.trim() !== "terreno-movil.jpg"))
       : Boolean(CFG.fondoPc || ((est.archivoTerrenoPc || "").trim() && est.archivoTerrenoPc.trim() !== "terreno.jpg"));
-    const calRawPc = (est.calibracionPc || "");
+    const calRawPc = est.calibracionPc || est.transformPc || CFG.calibracionPc || CFG.transformPc || "";
+    const calRawMv = est.calibracionMovil || est.transformMovil || CFG.calibracionMovil || CFG.transformMovil || "";
     const nomPcIni = (est.archivoTerrenoPc || "").trim();
-    const tieneFondoReal = Boolean(localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || (nomPcIni && nomPcIni !== "terreno.jpg"));
+    const tieneFondoReal = Boolean(CFG.fondoPc || CFG.fondoMovil || CFG.imagenTerreno || localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || (nomPcIni && nomPcIni !== "terreno.jpg") || calRawPc || calRawMv);
     caja.style.transform = (!tieneFondoReal)
       ? "translate(0px, 0px) rotate(0deg) scale(1)"
       : (esMovil()
-          ? (est.calibracionMovil || "translate(0px, 0px) rotate(0deg) scale(1)")
+          ? (calRawMv || "translate(0px, 0px) rotate(0deg) scale(1)")
           : (calRawPc || "translate(0px, 0px) rotate(0deg) scale(1)"));
     caja.innerHTML = svgText;
     const svgEl = caja.querySelector("svg");
@@ -1522,6 +1523,22 @@ function procesarFotoAsesor(input) {
     const elProy = document.getElementById("hdr-proyecto") || document.querySelector(".hdr-proy");
     if (elProy && elProy.innerText.includes("— Asesor:")) {
       elProy.innerText = elProy.innerText.split("— Asesor:")[0].trim();
+    }
+    const pEx = document.getElementById("panel-excel");
+    if (pEx) {
+      pEx.style.borderColor = "#0284c7";
+      const hdrEx = pEx.querySelector(".excel-header");
+      if (hdrEx) hdrEx.style.background = "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)";
+      const titEx = pEx.querySelector(".excel-header h3");
+      if (titEx) titEx.textContent = "🏡 COTIZADOR INTERACTIVO — " + (CFG.nombreProyecto || "PROYECTO");
+      const inpDesc = document.getElementById("xl-descuento");
+      if (inpDesc) { inpDesc.value = 0; if (inpDesc.closest("tr")) inpDesc.closest("tr").style.display = "none"; }
+      const trPromo = document.getElementById("xl-precio-final");
+      if (trPromo && trPromo.closest("tr")) trPromo.closest("tr").style.display = "none";
+      ["btn-xl-postores", "btn-xl-bloquear"].forEach(idB => {
+        const b = document.getElementById(idB);
+        if (b) b.style.display = "none";
+      });
     }
   };
   if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", aplicar);
