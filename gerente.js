@@ -237,7 +237,7 @@ function renderizarInventario() {
     tr.appendChild(crearCelda("Lote " + item.lote, true));
     tr.appendChild(crearCelda(item.area, false));
     tr.appendChild(crearCelda(item.medidas, false));
-    tr.appendChild(crearCelda(precioStr, true, "#38bdf8"));
+    tr.appendChild(crearCelda(precioStr, true, "#0369a1"));
 
     const tdEst = document.createElement("td");
     const sp = document.createElement("span");
@@ -391,7 +391,7 @@ function renderizarCobranzas() {
   const lblMes = document.getElementById("kpi-cuotas-mes");
   if (lblMes) lblMes.innerText = "Cobranza mensual: " + formatSoles(totalMes);
   if (lista.length === 0) {
-    const trV = document.createElement("tr"), tdV = crearCelda("Aún no has registrado clientes con cronograma de cuotas.", false, "#94a3b8");
+    const trV = document.createElement("tr"), tdV = crearCelda("Aún no has registrado clientes con cronograma de cuotas.", false, "#64748b");
     tdV.colSpan = 7; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
   }
   const ord = lista.map(function(c, idx) {
@@ -410,15 +410,15 @@ function renderizarCobranzas() {
 
     const tdCli = document.createElement("td");
     const stN = document.createElement("strong"); stN.textContent = c.nombre;
-    const dT = document.createElement("div"); dT.style.fontSize = "0.75rem"; dT.style.color = "#94a3b8"; dT.textContent = "📲 " + c.tel;
+    const dT = document.createElement("div"); dT.style.fontSize = "0.75rem"; dT.style.color = "#64748b"; dT.textContent = "📲 " + c.tel;
     tdCli.appendChild(stN); tdCli.appendChild(dT); tr.appendChild(tdCli);
 
     const tdL = document.createElement("td");
     const stL = document.createElement("strong"); stL.textContent = c.lote;
-    const dD = document.createElement("div"); dD.style.fontSize = "0.74rem"; dD.style.color = "#94a3b8"; dD.textContent = "Día " + c.diaPago + " c/mes";
+    const dD = document.createElement("div"); dD.style.fontSize = "0.74rem"; dD.style.color = "#64748b"; dD.textContent = "Día " + c.diaPago + " c/mes";
     tdL.appendChild(stL); tdL.appendChild(dD); tr.appendChild(tdL);
 
-    tr.appendChild(crearCelda(formatSoles(c.monto), true, "#38bdf8"));
+    tr.appendChild(crearCelda(formatSoles(c.monto), true, "#0369a1"));
     tr.appendChild(crearCelda(c.pagadas + " / " + c.totalCuotas, true));
 
     const tdW = document.createElement("td"); tdW.style.display = "flex"; tdW.style.gap = "6px"; tdW.style.flexWrap = "wrap";
@@ -444,7 +444,7 @@ function renderizarPostoresGerencia() {
   if (!tbody) return;
   tbody.innerHTML = "";
   if (general.length === 0) {
-    const trV = document.createElement("tr"), tdV = crearCelda("Sin postores registrados aún.", false, "#94a3b8");
+    const trV = document.createElement("tr"), tdV = crearCelda("Sin postores registrados aún.", false, "#64748b");
     tdV.colSpan = 6; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
   }
   general.forEach(function(p) {
@@ -504,7 +504,7 @@ function renderizarEquipoGerencia() {
   tbody.innerHTML = "";
   const base = window.location.href.split("?")[0].replace("gerente.html", "catalogo-asesor.html");
   if (equipo.length === 0) {
-    const trV = document.createElement("tr"), tdV = crearCelda("Agrega a tus asesores para generar sus enlaces.", false, "#94a3b8");
+    const trV = document.createElement("tr"), tdV = crearCelda("Agrega a tus asesores para generar sus enlaces.", false, "#64748b");
     tdV.colSpan = 6; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
   }
   equipo.forEach(function(a, idx) {
@@ -533,15 +533,15 @@ function renderizarEquipoGerencia() {
     const tr = document.createElement("tr");
     tr.appendChild(crearCelda(a.nombre, true));
     tr.appendChild(crearCelda(a.tel, false));
-    tr.appendChild(crearCelda(valCom > 0 ? (a.comisionTipo === "soles" ? "S/ " + valCom.toFixed(2) : valCom + "%") : "Sin definir", false, "#94a3b8"));
-    tr.appendChild(crearCelda("S/ " + totalCom.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), true, totalCom > 0 ? "#4ade80" : "#64748b"));
+    tr.appendChild(crearCelda(valCom > 0 ? (a.comisionTipo === "soles" ? "S/ " + valCom.toFixed(2) : valCom + "%") : "Sin definir", false, "#64748b"));
+    tr.appendChild(crearCelda("S/ " + totalCom.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), true, totalCom > 0 ? "#15803d" : "#64748b"));
 
-    const tdL = crearCelda(linkVenta, false, "#38bdf8");
+    const tdL = crearCelda(linkVenta, false, "#0369a1");
     tdL.style.maxWidth = "200px"; tdL.style.overflow = "hidden"; tdL.style.textOverflow = "ellipsis"; tdL.style.whiteSpace = "nowrap"; tdL.style.fontSize = "0.75rem";
     tr.appendChild(tdL);
 
     const tdA = document.createElement("td"); tdA.style.display = "flex"; tdA.style.gap = "6px"; tdA.style.flexWrap = "wrap";
-    const bHist = document.createElement("button"); bHist.type = "button"; bHist.className = "btn-accion"; bHist.style.padding = "6px 9px"; bHist.style.fontSize = "0.74rem"; bHist.style.background = "#1e293b"; bHist.style.border = "1px solid #334155";
+    const bHist = document.createElement("button"); bHist.type = "button"; bHist.className = "btn-accion"; bHist.style.padding = "6px 9px"; bHist.style.fontSize = "0.74rem"; bHist.style.background = "#e2e8f0"; bHist.style.border = "1px solid #cbd5e1";
     bHist.textContent = "📋 Historial (" + opsAsesor.length + ") ▼";
     const aW = document.createElement("a"); aW.className = "btn-wsp-sm"; aW.href = construirUrlWspGerencia(a.tel, msgAsesor); aW.target = "_self"; aW.textContent = "📲 Link";
     const bC = document.createElement("button"); bC.type = "button"; bC.className = "btn-accion"; bC.style.padding = "6px 9px"; bC.style.fontSize = "0.74rem"; bC.textContent = "📋 Copiar";
@@ -555,14 +555,14 @@ function renderizarEquipoGerencia() {
     const trH = document.createElement("tr"); trH.style.display = "none"; trH.style.background = "rgba(15,23,42,0.75)";
     const tdH = document.createElement("td"); tdH.colSpan = 6; tdH.style.padding = "12px 16px";
     if (opsAsesor.length === 0) {
-      tdH.innerHTML = "<div style=\"color:#94a3b8;font-size:0.8rem;text-align:center;\">Sin separaciones o ventas registradas por este asesor.</div>";
+      tdH.innerHTML = "<div style=\"color:#64748b;font-size:0.8rem;text-align:center;\">Sin separaciones o ventas registradas por este asesor.</div>";
     } else {
       const filas = opsAsesor.map(function(op) {
         const vend = op._est === "VENDIDO";
-        const comTxt = vend ? "<strong style=\"color:#4ade80;\">S/ " + op._com.toLocaleString("es-PE", { minimumFractionDigits: 2 }) + "</strong>" : "<span style=\"color:#94a3b8;font-style:italic;\">Pendiente de cierre</span>";
-        return "<tr style=\"border-bottom:1px solid rgba(148,163,184,0.12);\"><td style=\"padding:6px;\">" + (op.fecha || "-") + "</td><td style=\"padding:6px;font-weight:600;\">" + op.loteNombre + "</td><td style=\"padding:6px;\">" + op.cliente + "</td><td style=\"padding:6px;\">S/ " + Number(op.precioVenta || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 }) + "</td><td style=\"padding:6px;color:" + (vend ? "#4ade80" : "#facc15") + ";font-weight:700;\">● " + op._est + "</td><td style=\"padding:6px;\">" + comTxt + "</td></tr>";
+        const comTxt = vend ? "<strong style=\"color:#15803d;\">S/ " + op._com.toLocaleString("es-PE", { minimumFractionDigits: 2 }) + "</strong>" : "<span style=\"color:#64748b;font-style:italic;\">Pendiente de cierre</span>";
+        return "<tr style=\"border-bottom:1px solid rgba(148,163,184,0.12);\"><td style=\"padding:6px;\">" + (op.fecha || "-") + "</td><td style=\"padding:6px;font-weight:600;\">" + op.loteNombre + "</td><td style=\"padding:6px;\">" + op.cliente + "</td><td style=\"padding:6px;\">S/ " + Number(op.precioVenta || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 }) + "</td><td style=\"padding:6px;color:" + (vend ? "#15803d" : "#facc15") + ";font-weight:700;\">● " + op._est + "</td><td style=\"padding:6px;\">" + comTxt + "</td></tr>";
       }).join("");
-      tdH.innerHTML = "<div style=\"background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px;\"><div style=\"font-size:0.78rem;font-weight:700;color:#38bdf8;margin-bottom:6px;\">📑 Historial de " + escHtmlGer(a.nombre) + "</div><table style=\"width:100%;border-collapse:collapse;font-size:0.78rem;\"><thead><tr style=\"color:#94a3b8;text-align:left;border-bottom:1px solid #334155;\"><th style=\"padding:5px;\">Fecha</th><th style=\"padding:5px;\">Inmueble</th><th style=\"padding:5px;\">Cliente</th><th style=\"padding:5px;\">Precio Venta</th><th style=\"padding:5px;\">Estado</th><th style=\"padding:5px;\">Comisión</th></tr></thead><tbody>" + filas + "</tbody></table></div>";
+      tdH.innerHTML = "<div style=\"background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-size:0.78rem;font-weight:700;color:#0369a1;margin-bottom:6px;\">📑 Historial de " + escHtmlGer(a.nombre) + "</div><table style=\"width:100%;border-collapse:collapse;font-size:0.78rem;\"><thead><tr style=\"color:#64748b;text-align:left;border-bottom:1px solid #cbd5e1;\"><th style=\"padding:5px;\">Fecha</th><th style=\"padding:5px;\">Inmueble</th><th style=\"padding:5px;\">Cliente</th><th style=\"padding:5px;\">Precio Venta</th><th style=\"padding:5px;\">Estado</th><th style=\"padding:5px;\">Comisión</th></tr></thead><tbody>" + filas + "</tbody></table></div>";
     }
     trH.appendChild(tdH);
     tbody.appendChild(trH);
@@ -651,9 +651,9 @@ async function renderizarAnaliticaAvanzada() {
       "<td>" + m.total + " lotes</td>" +
       "<td><span class='pill pill-disp'>" + m.disp + "</span> / <span class='pill pill-sep'>" + m.sep + "</span> / <span class='pill pill-vend'>" + m.vend + "</span></td>" +
       "<td>" + m.area.toLocaleString("es-PE", { maximumFractionDigits: 2 }) + " m²</td>" +
-      "<td style='color:#4ade80;font-weight:800;'>" + formatSoles(m.colocado) + "</td>" +
-      "<td style='color:#38bdf8;font-weight:800;'>" + formatSoles(m.porRealizar) + "</td>" +
-      "<td><div style='display:flex;align-items:center;gap:8px;'><div style='flex:1;min-width:60px;height:8px;background:#1e293b;border-radius:99px;overflow:hidden;'><div style='width:" + pct + "%;height:100%;background:#38bdf8;'></div></div><strong>" + pct + "%</strong></div></td>";
+      "<td style='color:#15803d;font-weight:800;'>" + formatSoles(m.colocado) + "</td>" +
+      "<td style='color:#0369a1;font-weight:800;'>" + formatSoles(m.porRealizar) + "</td>" +
+      "<td><div style='display:flex;align-items:center;gap:8px;'><div style='flex:1;min-width:60px;height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;'><div style='width:" + pct + "%;height:100%;background:#0369a1;'></div></div><strong>" + pct + "%</strong></div></td>";
     tbMz.appendChild(tr);
   });
 
@@ -694,7 +694,7 @@ async function renderizarAnaliticaAvanzada() {
       "<td><strong>Lote " + r.it.lote + "</strong></td>" +
       "<td><span class='pill " + estCls + "'>" + r.it.estado + "</span></td>" +
       "<td><strong>" + r.vistas + "</strong></td>" +
-      "<td style='color:#4ade80;font-weight:800;'>" + r.wsp + "</td>" +
+      "<td style='color:#15803d;font-weight:800;'>" + r.wsp + "</td>" +
       "<td>" + badgeDem + "</td>";
     tbTop.appendChild(tr);
   });
@@ -704,13 +704,13 @@ async function renderizarAnaliticaAvanzada() {
   tbAse.innerHTML = "";
   const listaAse = Object.values(metAsesores).sort((a, b) => (b.clicsWsp || 0) - (a.clicsWsp || 0));
   if (listaAse.length === 0) {
-    tbAse.innerHTML = "<tr><td colspan='4' style='text-align:center;color:#94a3b8;padding:16px;'>Aún no hay visitas registradas con enlaces personalizados (?asesor=...).</td></tr>";
+    tbAse.innerHTML = "<tr><td colspan='4' style='text-align:center;color:#64748b;padding:16px;'>Aún no hay visitas registradas con enlaces personalizados (?asesor=...).</td></tr>";
   } else {
     listaAse.forEach(a => {
       const v = Number(a.vistas) || 0, w = Number(a.clicsWsp) || 0;
       const c = v > 0 ? Math.min(100, Math.round((w / v) * 100)) : 0;
       const tr = document.createElement("tr");
-      tr.innerHTML = "<td><strong>" + a.nombre + "</strong></td><td>" + v + "</td><td style='color:#4ade80;font-weight:800;'>" + w + "</td><td><strong>" + c + "%</strong></td>";
+      tr.innerHTML = "<td><strong>" + a.nombre + "</strong></td><td>" + v + "</td><td style='color:#15803d;font-weight:800;'>" + w + "</td><td><strong>" + c + "%</strong></td>";
       tbAse.appendChild(tr);
     });
   }

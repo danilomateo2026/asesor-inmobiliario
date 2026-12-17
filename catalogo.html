@@ -193,9 +193,10 @@
       const ruta = item.carpeta.replace(/\/+$/, "") + "/";
       const disp = lotes.filter(x => String(x.estado || "DISPONIBLE").trim().toUpperCase() === "DISPONIBLE");
       const colocados = lotes.length - disp.length;
-      const pctVendido = lotes.length > 0 ? Math.round((colocados / lotes.length) * 100) : 0;
-      const precios = disp.map(x => Number(x.precio) || 0).filter(n => n > 0);
-      const desde = precios.length > 0 ? "S/ " + Math.min.apply(null, precios).toLocaleString("es-PE") : "Consultar";
+      const agotado = lotes.length > 0 && disp.length === 0;
+      const pctVendido = agotado ? 100 : (lotes.length > 0 ? Math.round((colocados / lotes.length) * 100) : 0);
+      const precios = (disp.length > 0 ? disp : lotes).map(x => Number(x.precio) || 0).filter(n => n > 0);
+      const desde = agotado ? "100% Colocado" : (precios.length > 0 ? "S/ " + Math.min.apply(null, precios).toLocaleString("es-PE") : "Consultar");
       const sepMonto = (cfg.estilos && cfg.estilos.montoSeparacion) ? Number(cfg.estilos.montoSeparacion) : 500;
       const tipo = cfg.tipoInmueble || "Lote";
       const est = cfg.estilos || {};
@@ -203,16 +204,24 @@
       const q = new URLSearchParams({ proyecto: item.id });
       if (asesorParam) q.set("asesor", asesorParam);
       if (telParam) q.set("tel", telParam);
+      const nombreAsesorCard = (asesorParam || (typeof MP !== "undefined" && MP.nombreAsesor) || cfg.nombreEmpresa || "Asesor Inmobiliario").trim();
       const tel = (telParam || cfg.numeroWhatsapp || telDefecto).replace(/[^0-9]/g, "");
       const telF = tel.startsWith("51") ? tel : "51" + tel;
-      const urlWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=" + encodeURIComponent("Hola, vi el portafolio de Tu Inmobiliaria y deseo información sobre " + (cfg.nombreProyecto || item.nombre) + ".");
+      const urlWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=" + encodeURIComponent("Hola " + nombreAsesorCard + ", vi su portafolio y deseo información sobre " + (cfg.nombreProyecto || item.nombre) + ".");
       const tipoLower = tipo.toLowerCase();
-      const textoUrgencia = "🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles");
-      const textoAvance = pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")";
+      const textoUrgencia = agotado
+        ? ("🏆 ¡100% " + tipo.toUpperCase() + "S VENDIDOS!")
+        : ("🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles"));
+      const estiloUrgencia = agotado ? ' style="background:linear-gradient(135deg,#be123c,#e11d48);color:#fff;border-color:#fda4af;"' : '';
+      const textoAvance = agotado
+        ? ("100% vendido (" + lotes.length + " de " + lotes.length + ")")
+        : (pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")");
+      const imgRaw = cfg.imagenTerreno || cfg.fondoPc || cfg.fondoMovil || "";
+      const imgSrc = (imgRaw && (imgRaw.startsWith("data:") || imgRaw.startsWith("http"))) ? imgRaw : (imgRaw ? (ruta + imgRaw) : "fondo-portada.jpg");
       return {
         dispCount: disp.length,
         tipo,
-        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + ((cfg.imagenTerreno && (cfg.imagenTerreno.startsWith("data:") || cfg.imagenTerreno.startsWith("http"))) ? cfg.imagenTerreno : (ruta + (cfg.imagenTerreno || "terreno.jpg"))) + '" onerror="this.src=\'' + ruta + 'terreno.jpg\'" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia">' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ((_logoLocalReal && _logoLocalReal.startsWith("data:")) ? _logoLocalReal : (cfg.logoEmpresa && cfg.logoEmpresa.startsWith("data:") ? cfg.logoEmpresa : (ruta + (cfg.logoEmpresa || "logo.png")))) + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + (cfg.nombreEmpresa || "Portafolio Inmobiliario") + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?modo=cliente&' + q.toString() + '">🗺️ Ver Plano</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
+        html: '<article class="card-proy"><div class="card-portada"><img class="bg-terreno" loading="lazy" src="' + imgSrc + '" onerror="this.onerror=null;this.style.opacity=\'0.25\';this.src=\'logo-gerente.png\';" /><div class="card-overlay"></div><span class="tag-tipo">' + tipo + 's</span><span class="tag-urgencia"' + estiloUrgencia + '>' + textoUrgencia + '</span><div class="portada-bottom"><img class="logo-inmob" src="' + ((_logoLocalReal && _logoLocalReal.startsWith("data:")) ? _logoLocalReal : (cfg.logoEmpresa && cfg.logoEmpresa.startsWith("data:") ? cfg.logoEmpresa : (ruta + (cfg.logoEmpresa || "logo.png")))) + '" onerror="this.src=\'logo-gerente.png\'" /><div><div class="card-emp">' + nombreAsesorCard + '</div><h2 class="card-tit">' + (cfg.nombreProyecto || item.nombre) + '</h2></div></div></div><div class="card-body"><div class="chips-beneficios">' + bens.map(b => '<span class="chip-ben">' + b + '</span>').join("") + '</div><div class="progreso-box"><div class="progreso-hdr"><span style="color:#94a3b8;">Avance de ventas</span><span style="color:#38bdf8;">' + textoAvance + '</span></div><div class="progreso-bar"><div class="progreso-fill" style="width:' + pctVendido + '%"></div></div></div><div class="card-meta"><div><span class="meta-lbl">Inversión desde</span><span class="meta-val">' + desde + '</span></div><div style="text-align:right;"><span class="meta-lbl">Separa hoy con</span><strong style="color:#facc15;font-size:1rem;">S/ ' + sepMonto.toLocaleString("es-PE") + '</strong></div></div><div class="card-btns"><a class="btn-ver-plano" href="asesor.html?modo=cliente&' + q.toString() + '">🗺️ Ver Plano</a><a class="btn-wsp-card" href="' + urlWsp + '">💬 Cotizar</a></div></div></article>'
       };
     }
 
@@ -246,7 +255,15 @@
             fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
-          if (rp && typeof rp === "object" && rp.fondoPc) baseC.imagenTerreno = rp.fondoPc;
+          if (rp && typeof rp === "object") {
+            const fotoPlano = rp.fondoPc || rp.fondoMovil || "";
+            if (fotoPlano) baseC.imagenTerreno = fotoPlano;
+            if (!Array.isArray(baseC.inventarioLotes) || !baseC.inventarioLotes.length) {
+              const rawEp = rp.lotes || rp.inventarioLotes;
+              if (rawEp) baseC.inventarioLotes = Array.isArray(rawEp) ? rawEp : Object.values(rawEp);
+            }
+          }
+          if (!baseC.urlFirebase && fbCat) baseC.urlFirebase = fbCat;
         } catch (_) {}
         return baseC;
       }));
@@ -275,7 +292,7 @@
       listaSub.length = 0;
       configs.length = 0;
       reales.forEach(x => { listaSub.push(x.it); configs.push(x.cfg); });
-      if (!asesorParam && configs[0]) {
+      if (false && !asesorParam && configs[0]) {
         const empReal = (configs[0].nombreEmpresa || "").trim();
         const elNom = document.getElementById("perfil-nombre");
         if (elNom && empReal && empReal !== "Tu Inmobiliaria S.A.C." && empReal !== "Inmobiliaria Ejemplo S.A.C.") {
@@ -312,9 +329,9 @@
       const lotesActualizados = await Promise.all(listaSub.map(async (item, idx) => {
         const cfg = configs[idx] || {};
         const baseLotes = lotesBasePorProy[idx];
-        if (!cfg.urlFirebase || !cfg.urlFirebase.startsWith("http")) return baseLotes;
+        const fbUse = (cfg.urlFirebase && cfg.urlFirebase.startsWith("http")) ? cfg.urlFirebase : fbCat; if (!fbUse || !fbUse.startsWith("http")) return baseLotes;
         try {
-          const r = await fetchConTimeout(cfg.urlFirebase.replace(/\/+$/, "") + "/inmobiliaria/" + item.id + "/lotes.json?t=" + Date.now(), 2200);
+          const r = await fetchConTimeout(fbUse.replace(/\/+$/, "") + "/inmobiliaria/" + item.id + "/lotes.json?t=" + Date.now(), 2200);
           if (!r.ok) return baseLotes;
           const d = await r.json();
           const raw = d && d.lotes ? d.lotes : d;
