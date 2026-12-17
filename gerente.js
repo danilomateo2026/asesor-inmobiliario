@@ -10,16 +10,16 @@ function construirUrlWspGerencia(telefono, texto) {
 }
 
 const BASE_CFG = typeof PROYECTO !== "undefined" ? PROYECTO : {
-  nombreEmpresa: "Inmobiliaria Arcocasas E.I.R.L.",
+  nombreEmpresa: "Tu Inmobiliaria",
   nombreProyecto: "Proyecto: Centenario III",
   logoEmpresa: "logo.png",
   pinGerente: "225522",
   numeroWhatsapp: "51964910011",
-  titularCuenta: "Inmobiliaria Arcocasas S.A.C.",
+  titularCuenta: "Titular de Cuenta",
   cuentaBCP: "BCP Soles: 355-00000000-0-00 | CCI: 00235500000000000000",
   cuentaInterbank: "Interbank Soles: 500-3000000000 | CCI: 00350001300000000000",
   cuentaCajaHuancayo: "Caja Huancayo: 107-002-111000000000",
-  numeroYapePlin: "Yape / Plin: 964 910 011 (Inmobiliaria Arcocasas)"
+  numeroYapePlin: "Yape / Plin: 900 000 000"
 };
 const CATALOGO_PROYECTOS = typeof PROYECTOS !== "undefined" ? PROYECTOS : { "proyecto-centenario-iii": BASE_CFG };
 let proyectoActualId = new URLSearchParams(window.location.search).get("proyecto") || Object.keys(CATALOGO_PROYECTOS)[0];
