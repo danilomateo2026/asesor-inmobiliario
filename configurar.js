@@ -3495,7 +3495,17 @@ async function borrarProyectoActual() {
         if (false) {
         }
       }
-      if (typeof poblarSelectorProyectos === "function") poblarSelectorProyectos();
+      const _selP = document.getElementById("sel-proyecto-cfg");
+      if (_selP) {
+        _selP.innerHTML = "";
+        Object.keys(listaProyectos).forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = (listaProyectos[k] && listaProyectos[k].nombreProyecto) || k;
+          if (k === idActivo) opt.selected = true;
+          _selP.appendChild(opt);
+        });
+      }
       if (idActivo && listaProyectos[idActivo] && typeof cargarFormulario === "function") {
         cargarFormulario(idActivo);
       }
