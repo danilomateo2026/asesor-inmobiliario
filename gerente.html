@@ -144,7 +144,6 @@
 <button type="button" class="tab-btn" onclick="cambiarTab('postores', this)">👥 Postores Captados</button>
 <button type="button" class="tab-btn" onclick="cambiarTab('equipo', this)">🧑‍💼 Equipo de Asesores</button>
 <button type="button" class="tab-btn" onclick="cambiarTab('analitica', this); renderizarAnaliticaAvanzada();">📈 Analítica Avanzada</button>
-<button type="button" class="tab-btn" onclick="cambiarTab('marca', this); cargarDatosMarcaBlanca();">🎨 Marca Blanca (60s)</button>
 </div>
 <!-- SECCION 1: RECORDATORIOS DE CUOTAS -->
 <div id="tab-cobranzas" class="panel-sec activo">
@@ -230,41 +229,6 @@
 </div>
 
 <!-- SECCION 6: ASISTENTE MARCA BLANCA (60s) -->
-<div id="tab-marca" class="panel-sec">
-  <div class="sec-hdr">
-    <h2>🎨 Asistente Marca Blanca — Configura tu Identidad en 60 Segundos</h2>
-    <button type="button" class="btn-accion" onclick="guardarMarcaBlanca()">💾 Guardar Marca y Aplicar</button>
-  </div>
-  <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:16px;">Personaliza el nombre comercial, logo, WhatsApp oficial y nube Firebase para entregar o usar el sistema listo para vender sin editar código.</p>
-  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; background:rgba(15,23,42,0.65); padding:18px; border-radius:14px; border:1px solid rgba(255,255,255,0.1);">
-    <div>
-      <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:5px; font-weight:700;">👤 Nombre del Asesor o Inmobiliaria</label>
-      <input type="text" id="mb-nombre" placeholder="Ej. Tu Inmobiliaria / Inmobiliaria Sol" style="width:100%; padding:10px; border-radius:9px; border:1px solid #334155; background:#0f172a; color:#fff;">
-    </div>
-    <div>
-      <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:5px; font-weight:700;">🏷️ Cargo o Etiqueta Corta</label>
-      <input type="text" id="mb-cargo" placeholder="Ej. Asesor Inmobiliario" style="width:100%; padding:10px; border-radius:9px; border:1px solid #334155; background:#0f172a; color:#fff;">
-    </div>
-    <div>
-      <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:5px; font-weight:700;">✨ Subtítulo del Portafolio</label>
-      <input type="text" id="mb-subtitulo" placeholder="Ej. Asesor Inmobiliario — Portafolio Oficial" style="width:100%; padding:10px; border-radius:9px; border:1px solid #334155; background:#0f172a; color:#fff;">
-    </div>
-    <div>
-      <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:5px; font-weight:700;">💬 Slogan del Catálogo Público</label>
-      <input type="text" id="mb-slogan" placeholder="Ej. Construye hoy tu mejor inversión." style="width:100%; padding:10px; border-radius:9px; border:1px solid #334155; background:#0f172a; color:#fff;">
-    </div>
-    <div>
-      <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:5px; font-weight:700;">📱 WhatsApp Principal (con código país, ej. 51999888777)</label>
-      <input type="text" id="mb-whatsapp" placeholder="519XXXXXXXX" style="width:100%; padding:10px; border-radius:9px; border:1px solid #334155; background:#0f172a; color:#fff;">
-    </div>
-    <div>
-      <label style="display:block; font-size:0.78rem; color:#cbd5e1; margin-bottom:5px; font-weight:700;">🖼️ Logo Oficial (PNG / JPG)</label>
-      <input type="file" id="mb-logo-file" accept="image/png,image/jpeg,image/webp" onchange="previsualizarLogoMarca(this)" style="width:100%; padding:8px; border-radius:9px; border:1px solid #334155; background:#0f172a; color:#cbd5e1;">
-      <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
-        <img id="mb-logo-preview" src="logo-gerente.png" onerror="this.style.display='none'" style="height:44px; border-radius:8px; background:#fff; padding:4px;">
-        <span id="mb-estado-guardado" style="font-size:0.78rem; color:#38bdf8;"></span>
-      </div>
-    </div>
   </div>
 </div>
 
