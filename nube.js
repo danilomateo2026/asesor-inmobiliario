@@ -29,8 +29,8 @@ const NubeInmobiliaria = (function() {
     const slug = (typeof idActivo !== "undefined" && idActivo) ||
                  (cfg && cfg.id) ||
                  (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID) ||
-                 (cfg.nombreProyecto || "hualianta-1").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") ||
-                 "hualianta-1";
+                 (cfg.nombreProyecto || "proyecto-principal").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") ||
+                 "proyecto-principal";
     return { urlBase, slug, activa: urlBase.startsWith("http") };
   }
 
@@ -108,7 +108,7 @@ const NubeInmobiliaria = (function() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
     try {
       const res = await fetch(url, {
-        method: metodo, keepalive: true,
+        method: metodo,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
