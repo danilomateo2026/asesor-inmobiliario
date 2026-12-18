@@ -4946,3 +4946,45 @@ async function guardarDemoMarcaAsesor() {
   alert("✅ ¡Marca Personal del Asesor guardada! Ya se muestra en tu Catálogo y Vitrina.");
 }
 window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarcaAsesor, 250));
+
+
+(function limpiarProyectosBasuraUnaVez(){
+  const FB = "https://firebaseio.com";
+  const esBasura = (k, obj) => {
+    const nom = String((obj && obj.nombreProyecto) || k || "").toLowerCase();
+    const emp = String((obj && obj.nombreEmpresa) || "").toLowerCase();
+    return /centenario|eucapiltos|eucaliptos/.test(nom) || /centenario|eucapiltos|eucaliptos/.test(String(k).toLowerCase()) || /arcocasas/.test(emp);
+  };
+  try {
+    const lp = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+    let cambio = false;
+    Object.keys(lp).forEach(k => {
+      if (esBasura(k, lp[k]) || (k !== "hualianta-1" && String(lp[k]?.nombreProyecto || "").trim().toLowerCase() === "hualianta 1" && !(lp[k]?.inventarioLotes?.length))) {
+        delete lp[k];
+        cambio = true;
+        fetch(FB + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
+      }
+    });
+    if (cambio) localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(lp));
+  } catch(_) {}
+  fetch(FB + "/inmobiliaria.json?shallow=true&t=" + Date.now()).then(r => r.ok ? r.json() : null).then(keys => {
+    if (!keys || typeof keys !== "object") return;
+    Object.keys(keys).forEach(k => {
+      if (/centenario|eucapiltos|eucaliptos/.test(k.toLowerCase()) || (k !== "hualianta-1" && k.toLowerCase().startsWith("hualianta-1-"))) {
+        fetch(FB + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
+      }
+    });
+    const sel = document.getElementById("sel-proyecto-cfg");
+    if (sel) {
+      Array.from(sel.options).forEach(opt => {
+        if (/centenario|eucapiltos|eucaliptos/.test(opt.textContent.toLowerCase()) || (opt.value !== "hualianta-1" && opt.textContent.trim().toLowerCase() === "hualianta 1")) {
+          opt.remove();
+        }
+      });
+      if (sel.options.length > 0 && typeof cargarFormulario === "function") {
+        idActivo = sel.value;
+        cargarFormulario(idActivo);
+      }
+    }
+  }).catch(()=>{});
+})();
