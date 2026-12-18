@@ -244,14 +244,14 @@
       try {
         const proyAct = (localStorage.getItem("arcocasas_proyecto_activo") || "").trim();
         if (proyAct && !listaSub.some(x => x.id === proyAct)) {
-          listaSub.push({ id: proyAct, nombre: proyAct, carpeta: "proyectos/hualianta-1" });
+          listaSub.push({ id: proyAct, nombre: proyAct, carpeta: "proyectos/proyecto-ejemplo-1" });
         }
         const locP = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
         Object.entries(locP).forEach(([k, v]) => {
           if (v && typeof v === "object") {
             const ex = listaSub.find(x => x.id === k);
             if (ex) ex._localCfg = v;
-            else listaSub.push({ id: k, nombre: v.nombreProyecto || k, carpeta: "proyectos/hualianta-1", _localCfg: v });
+            else listaSub.push({ id: k, nombre: v.nombreProyecto || k, carpeta: "proyectos/proyecto-ejemplo-1", _localCfg: v });
           }
         });
       } catch (_) {}
