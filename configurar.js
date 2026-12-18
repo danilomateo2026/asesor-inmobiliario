@@ -5010,3 +5010,11 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
     }
   }).catch(()=>{});
 })();
+
+document.addEventListener("input", function(e) {
+  if (e.target && e.target.id === "cfg-proyecto") {
+    const s = document.getElementById("sel-proyecto-cfg");
+    const v = e.target.value.trim();
+    if (s && s.selectedOptions[0] && v) s.selectedOptions[0].textContent = v;
+  }
+});
