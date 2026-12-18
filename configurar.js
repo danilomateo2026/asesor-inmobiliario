@@ -3522,6 +3522,28 @@ async function borrarProyectoActual() {
         if (false) {
         }
       }
+      const fbPurga = "https://firebaseio.com";
+      Object.keys(listaProyectos).forEach(k => {
+        const nomP = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
+        const empP = String((listaProyectos[k] && listaProyectos[k].nombreEmpresa) || "").toLowerCase();
+        if (/centenario|eucapiltos|eucaliptos/.test(nomP) || /centenario|eucapiltos|eucaliptos/.test(k.toLowerCase()) || /arcocasas/.test(empP)) {
+          delete listaProyectos[k];
+          fetch(fbPurga + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
+        }
+      });
+      const hKeys = Object.keys(listaProyectos).filter(k => String(listaProyectos[k]?.nombreProyecto || k).trim().toLowerCase() === "hualianta 1");
+      if (hKeys.length > 1) {
+        hKeys.sort((a, b) => (listaProyectos[b]?.inventarioLotes?.length || 0) - (listaProyectos[a]?.inventarioLotes?.length || 0) || (b === "hualianta-1" ? 1 : -1));
+        hKeys.slice(1).forEach(dupK => {
+          delete listaProyectos[dupK];
+          fetch(fbPurga + "/inmobiliaria/" + dupK + ".json", { method: "DELETE" }).catch(()=>{});
+        });
+      }
+      try { localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos)); } catch(_) {}
+      if (!listaProyectos[idActivo] && Object.keys(listaProyectos).length > 0) {
+        idActivo = Object.keys(listaProyectos)[0];
+        window.RUTA_PROYECTO = "proyectos/" + idActivo + "/";
+      }
       const _selP = document.getElementById("sel-proyecto-cfg");
       if (_selP) {
         _selP.innerHTML = "";
