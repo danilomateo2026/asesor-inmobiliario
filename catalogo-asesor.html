@@ -289,7 +289,7 @@
       } catch (e) { return {}; }
     }
 
-    async function fetchConTimeout(url, ms = 2200) {
+    async function fetchConTimeout(url, ms = 6500) {
       const ctrl = new AbortController();
       const id = setTimeout(() => ctrl.abort(), ms);
       try { return await fetch(url, { signal: ctrl.signal }); }
@@ -334,14 +334,14 @@
       try {
         const proyAct = (localStorage.getItem("arcocasas_proyecto_activo") || "").trim();
         if (proyAct && !listaSub.some(x => x.id === proyAct)) {
-          listaSub.push({ id: proyAct, nombre: proyAct, carpeta: "proyectos/hualianta-1" });
+          listaSub.push({ id: proyAct, nombre: proyAct, carpeta: "proyectos/proyecto-ejemplo-1" });
         }
         const locP = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
         Object.entries(locP).forEach(([k, v]) => {
           if (v && typeof v === "object") {
             const ex = listaSub.find(x => x.id === k);
             if (ex) ex._localCfg = v;
-            else listaSub.push({ id: k, nombre: v.nombreProyecto || k, carpeta: "proyectos/hualianta-1", _localCfg: v });
+            else listaSub.push({ id: k, nombre: v.nombreProyecto || k, carpeta: "proyectos/proyecto-ejemplo-1", _localCfg: v });
           }
         });
       } catch (_) {}
@@ -367,14 +367,15 @@
         }
       } catch (_) {}
       const configs = await Promise.all(listaSub.map(async item => {
-        const baseC = item._localCfg ? Object.assign({}, item._localCfg) : await leerConfigTexto(item.carpeta.replace(/\/+$/, "") + "/CONFIGURACION.js");
+        const baseC = item._localCfg ? Object.assign({}, item._localCfg) : {};
         if (fbCat && fbCat.includes("firebaseio.com")) try {
           const [rc, rp] = await Promise.all([
-            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null),
-            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 6500).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 6500).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
           if (rp && typeof rp === "object") { const fp = rp.fondoPc || rp.fondoMovil || ""; if (fp) baseC.imagenTerreno = fp; }
+          if (!baseC.imagenTerreno && Array.isArray(baseC.galeriaFotos) && baseC.galeriaFotos[0]) baseC.imagenTerreno = baseC.galeriaFotos[0];
         } catch (_) {}
         return baseC;
       }));
