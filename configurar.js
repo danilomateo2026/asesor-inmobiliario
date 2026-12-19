@@ -1450,6 +1450,31 @@ document.getElementById("cfg-tamano-letra").value = est.tamanoLetra || "16px";
 document.getElementById("cfg-arch-svg").value = est.archivoPlanoSvg || "plano.svg";
 document.getElementById("cfg-arch-pc").value = est.archivoTerrenoPc || "terreno.jpg";
 document.getElementById("cfg-arch-movil").value = est.archivoTerrenoMovil || "terreno-movil.jpg";
+(async function hidratarFondosCalibrador() {
+  try {
+    let fPc = localStorage.getItem("arcocasas_fondo_pc_" + id) || p.fondoPc || "";
+    let fMv = localStorage.getItem("arcocasas_fondo_movil_" + id) || p.fondoMovil || "";
+    const fbU = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (p.urlFirebase || "")).trim().replace(/\/+$/, "");
+    if ((!fPc || !fMv) && fbU && fbU.includes(".firebaseio.com")) {
+      const ep = await fetch(fbU + "/inmobiliaria/" + id + "/estudio_plano.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (ep && typeof ep === "object") {
+        if (!fPc && ep.fondoPc) { fPc = ep.fondoPc; try { localStorage.setItem("arcocasas_fondo_pc_" + id, fPc); } catch (_) {} }
+        if (!fMv && ep.fondoMovil) { fMv = ep.fondoMovil; try { localStorage.setItem("arcocasas_fondo_movil_" + id, fMv); } catch (_) {} }
+      }
+    }
+    if (fPc && fPc.startsWith("data:")) {
+      urlsLocalesPlanos.pc = fPc;
+      const elPc = document.getElementById("cfg-arch-pc");
+      if (elPc) elPc.value = "✅ Fondo PC optimizado activo";
+    }
+    if (fMv && fMv.startsWith("data:")) {
+      urlsLocalesPlanos.movil = fMv;
+      const elMv = document.getElementById("cfg-arch-movil");
+      if (elMv) elMv.value = "✅ Fondo Móvil optimizado activo";
+    }
+    if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+  } catch (_) {}
+})();
 document.getElementById("cfg-cal-pc").value = est.calibracionPc || "translate(-482px, 116px) rotate(19deg) scale(0.42)";
 document.getElementById("cfg-cal-movil").value = est.calibracionMovil || "translate(-73px, 22px) rotate(16deg) scale(1.75)";
 document.getElementById("cfg-badge-1").value = est.garantia1 || "⚡💧 Servicios Básicos: Luz, Agua, Desagüe y Veredas";
@@ -1753,7 +1778,29 @@ async function cargarArchivoPlano(input, inputTextoId, tipo) {
   if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
     return;
   }
-  const b64 = (typeof comprimirImagenWebHD === "function") ? await comprimirImagenWebHD(file, tipo === "movil" ? 1200 : 1600, 0.85) : await new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(file); });
+  const b64 = await new Promise(res => {
+    const fr = new FileReader();
+    fr.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = tipo === "movil" ? 800 : 1376;
+        const maxH = tipo === "movil" ? 1200 : 768;
+        const esc = Math.min(1, maxW / img.width, maxH / img.height);
+        const w = Math.round(img.width * esc);
+        const h = Math.round(img.height * esc);
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, w, h);
+        res(cv.toDataURL("image/jpeg", 0.88));
+      };
+      img.onerror = () => res(e.target.result);
+      img.src = e.target.result;
+    };
+    fr.readAsDataURL(file);
+  });
   urlsLocalesPlanos[tipo] = b64;
   try { localStorage.setItem("arcocasas_fondo_" + tipo + "_" + pid, b64); } catch (_) {}
   if (typeof listaProyectos !== "undefined" && listaProyectos[pid]) {
