@@ -1638,12 +1638,22 @@ guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFir
     const _fMvReal = urlsLocalesPlanos.movil || localStorage.getItem("arcocasas_fondo_movil_" + idActivo) || proy.fondoMovil || "";
     if (_fPcReal) proy.fondoPc = _fPcReal;
     if (_fMvReal) proy.fondoMovil = _fMvReal;
+    let _svgReal = proy.svgPlano || localStorage.getItem("arcocasas_svg_local_" + idActivo) || "";
+    if (!_svgReal && typeof urlsLocalesPlanos !== "undefined" && urlsLocalesPlanos.svg && urlsLocalesPlanos.svg.startsWith("data:image/svg+xml")) {
+      try { _svgReal = decodeURIComponent(urlsLocalesPlanos.svg.split(",").slice(1).join(",")); } catch (_) {}
+    }
+    const _calPcReal = (document.getElementById("cfg-cal-pc")?.value || (proy.estilos && proy.estilos.calibracionPc) || "").trim();
+    const _calMvReal = (document.getElementById("cfg-cal-movil")?.value || (proy.estilos && proy.estilos.calibracionMovil) || "").trim();
+    if (_svgReal) proy.svgPlano = _svgReal;
+    proy.estilos = proy.estilos || {};
+    if (_calPcReal) proy.estilos.calibracionPc = _calPcReal;
+    if (_calMvReal) proy.estilos.calibracionMovil = _calMvReal;
     await NubeInmobiliaria.subirDatos("estudio_plano", {
       fondoPc: _fPcReal,
       fondoMovil: _fMvReal,
-      svgPlano: proy.svgPlano || "",
-      calibracionPc: (proy.estilos && proy.estilos.calibracionPc) || "",
-      calibracionMovil: (proy.estilos && proy.estilos.calibracionMovil) || "",
+      svgPlano: _svgReal,
+      calibracionPc: _calPcReal,
+      calibracionMovil: _calMvReal,
       lotes: proy.inventarioLotes || []
     }, proy.urlFirebase);
 }
