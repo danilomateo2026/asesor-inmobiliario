@@ -1370,6 +1370,10 @@ const p = listaProyectos[id] || BASE_DEFAULT;
 document.getElementById("cfg-empresa").value = p.nombreEmpresa || "";
 try { const bLocal = JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + id) || "null"); if (bLocal && typeof bLocal === "object") Object.assign(p, bLocal); } catch(e) {}
 document.getElementById("cfg-proyecto").value = p.nombreProyecto || "";
+const _sCfg = document.getElementById("sel-proyecto-cfg");
+if (_sCfg && p.nombreProyecto) {
+  Array.from(_sCfg.options).forEach(o => { if (o.value === id) o.textContent = p.nombreProyecto; });
+}
 setTimeout(() => {
   try {
     const domSnap = JSON.parse(localStorage.getItem("arcocasas_dom_avanzada_" + id) || "null");
