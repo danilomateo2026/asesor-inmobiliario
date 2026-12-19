@@ -195,6 +195,7 @@ async function iniciarMapaYDatos() {
     if (elEmp && CFG.nombreEmpresa) elEmp.innerText = CFG.nombreEmpresa.toUpperCase();
     const elProy = document.getElementById("hdr-proyecto") || document.querySelector(".hdr-proy");
     if (elProy && CFG.nombreProyecto) elProy.innerHTML = CFG.nombreProyecto + (typeof sesionAsesor !== "undefined" && sesionAsesor?.nombre ? ` — Asesor: ${sesionAsesor.nombre}` : "");
+    if (typeof hidratarEstudioPlanoAsesor === "function" && typeof obtenerIdProyAsesor === "function") await hidratarEstudioPlanoAsesor(obtenerIdProyAsesor());
     if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor();
 
     const svgVivo = (CFG.svgPlano && CFG.svgPlano.includes("<svg")) ? CFG.svgPlano : "";
