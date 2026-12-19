@@ -1629,22 +1629,7 @@ function procesarFotoAsesor(input) {
 
 window.addEventListener("resize", function(){ if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor(); });
 
-function renderizarGarantiasHeader() {
-  const ley = document.querySelector(".leyenda-asesor");
-  if (!ley) return;
-  let box = document.getElementById("chips-garantias-hdr");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "chips-garantias-hdr";
-    box.style.cssText = "display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:6px;";
-    ley.appendChild(box);
-  }
-  const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
-  const gList = [est.garantia1, est.garantia2, est.garantia3, CFG.garantia1, CFG.garantia2, CFG.garantia3]
-    .map(x => String(x || "").trim())
-    .filter((v, i, a) => v && a.indexOf(v) === i);
-  box.innerHTML = gList.map(g => `<span style="background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:99px;font-size:0.71rem;font-weight:800;white-space:nowrap;">🛡️ ${g}</span>`).join("");
-}
+function renderizarGarantiasHeader() { const box = document.getElementById("hdr-garantias"); if (box) { box.innerHTML = ""; box.style.display = "none"; } }
 
 /* === VENTANA AZUL ORIGINAL DEL CLIENTE (TRASPLANTE OFICIAL MATRIZ) === */
 (function() {
