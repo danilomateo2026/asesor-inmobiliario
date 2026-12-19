@@ -1634,9 +1634,13 @@ guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFir
       mostrarFiltros: Boolean(proy.estilos && proy.estilos.mostrarFiltros),
       publicado: true
     }, proy.urlFirebase);
+    const _fPcReal = urlsLocalesPlanos.pc || localStorage.getItem("arcocasas_fondo_pc_" + idActivo) || proy.fondoPc || "";
+    const _fMvReal = urlsLocalesPlanos.movil || localStorage.getItem("arcocasas_fondo_movil_" + idActivo) || proy.fondoMovil || "";
+    if (_fPcReal) proy.fondoPc = _fPcReal;
+    if (_fMvReal) proy.fondoMovil = _fMvReal;
     await NubeInmobiliaria.subirDatos("estudio_plano", {
-      fondoPc: proy.fondoPc || "",
-      fondoMovil: proy.fondoMovil || "",
+      fondoPc: _fPcReal,
+      fondoMovil: _fMvReal,
       svgPlano: proy.svgPlano || "",
       calibracionPc: (proy.estilos && proy.estilos.calibracionPc) || "",
       calibracionMovil: (proy.estilos && proy.estilos.calibracionMovil) || "",
@@ -4827,7 +4831,7 @@ window.generarPinSeguroCfg = function(id, len) {
             if (Array.isArray(d.pistas) && typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.splice(0, ESTUDIO_PISTAS.length, ...d.pistas);
             if (Array.isArray(d.mobiliario) && typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length, ...d.mobiliario);
             if (proy && d.fondoPc) { proy.fondoPc = d.fondoPc; urlsLocalesPlanos.pc = d.fondoPc; try { localStorage.setItem("arcocasas_fondo_pc_" + slug, d.fondoPc); } catch(_) {} }
-            if (proy && d.fondoMovil) { proy.fondoMovil = d.fondoMovil; urlsLocalesPlanos.movil = d.fondoMovil; try { localStorage.setItem("arcocasas_fondo_movil_" + slug, d.fondoMovil); } catch(_) {} }
+            if (proy && d.fondoMovil && !urlsLocalesPlanos.movil && !localStorage.getItem("arcocasas_fondo_movil_" + slug)) { proy.fondoMovil = d.fondoMovil; urlsLocalesPlanos.movil = d.fondoMovil; try { localStorage.setItem("arcocasas_fondo_movil_" + slug, d.fondoMovil); } catch(_) {} }
             if (proy && d.svgPlano) {
               proy.svgPlano = d.svgPlano;
               urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(d.svgPlano); try { localStorage.setItem("arcocasas_svg_local_" + slug, d.svgPlano); } catch(_) {}
