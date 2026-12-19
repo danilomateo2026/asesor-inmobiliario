@@ -4812,7 +4812,11 @@ window.generarPinSeguroCfg = function(id, len) {
             calles: typeof ESTUDIO_CALLES !== "undefined" ? ESTUDIO_CALLES : [],
             pistas: typeof ESTUDIO_PISTAS !== "undefined" ? ESTUDIO_PISTAS : [],
             mobiliario: typeof ESTUDIO_MOBILIARIO !== "undefined" ? ESTUDIO_MOBILIARIO : [],
-            svgPlano: (proy.svgPlano && proy.svgPlano.length < 800000) ? proy.svgPlano : "", fondoPc: ((proy.fondoPc || urlsLocalesPlanos.pc || "").length < 900000) ? (proy.fondoPc || urlsLocalesPlanos.pc || "") : "", fondoMovil: ((proy.fondoMovil || urlsLocalesPlanos.movil || "").length < 900000) ? (proy.fondoMovil || urlsLocalesPlanos.movil || "") : "",
+            svgPlano: (proy.svgPlano && proy.svgPlano.length < 800000) ? proy.svgPlano : "",
+            fondoPc: ((urlsLocalesPlanos.pc || proy.fondoPc || "").length < 900000) ? (urlsLocalesPlanos.pc || proy.fondoPc || "") : "",
+            fondoMovil: ((urlsLocalesPlanos.movil || proy.fondoMovil || "").length < 900000) ? (urlsLocalesPlanos.movil || proy.fondoMovil || "") : "",
+            calibracionPc: (document.getElementById("cfg-cal-pc")?.value || (proy.estilos && proy.estilos.calibracionPc) || "").trim(),
+            calibracionMovil: (document.getElementById("cfg-cal-movil")?.value || (proy.estilos && proy.estilos.calibracionMovil) || "").trim(),
             actualizado: Date.now()
           }, proy.urlFirebase);
         }
