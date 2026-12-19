@@ -257,9 +257,9 @@ async function hidratarEstudioPlanoAsesor(pidAs) {
       CFG.estilos = CFG.estilos || {};
       if (ep.calibracionPc) { CFG.calibracionPc = ep.calibracionPc; CFG.estilos.calibracionPc = ep.calibracionPc; }
       if (ep.calibracionMovil) { CFG.calibracionMovil = ep.calibracionMovil; CFG.estilos.calibracionMovil = ep.calibracionMovil; }
-      if (ep.fondoPc) CFG.fondoPc = ep.fondoPc;
-      if (ep.fondoMovil) CFG.fondoMovil = ep.fondoMovil;
-      if (ep.svgPlano && !CFG.svgPlano) CFG.svgPlano = ep.svgPlano;
+      if (ep.fondoPc) { CFG.fondoPc = ep.fondoPc; try { localStorage.setItem("arcocasas_fondo_pc_" + pidAs, ep.fondoPc); } catch(_) {} }
+      if (ep.fondoMovil) { CFG.fondoMovil = ep.fondoMovil; try { localStorage.setItem("arcocasas_fondo_movil_" + pidAs, ep.fondoMovil); } catch(_) {} }
+      if (ep.svgPlano) CFG.svgPlano = ep.svgPlano;
       aplicarCalibracionAsesor();
     }
   } catch (_) {}
@@ -274,7 +274,7 @@ function aplicarCalibracionAsesor() {
   if (!caja) return;
   const pidAs = obtenerIdProyAsesor();
   const nomMvCheck = (est.archivoTerrenoMovil || "").trim();
-  const srcMvCheck = localStorage.getItem("arcocasas_fondo_movil_" + pidAs) || CFG.fondoMovil || ((nomMvCheck && nomMvCheck !== "terreno-movil.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomMvCheck) : "");
+  const srcMvCheck = CFG.fondoMovil || localStorage.getItem("arcocasas_fondo_movil_" + pidAs) || ((nomMvCheck && nomMvCheck !== "terreno-movil.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomMvCheck) : "");
   if (esMovil() && srcMvCheck) {
     if (lienzo) { lienzo.style.width = "800px"; lienzo.style.height = "1200px"; }
     if (caja) { caja.style.width = "800px"; caja.style.height = "1200px"; }
@@ -286,7 +286,7 @@ function aplicarCalibracionAsesor() {
     if (caja) { caja.style.width = "1376px"; caja.style.height = "768px"; }
     if (lienzo) { lienzo.style.width = "1376px"; lienzo.style.height = "768px"; }
     const nomPc = (est.archivoTerrenoPc || "").trim();
-    const srcPc = localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || CFG.fondoPc || ((nomPc && nomPc !== "terreno.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomPc) : "");
+    const srcPc = CFG.fondoPc || localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || ((nomPc && nomPc !== "terreno.jpg" && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomPc) : "");
     if (imgPc) { if (srcPc) { imgPc.style.display = "block"; imgPc.src = srcPc; imgPc.onerror = () => { imgPc.style.display = "none"; }; } else { imgPc.style.display = "none"; imgPc.removeAttribute("src"); } }
     if (imgMov) imgMov.style.display = "none";
     caja.style.transform = est.calibracionPc || est.transformPc || CFG.calibracionPc || CFG.transformPc || "translate(0px, 0px) rotate(0deg) scale(1)";
@@ -1623,3 +1623,5 @@ function procesarFotoAsesor(input) {
 })();
 
 (function(){ function ajV(){ const h=document.querySelector("header"), v=document.getElementById("visor"); if(h&&v) v.style.top=h.offsetHeight+"px"; } window.addEventListener("DOMContentLoaded", ajV); window.addEventListener("resize", ajV); setTimeout(ajV, 350); })();
+
+window.addEventListener("resize", function(){ if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor(); });
