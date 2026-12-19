@@ -1477,9 +1477,10 @@ document.getElementById("cfg-arch-movil").value = est.archivoTerrenoMovil || "te
 })();
 document.getElementById("cfg-cal-pc").value = est.calibracionPc || "translate(-482px, 116px) rotate(19deg) scale(0.42)";
 document.getElementById("cfg-cal-movil").value = est.calibracionMovil || "translate(-73px, 22px) rotate(16deg) scale(1.75)";
-document.getElementById("cfg-badge-1").value = est.garantia1 || "⚡💧 Servicios Básicos: Luz, Agua, Desagüe y Veredas";
-document.getElementById("cfg-badge-2").value = est.garantia2 || "📜 Inscrito en SUNARP";
-document.getElementById("cfg-badge-3").value = est.garantia3 || "🏘️ Habilitación Urbana";
+const _esMarcaContam = v => !v || /Danilo Mateo|Asesor Inmobiliario|Portafolio Oficial/i.test(String(v));
+  document.getElementById("cfg-badge-1").value = !_esMarcaContam(est.garantia1) ? est.garantia1 : "⚡💧 Servicios Básicos: Luz, Agua, Desagüe y Veredas";
+document.getElementById("cfg-badge-2").value = !_esMarcaContam(est.garantia2) ? est.garantia2 : "📜 Inscrito en SUNARP";
+document.getElementById("cfg-badge-3").value = !_esMarcaContam(est.garantia3) ? est.garantia3 : "🏘️ Habilitación Urbana";
 const blqCfg = leerJSONStorage("arcocasas_bloqueos_" + id, {});
 const exCfg = JSON.parse(localStorage.getItem("arcocasas_excel_" + id) || "null");
 if (Array.isArray(exCfg) && exCfg.length > 0) {
