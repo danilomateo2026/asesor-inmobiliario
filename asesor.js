@@ -1644,3 +1644,43 @@ function renderizarGarantiasHeader() {
     .filter((v, i, a) => v && a.indexOf(v) === i);
   box.innerHTML = gList.map(g => `<span style="background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:99px;font-size:0.71rem;font-weight:800;white-space:nowrap;">🛡️ ${g}</span>`).join("");
 }
+
+(function activarTemaAzulYGarantiasCliente() {
+  const esCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
+  const pintar = () => {
+    const ley = document.querySelector(".leyenda-asesor");
+    if (ley && typeof CFG !== "undefined") {
+      let box = document.getElementById("chips-garantias-hdr");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "chips-garantias-hdr";
+        box.style.cssText = "display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:6px;";
+        ley.appendChild(box);
+      }
+      const est = CFG.estilos || {};
+      const gList = [est.garantia1, est.garantia2, est.garantia3, CFG.garantia1, CFG.garantia2, CFG.garantia3]
+        .map(x => String(x || "").trim())
+        .filter((v, i, a) => v && a.indexOf(v) === i);
+      if (gList.length) {
+        box.innerHTML = gList.map(g => `<span style="background:rgba(14,165,233,0.18);border:1px solid rgba(56,189,248,0.5);color:#bae6fd;padding:4px 9px;border-radius:99px;font-size:0.71rem;font-weight:800;white-space:nowrap;">🛡️ ${g}</span>`).join("");
+      }
+    }
+    if (esCli && !document.getElementById("css-tema-azul-cli")) {
+      const st = document.createElement("style");
+      st.id = "css-tema-azul-cli";
+      st.textContent = `
+        #panel-excel { background: linear-gradient(160deg, #0c4a6e 0%, #0f172a 58%, #070d19 100%) !important; color: #f8fafc !important; border: 1.5px solid rgba(56,189,248,0.65) !important; border-radius: 18px !important; box-shadow: 0 24px 60px rgba(2,132,199,0.45) !important; }
+        #panel-excel .tabla-excel, #panel-excel tr, #panel-excel td { background: transparent !important; color: #e2e8f0 !important; border-color: rgba(56,189,248,0.2) !important; }
+        #panel-excel .celda-lbl { color: #bae6fd !important; font-weight: 800 !important; }
+        #panel-excel .celda-val, #panel-excel .celda-destacada { color: #ffffff !important; font-weight: 900 !important; }
+        #panel-excel .celda-letras { background: rgba(2,132,199,0.22) !important; color: #7dd3fc !important; border-radius: 8px !important; }
+        #panel-excel input, #panel-excel select { background: #0f172a !important; color: #ffffff !important; border: 1px solid #38bdf8 !important; border-radius: 8px !important; }
+      `;
+      document.head.appendChild(st);
+    }
+  };
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", pintar);
+  else pintar();
+  setTimeout(pintar, 900);
+  setTimeout(pintar, 2200);
+})();

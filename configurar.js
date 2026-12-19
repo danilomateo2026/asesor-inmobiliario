@@ -1632,6 +1632,10 @@ guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFir
       numeroWhatsapp: proy.numeroWhatsapp,
       enlaceGoogleMaps: proy.enlaceGoogleMaps,
       mostrarFiltros: Boolean(proy.estilos && proy.estilos.mostrarFiltros),
+      estilos: proy.estilos || {},
+      garantia1: (proy.estilos && proy.estilos.garantia1) || "",
+      garantia2: (proy.estilos && proy.estilos.garantia2) || "",
+      garantia3: (proy.estilos && proy.estilos.garantia3) || "",
       publicado: true
     }, proy.urlFirebase);
     const _fPcReal = urlsLocalesPlanos.pc || localStorage.getItem("arcocasas_fondo_pc_" + idActivo) || proy.fondoPc || "";
