@@ -245,7 +245,26 @@ async function iniciarMapaYDatos() {
   configurarEventosCotizador();
 }
 
+async function hidratarEstudioPlanoAsesor(pidAs) {
+  if (window._epHidratadoAsesor === pidAs) return;
+  window._epHidratadoAsesor = pidAs;
+  const fbU = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (CFG && CFG.urlFirebase ? CFG.urlFirebase : "")).trim().replace(/\/+$/, "");
+  if (!fbU || !fbU.includes(".firebaseio.com")) return;
+  try {
+    const ep = await fetch(`${fbU}/inmobiliaria/${pidAs}/estudio_plano.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (ep && typeof ep === "object") {
+      CFG.estilos = CFG.estilos || {};
+      if (ep.calibracionPc) { CFG.calibracionPc = ep.calibracionPc; CFG.estilos.calibracionPc = ep.calibracionPc; }
+      if (ep.calibracionMovil) { CFG.calibracionMovil = ep.calibracionMovil; CFG.estilos.calibracionMovil = ep.calibracionMovil; }
+      if (ep.fondoPc) CFG.fondoPc = ep.fondoPc;
+      if (ep.fondoMovil) CFG.fondoMovil = ep.fondoMovil;
+      if (ep.svgPlano && !CFG.svgPlano) CFG.svgPlano = ep.svgPlano;
+      aplicarCalibracionAsesor();
+    }
+  } catch (_) {}
+}
 function aplicarCalibracionAsesor() {
+  if (typeof obtenerIdProyAsesor === "function") hidratarEstudioPlanoAsesor(obtenerIdProyAsesor());
   const est = (CFG && CFG.estilos) || {};
   const caja = document.getElementById("caja-mapa");
   const lienzo = document.getElementById("lienzo-rigido");
