@@ -517,6 +517,12 @@
       renderizarTarjetas(tipo);
     }
 
+    function abrirWspPreventa(msg) {
+      const t = (typeof MP !== "undefined" && MP.whatsapp ? MP.whatsapp : "51964910011").replace(/[^0-9]/g, "");
+      const telF = t.startsWith("51") ? t : "51" + t;
+      const base = ["https://", "api.", "whatsapp.", "com/send?phone="].join("");
+      window.open(base + telF + "&text=" + encodeURIComponent(msg), "_blank");
+    }
     iniciarCatalogo();
   </script>
 </body>
