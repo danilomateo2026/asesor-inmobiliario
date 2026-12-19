@@ -230,7 +230,7 @@
       const textoAvance = agotado
         ? ("100% vendido (" + lotes.length + " de " + lotes.length + ")")
         : (pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")");
-      const imgRaw = cfg.imagenTerreno || cfg.fondoPc || cfg.fondoMovil || "";
+      const _gal0 = (Array.isArray(cfg.galeriaFotos) && cfg.galeriaFotos[0]) ? cfg.galeriaFotos[0] : ""; const _locBg = localStorage.getItem("arcocasas_fondo_pc_" + item.id) || localStorage.getItem("arcocasas_fondo_movil_" + item.id) || ""; const imgRaw = cfg.imagenTerreno || cfg.fondoPc || cfg.fondoMovil || _locBg || _gal0 || "";
       const imgSrc = (imgRaw && (imgRaw.startsWith("data:") || imgRaw.startsWith("http"))) ? imgRaw : (imgRaw ? (ruta + imgRaw) : "fondo-portada.jpg");
       return {
         dispCount: disp.length,
@@ -240,13 +240,6 @@
     }
 
     async function iniciarCatalogo() {
-      try {
-        const snap = JSON.parse(localStorage.getItem("proptech_catalogo_cache_v1") || "null");
-        if (snap && Array.isArray(snap.htmls) && snap.htmls.length) {
-          tarjetasCargadas.splice(0, tarjetasCargadas.length, ...snap.htmls);
-          renderizarTarjetas("TODOS");
-        }
-      } catch (_) {}
       let telDefecto = telParam || "51900000000";
       try {
         const proyAct = (localStorage.getItem("arcocasas_proyecto_activo") || "").trim();
@@ -265,7 +258,7 @@
       let fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").trim().replace(/\/+$/, "");
       if (!fbCat || fbCat === "") fbCat = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
       try {
-        const rMp = await fetchConTimeout(fbCat + "/inmobiliaria/marca_personal.json?t=" + Date.now(), 2200).then(r => r.ok ? r.json() : null).catch(() => null);
+        const rMp = await fetchConTimeout(fbCat + "/inmobiliaria/marca_personal.json?t=" + Date.now(), 6500).then(r => r.ok ? r.json() : null).catch(() => null);
         if (rMp && typeof rMp === "object") {
           if (rMp.nombreAsesor) { MP.nombreAsesor = rMp.nombreAsesor; const elPn = document.getElementById("perfil-nombre"); if (elPn && !asesorParam) elPn.innerText = rMp.nombreAsesor; }
           if (rMp.subtituloAsesor) { MP.subtituloAsesor = rMp.subtituloAsesor; const elPs = document.getElementById("perfil-sub"); if (elPs && !asesorParam) elPs.innerText = rMp.subtituloAsesor; }
@@ -353,6 +346,10 @@
         });
         document.getElementById("stat-proys").innerText = listaSub.length;
         document.getElementById("stat-disp").innerText = totalDispGlobal;
+        if (!asesorParam && reales.length > 0 && reales[0].cfg && reales[0].cfg.nombreEmpresa) {
+          const elPn = document.getElementById("perfil-nombre");
+          if (elPn && (elPn.innerText.trim() === "Tu Inmobiliaria" || elPn.innerText.trim() === "")) elPn.innerText = reales[0].cfg.nombreEmpresa;
+        }
         const tGen = String(telDefecto).replace(/[^0-9]/g, "");
         const tGenF = tGen.startsWith("51") ? tGen : "51" + tGen;
         document.getElementById("btn-wsp-general").href = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + tGenF + "&text=" + encodeURIComponent("Hola, vi su portafolio inmobiliario y quisiera asesoría personalizada.");
@@ -419,9 +416,6 @@
         } catch (_) { return baseLotes; }
       }));
       pintarTodo(lotesActualizados);
-      try {
-        localStorage.setItem("proptech_catalogo_cache_v1", JSON.stringify({ ts: Date.now(), htmls: tarjetasCargadas.slice(0, 12) }));
-      } catch (_) {}
     }
 
     function renderizarTarjetas(filtro) {
