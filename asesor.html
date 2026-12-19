@@ -98,6 +98,119 @@
     .lote.disp:hover, .lote.disp.seleccionado { fill-opacity: 0.78 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
     .lote.sep:hover, .lote.sep.seleccionado   { fill-opacity: 0.80 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
     .lote.vend:hover, .lote.vend.seleccionado { fill-opacity: 0.78 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
+  
+/* === UI ORIGINAL CLIENTE === */
+.cintillo-beneficios { position: fixed; top: 64px; left: 0; right: 0; z-index: 950; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.25); display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 7px 16px; pointer-events: none; }
+    .cintillo-badge { background: linear-gradient(135deg, rgba(15,23,42,0.9), rgba(3,105,161,0.75)); border: 1px solid rgba(125, 211, 252, 0.45); padding: 4px 12px; border-radius: 999px; color: #f0f9ff; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
+    #visor { position: fixed; inset: 0; background: radial-gradient(circle at center, #162035 0%, var(--col-fondo) 100%); overflow: hidden; cursor: grab; }
+    #visor.arrastrando { cursor: grabbing; }
+    #panzoom-layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+    #lienzo-terreno { position: relative; width: 1376px; height: 768px; overflow: hidden; border-radius: 0; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(125, 211, 252, 0.25); background: #0b1221; }
+    #img-terreno { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    #caja-mapa { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: center center; pointer-events: none; }
+    #caja-mapa svg { width: 100%; height: 100%; overflow: visible; }
+    #Capa_Fondo path, #Capa_Fondo line, #Capa_Fondo rect, #Capa_Fondo polyline, #Capa_Fondo polygon { stroke: rgba(255, 255, 255, 0.85) !important; stroke-width: 2px !important; }
+    #caja-mapa text, #grupo-etiquetas, #grupo-etiquetas path, #grupo-etiquetas text { pointer-events: none !important; fill: #ffffff !important; stroke: #000000 !important; stroke-width: 2.5px !important; stroke-linejoin: round !important; paint-order: stroke fill !important; font-weight: 800; }
+    .lote { cursor: pointer; pointer-events: all !important; transition: fill-opacity 0.16s ease, filter 0.16s ease, stroke-width 0.16s ease; stroke-width: 2.5px !important; stroke-linejoin: round; }
+    .disp { fill: var(--col-disp, #4ade80) !important; fill-opacity: 0.44 !important; stroke: var(--col-disp, #4ade80) !important; color: var(--col-disp, #4ade80); }
+    .sep  { fill: var(--col-sep, #facc15) !important; fill-opacity: 0.48 !important; stroke: var(--col-sep, #facc15) !important; color: var(--col-sep, #facc15); }
+    .vend { fill: var(--col-vend, #fb7185) !important; fill-opacity: 0.44 !important; stroke: var(--col-vend, #fb7185) !important; color: var(--col-vend, #fb7185); }
+    .lote.disp:hover, .lote.disp.seleccionado { fill-opacity: 0.78 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
+    .lote.sep:hover, .lote.sep.seleccionado   { fill-opacity: 0.80 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
+    .lote.vend:hover, .lote.vend.seleccionado { fill-opacity: 0.78 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
+    .controles-zoom { position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 8px; z-index: 980; }
+    .btn-zoom { width: 44px; height: 44px; border-radius: 12px; background: rgba(11, 18, 33, 0.85); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.35); font-size: 1.25rem; font-weight: 800; cursor: pointer; }
+    .hud-ayuda { position: fixed; bottom: 22px; left: 22px; background: rgba(11, 18, 33, 0.82); border: 1px solid rgba(125, 211, 252, 0.28); color: #bae6fd; padding: 8px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; display: flex; align-items: center; gap: 8px; z-index: 950; pointer-events: none; }
+    .punto-gps { width: 8px; height: 8px; background: #38bdf8; border-radius: 50%; }
+    #tarjeta { position: fixed; top: 114px; right: 20px; width: 360px; max-width: calc(100vw - 32px); max-height: calc(100vh - 134px); background: linear-gradient(155deg, #f0f9ff 0%, #bae6fd 100%); color: #082f49; border: 2px solid #7dd3fc; border-radius: 20px; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65); display: none; z-index: 1005; overflow: hidden; }
+    .tarjeta-scroll { max-height: calc(100vh - 134px); overflow-y: auto; padding: 20px 22px 24px; touch-action: pan-y; }
+    .cerrar { position: absolute; top: 12px; right: 14px; background: rgba(8, 47, 73, 0.12); border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 1rem; font-weight: 900; color: #082f49; cursor: pointer; z-index: 10; }
+    .tarjeta-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; padding-right: 26px; border-bottom: 1px solid rgba(12, 74, 110, 0.15); }
+    .tarjeta-empresa { font-size: 0.72rem; font-weight: 800; color: var(--col-primario); text-transform: uppercase; }
+    .tarjeta-proyecto { font-size: 0.95rem; font-weight: 800; color: #0369a1; }
+    .tarjeta-logo { height: 48px; width: auto; object-fit: contain; border-radius: 8px; background: #fff; padding: 3px; }
+    #t-titulo { margin: 0 0 6px 0; font-size: 1.45rem; color: #082f49; font-weight: 900; }
+    #t-estado { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.74rem; font-weight: 900; margin-bottom: 12px; text-transform: uppercase; }
+    .badge-asesor-asignado { display: none; background: #ffffff; border: 1px solid #7dd3fc; color: #0369a1; font-size: 0.76rem; font-weight: 800; padding: 6px 10px; border-radius: 9px; margin-bottom: 10px; text-align: center; }
+    .fila { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(12, 74, 110, 0.15); font-size: 0.92rem; }
+    .fila strong { color: #082f49; font-weight: 800; }
+    #t-precio { font-size: 1.15rem; color: var(--col-primario); }
+    .btn-wsp, .btn-maps, .btn-verde { display: block; width: 100%; text-align: center; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 0.92rem; margin-top: 10px; color: #ffffff; }
+    .btn-wsp { background: linear-gradient(135deg, #22c55e, #15803d); margin-top: 14px; }
+    .btn-maps { background: linear-gradient(135deg, #0284c7, #1e3a8a); }
+    .btn-verde { background: linear-gradient(135deg, #16a34a, #065f46); font-size: 0.88rem; }
+    #promo { margin-top: 14px; padding: 13px; background: #ffffff; border: 2px dashed var(--col-primario); border-radius: 12px; display: none; color: #0f172a; font-size: 0.84rem; }
+    .promo-titulo { font-size: 0.8rem; font-weight: 900; color: #dc2626; text-transform: uppercase; margin-bottom: 6px; }
+    .promo-lista { margin: 0; padding-left: 18px; line-height: 1.45; font-weight: 600; }
+    .hdr-nav-top { display: flex; align-items: center; gap: 8px; }
+    .btn-hdr-pill { text-decoration: none; padding: 6px 11px; border-radius: 9px; font-size: 0.75rem; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: transform 0.15s ease, filter 0.15s ease; }
+    .btn-hdr-pill:active { transform: scale(0.97); }
+    .btn-hdr-cat { background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.42); color: #7dd3fc; }
+    .btn-hdr-fotos { background: rgba(16,185,129,0.16); border: 1px solid rgba(52,211,153,0.45); color: #6ee7b7; }
+    @media (max-width: 768px) {
+      header { display: flex; flex-direction: column; padding: 8px 12px 9px; height: auto; gap: 6px; background: rgba(9, 15, 28, 0.95); }
+      .hdr-nav-top { order: 1; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: center; }
+      .hdr-nav-top .btn-hdr-pill { justify-content: center; width: 100%; padding: 7px 6px; font-size: 0.72rem; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+      #btn-volver-catalogo { grid-column: span 2; }
+    }
+    body.modo-kiosco .cintillo-beneficios, body.modo-kiosco .barra-filtros { display: none !important; }
+    @media (max-width: 768px) {
+      .marca-header { order: 2; }
+      .leyenda { order: 3; }
+      .btn-hdr-pill { padding: 5px 10px; font-size: 0.72rem; border-radius: 8px; }
+      .marca-header { width: 100%; gap: 10px; padding: 5px 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; }
+      .marca-header img { height: 36px; width: 36px; flex-shrink: 0; border-radius: 8px; }
+      .marca-empresa { font-size: 0.64rem; letter-spacing: 0.5px; line-height: 1.15; }
+      .marca-proyecto { font-size: 0.94rem; line-height: 1.2; display: block; }
+      .leyenda { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding-top: 2px; border-top: none; }
+      .leyenda span { justify-content: center; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 4px 2px; font-size: 0.64rem; gap: 3px; white-space: nowrap; }
+      .dot-neon { width: 8px; height: 8px; flex-shrink: 0; }
+      .cintillo-beneficios { top: 124px; padding: 4px 8px; gap: 4px 5px; }
+      .cintillo-badge { font-size: 0.62rem; padding: 2px 7px; }
+      .hud-ayuda { bottom: 14px; left: 12px; font-size: 0.68rem; padding: 6px 10px; }
+      .controles-zoom { bottom: 14px; right: 12px; }
+      .btn-zoom { width: 40px; height: 40px; }
+      body.tarjeta-abierta .hud-ayuda { display: none; }
+      body.tarjeta-abierta .controles-zoom { bottom: calc(44vh + 10px); }
+      #tarjeta { top: auto; bottom: 0; left: 0; right: 0; width: 100vw; max-width: 100vw; height: 48vh; max-height: 82vh; border-radius: 24px 24px 0 0; border-bottom: none; transition: height 0.25s ease; }
+      #tarjeta.sheet-expandida { height: 76vh; }
+      .sheet-handle { display: flex !important; justify-content: center; padding: 8px 0 2px; cursor: grab; touch-action: none; }
+      .sheet-handle span { width: 42px; height: 5px; border-radius: 99px; background: rgba(8, 47, 73, 0.28); }
+      .tarjeta-scroll { max-height: calc(100% - 16px); padding: 8px 18px 30px; }
+    }
+    .btn-staff { background: rgba(255,255,255,0.08); border: 1px solid rgba(125,211,252,0.28); color: #94a3b8; width: 32px; height: 32px; border-radius: 9px; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+    .btn-staff:hover { background: var(--col-primario); color: #fff; }
+    .menu-staff { position: fixed; top: 68px; left: 16px; background: rgba(11,18,33,0.96); backdrop-filter: blur(14px); border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 8px; display: none; flex-direction: column; gap: 6px; z-index: 1200; box-shadow: 0 14px 32px rgba(0,0,0,0.65); min-width: 210px; }
+    .menu-staff.abierto { display: flex; }
+    .menu-staff a { text-decoration: none; color: #f0f9ff; font-size: 0.82rem; font-weight: 800; padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 8px; }
+    .menu-staff a:hover { background: var(--col-primario); }
+
+    .barra-filtros { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 945; background: rgba(11, 18, 33, 0.9); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 7px 12px; display: none; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55); max-width: calc(100vw - 24px); }
+    .barra-filtros select { background: #1e293b; color: #f8fafc; border: 1px solid rgba(125, 211, 252, 0.35); border-radius: 8px; padding: 6px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer; outline: none; }
+    .btn-limpiar-filtro { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 8px; padding: 6px 9px; font-size: 0.74rem; font-weight: 800; cursor: pointer; display: none; }
+    .badge-coinciden { font-size: 0.74rem; font-weight: 800; color: #38bdf8; white-space: nowrap; padding: 0 4px; }
+    .lote.atenuado { fill-opacity: 0.12 !important; stroke-opacity: 0.25 !important; filter: grayscale(0.8); }
+    @media (max-width: 768px) { .barra-filtros { top: 156px; padding: 6px 8px; gap: 5px; } .barra-filtros select { font-size: 0.7rem; padding: 5px 6px; } body.tarjeta-abierta .barra-filtros { display: none !important; } }
+    .cotiz-box { margin-top:10px; padding:12px; border-radius:12px;
+      background:#f8fafc; border:1px solid #cbd5e1; }
+    .cotiz-tit { font-size:0.82rem; font-weight:900; color:#0f172a;
+      margin-bottom:8px; display:flex; justify-content:space-between; }
+    .cotiz-row { margin-bottom:8px; font-size:0.78rem; color:#334155; }
+    .cotiz-row input[type=range] { width:100%; accent-color:#0284c7; }
+    .cotiz-meses { display:flex; gap:5px; margin-top:4px; }
+    .btn-mes { flex:1; padding:5px 0; border-radius:8px; font-size:0.76rem;
+      border:1px solid #cbd5e1; background:#fff; font-weight:800;
+      cursor:pointer; color:#334155; }
+    .btn-mes.activo { background:#0284c7; color:#fff; border-color:#0284c7; }
+    .cotiz-res { background:#e0f2fe; border-radius:10px; padding:8px 10px;
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:6px; color:#0369a1; font-size:0.8rem; }
+    .cotiz-res strong { font-size:1.02rem; color:#0c4a6e; }
+  
+.cintillo-beneficios { display: none; }
+body.modo-cliente .cintillo-beneficios { display: flex !important; }
+body.modo-cliente #panel-excel { display: none !important; }
+
   </style>
   <script src="MARCA_ASESOR.js?v=230"></script>
   <script>
@@ -132,6 +245,11 @@
       <button type="button" class="btn-nav btn-nav-salir" onclick="localStorage.removeItem('arcocasas_sesion_asesor'); location.reload();">Salir</button>
     </div>
   </header>
+  <div class="cintillo-beneficios">
+    <span id="badge-1" class="cintillo-badge">⚡💧 Servicios Básicos: Luz, Agua, Desagüe y Veredas</span>
+    <span id="badge-2" class="cintillo-badge">📜 Inscrito en SUNARP</span>
+    <span id="badge-3" class="cintillo-badge">🏘️ Habilitación Urbana</span>
+  </div>
 
   <main id="visor">
     <div id="panzoom-area">
@@ -146,6 +264,65 @@
       <button type="button" class="btn-zoom" id="zoom-out">−</button>
       <button type="button" class="btn-zoom" id="zoom-reset">⌀</button>
     </div>
+  
+  <div id="tarjeta">
+    <div id="sheet-handle" class="sheet-handle" style="display:none;"><span></span></div>
+    <button class="cerrar" onclick="cerrarTarjeta()">✕</button>
+    <div class="tarjeta-scroll">
+      <div class="tarjeta-cabecera">
+        <div><div id="t-empresa" class="tarjeta-empresa">Inmobiliaria</div><div id="t-proyecto" class="tarjeta-proyecto">Proyecto</div></div>
+        <img id="t-logo" class="tarjeta-logo" src="logo-gerente.png" onerror="this.style.display='none'" alt="Logo" />
+      </div>
+      <h2 id="t-titulo">Lote 01</h2>
+      <div id="t-asesor-box" class="badge-asesor-asignado">🧑‍💼 Asesor: <strong id="t-asesor-nombre"></strong></div>
+      <span id="t-estado">DISPONIBLE</span>
+      <div id="t-urgencia" style="display:none; margin:8px 0 4px; padding:6px 10px; border-radius:9px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:0.76rem; font-weight:800;"></div>
+      <div class="fila"><span>Área del terreno</span><strong id="t-area">-</strong></div>
+      <div class="fila"><span>Medidas perimétricas</span><strong id="t-med">-</strong></div>
+      <div class="fila"><span>Precio real</span><strong id="t-precio">-</strong></div>
+      <div id="box-cotizador" class="cotiz-box" style="display:none;">
+        <div class="cotiz-tit">
+          <span>🧮 Cotizador de Cuotas</span>
+          <span id="cotiz-bono-tag" style="color:#16a34a;"></span>
+        </div>
+        <div class="cotiz-row">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Cuota Inicial (<b id="cotiz-ini-pct">20</b>%)</span>
+            <strong id="cotiz-ini-monto">S/ 0</strong>
+          </div>
+          <input type="range" id="cotiz-slider" min="10" max="70" step="5"
+            value="20" oninput="recalcularCuota()" />
+        </div>
+        <div class="cotiz-row">
+          <span>Plazo: <b id="cotiz-tipo-tasa" style="color:#16a34a;">12m sin intereses</b></span>
+          <div class="cotiz-meses" id="cotiz-plazos">
+            <button type="button" class="btn-mes activo" onclick="setPlazo(12,this)">12m</button>
+            <button type="button" class="btn-mes" onclick="setPlazo(24,this)">24m</button>
+            <button type="button" class="btn-mes" onclick="setPlazo(36,this)">36m</button>
+            <button type="button" class="btn-mes" onclick="setPlazo(48,this)">48m</button>
+          </div>
+        </div>
+        <div class="cotiz-res">
+          <span>Cuota mensual est.:</span>
+          <strong id="cotiz-cuota">S/ 0 / mes</strong>
+        </div>
+      </div>
+      <a id="t-wsp" class="btn-wsp" target="_self" href="#">💬 Consultar por WhatsApp</a>
+      <button type="button" onclick="abrirModalLeadRapido()" style="width:100%; margin-top:8px; padding:11px; border-radius:12px; border:1.5px solid #0284c7; background:#eff6ff; color:#0369a1; font-weight:900; font-size:0.86rem; cursor:pointer;">📅 Agendar Visita / Solicitar Proforma</button>
+      <button type="button" id="btn-proforma-png" onclick="descargarProformaPNG()" style="width:100%; margin-top:8px; padding:11px; border-radius:12px; border:1.5px solid #0f766e; background:linear-gradient(135deg,#0f766e,#0d9488); color:#ffffff; font-weight:900; font-size:0.86rem; cursor:pointer; box-shadow:0 4px 10px rgba(13,148,136,0.25);">📄 Descargar Proforma Visual (PNG)</button>
+      <button type="button" onclick="agregarLoteAComparador()" style="width:100%; margin-top:8px; padding:10px; border-radius:12px; border:1.5px solid #6366f1; background:#eef2ff; color:#4338ca; font-weight:900; font-size:0.84rem; cursor:pointer;">⚖️ Agregar a Comparador (Lote A vs B)</button>
+      <a id="t-maps" class="btn-maps" target="_blank" rel="noopener" href="#">📍 Cómo llegar (Google Maps)</a>
+      <div id="promo">
+        <div class="promo-titulo">🔥 ¡SOLO POR POCOS DÍAS!</div>
+        <ul class="promo-lista">
+          <li>Descuento directo de <b id="txt-bono">S/ 5,000</b></li>
+          <li>Separe esta unidad hoy con solo <b id="txt-sep">S/ 500</b></li>
+          <li>Facilidades de pago: <b>1 año sin intereses</b></li>
+        </ul>
+        <a id="t-wsp-promo" class="btn-verde" target="_self" href="#">🎁 Separar ahora</a>
+      </div>
+    </div>
+  </div>
   </main>
 
   <aside id="panel-excel">

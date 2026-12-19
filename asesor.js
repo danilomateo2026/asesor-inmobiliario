@@ -1645,42 +1645,84 @@ function renderizarGarantiasHeader() {
   box.innerHTML = gList.map(g => `<span style="background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:99px;font-size:0.71rem;font-weight:800;white-space:nowrap;">🛡️ ${g}</span>`).join("");
 }
 
-(function activarTemaAzulYGarantiasCliente() {
+(function puenteTarjetaAzulOriginalCliente() {
   const esCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
-  const pintar = () => {
-    const ley = document.querySelector(".leyenda-asesor");
-    if (ley && typeof CFG !== "undefined") {
-      let box = document.getElementById("chips-garantias-hdr");
-      if (!box) {
-        box = document.createElement("div");
-        box.id = "chips-garantias-hdr";
-        box.style.cssText = "display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:6px;";
-        ley.appendChild(box);
-      }
-      const est = CFG.estilos || {};
-      const gList = [est.garantia1, est.garantia2, est.garantia3, CFG.garantia1, CFG.garantia2, CFG.garantia3]
-        .map(x => String(x || "").trim())
-        .filter((v, i, a) => v && a.indexOf(v) === i);
-      if (gList.length) {
-        box.innerHTML = gList.map(g => `<span style="background:rgba(14,165,233,0.18);border:1px solid rgba(56,189,248,0.5);color:#bae6fd;padding:4px 9px;border-radius:99px;font-size:0.71rem;font-weight:800;white-space:nowrap;">🛡️ ${g}</span>`).join("");
-      }
-    }
-    if (esCli && !document.getElementById("css-tema-azul-cli")) {
-      const st = document.createElement("style");
-      st.id = "css-tema-azul-cli";
-      st.textContent = `
-        #panel-excel { background: linear-gradient(160deg, #0c4a6e 0%, #0f172a 58%, #070d19 100%) !important; color: #f8fafc !important; border: 1.5px solid rgba(56,189,248,0.65) !important; border-radius: 18px !important; box-shadow: 0 24px 60px rgba(2,132,199,0.45) !important; }
-        #panel-excel .tabla-excel, #panel-excel tr, #panel-excel td { background: transparent !important; color: #e2e8f0 !important; border-color: rgba(56,189,248,0.2) !important; }
-        #panel-excel .celda-lbl { color: #bae6fd !important; font-weight: 800 !important; }
-        #panel-excel .celda-val, #panel-excel .celda-destacada { color: #ffffff !important; font-weight: 900 !important; }
-        #panel-excel .celda-letras { background: rgba(2,132,199,0.22) !important; color: #7dd3fc !important; border-radius: 8px !important; }
-        #panel-excel input, #panel-excel select { background: #0f172a !important; color: #ffffff !important; border: 1px solid #38bdf8 !important; border-radius: 8px !important; }
-      `;
-      document.head.appendChild(st);
+  if (!esCli) return;
+  document.documentElement.classList.add("modo-cliente");
+  if (document.body) document.body.classList.add("modo-cliente");
+  else window.addEventListener("DOMContentLoaded", () => document.body.classList.add("modo-cliente"));
+
+  const syncGarantias = () => {
+    const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
+    if (est.garantia1 && document.getElementById("badge-1")) document.getElementById("badge-1").innerText = est.garantia1;
+    if (est.garantia2 && document.getElementById("badge-2")) document.getElementById("badge-2").innerText = est.garantia2;
+    if (est.garantia3 && document.getElementById("badge-3")) document.getElementById("badge-3").innerText = est.garantia3;
+    const h = document.querySelector("header"), c = document.querySelector(".cintillo-beneficios"), v = document.getElementById("visor");
+    if (h && c && v) {
+      c.style.marginTop = h.offsetHeight + "px";
+      v.style.top = (h.offsetHeight + c.offsetHeight) + "px";
     }
   };
-  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", pintar);
-  else pintar();
-  setTimeout(pintar, 900);
-  setTimeout(pintar, 2200);
+  window.addEventListener("DOMContentLoaded", syncGarantias);
+  window.addEventListener("resize", syncGarantias);
+  setTimeout(syncGarantias, 700);
+  setTimeout(syncGarantias, 2000);
+
+  const hookCotiz = () => {
+    if (typeof window.abrirCotizadorParaLote !== "function" || window.abrirCotizadorParaLote._esBridgeAzul) return;
+    const _orig = window.abrirCotizadorParaLote;
+    window.abrirCotizadorParaLote = function(id) {
+      _orig.apply(this, arguments);
+      const pEx = document.getElementById("panel-excel");
+      if (pEx) pEx.style.display = "none";
+      const lote = (typeof inventarioLotes !== "undefined") ? inventarioLotes[id] : null;
+      const tar = document.getElementById("tarjeta") || document.querySelector(".tarjeta-lote, aside.tarjeta");
+      if (!lote || !tar) return;
+      tar.style.display = "block";
+      tar.classList.add("activa", "visible");
+      const setTxt = (idEl, val) => { const e = document.getElementById(idEl); if (e) e.innerText = val; };
+      setTxt("t-titulo", (lote.manzana ? "Mz. " + lote.manzana + " • " : "") + "Lote " + lote.lote);
+      setTxt("t-estado", lote.estado || "DISPONIBLE");
+      setTxt("t-area", lote.area || "Consultar");
+      setTxt("t-medidas", lote.medidas || "Consultar");
+      setTxt("t-precio", typeof formatSoles === "function" ? formatSoles(lote.precioNum) : ("S/ " + lote.precioNum));
+      const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
+      const sep = Number(est.montoSeparacion || CFG.montoSeparacion || 500);
+      const bono = Number(est.descuentoDirecto || 2000);
+      setTxt("txt-sep", "S/ " + sep.toLocaleString("es-PE"));
+      setTxt("txt-bono", "S/ " + bono.toLocaleString("es-PE"));
+      const mEl = document.getElementById("t-maps");
+      if (mEl) {
+        if (CFG.enlaceGoogleMaps) { mEl.href = CFG.enlaceGoogleMaps; mEl.style.display = "flex"; }
+        else mEl.style.display = "none";
+      }
+      const telAs = (new URLSearchParams(location.search).get("tel") || CFG.numeroWhatsapp || "51964910011").replace(/[^0-9]/g, "");
+      const telF = telAs.startsWith("51") ? telAs : "51" + telAs;
+      const baseWsp = ["https://","api.","whatsapp.","com/send?phone="].join("");
+      const msg = "Hola, me interesa el *Lote " + lote.lote + "* (" + (lote.area || "") + ") de *" + (CFG.nombreProyecto || "Proyecto") + "*. Quisiera solicitar proforma y detalles.";
+      const w1 = document.getElementById("t-wsp"); if (w1) w1.href = baseWsp + telF + "&text=" + encodeURIComponent(msg);
+      const w2 = document.getElementById("t-wsp-promo"); if (w2) w2.href = baseWsp + telF + "&text=" + encodeURIComponent(msg + " (Consulto por la promoción vigente)");
+      const sl = document.getElementById("cotiz-slider");
+      const pl = document.getElementById("cotiz-plazos");
+      const calc = () => {
+        const pct = sl ? Number(sl.value) : 20;
+        const ini = Math.round(lote.precioNum * (pct / 100));
+        const mes = pl ? Math.max(1, Number(pl.value) || 24) : 24;
+        setTxt("cotiz-ini-pct", pct + "%");
+        setTxt("cotiz-ini-monto", "S/ " + ini.toLocaleString("es-PE"));
+        const cuota = Math.max(0, lote.precioNum - ini) / mes;
+        setTxt("cotiz-cuota", "S/ " + cuota.toFixed(2));
+      };
+      if (sl) sl.oninput = calc;
+      if (pl) pl.onchange = calc;
+      calc();
+      const promo = document.getElementById("promo");
+      if (promo) {
+        promo.style.display = "none";
+        setTimeout(() => { promo.style.display = "block"; }, 1100);
+      }
+    };
+    window.abrirCotizadorParaLote._esBridgeAzul = true;
+  };
+  setInterval(hookCotiz, 300);
 })();
