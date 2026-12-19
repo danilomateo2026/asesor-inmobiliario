@@ -214,7 +214,8 @@
       const sepMonto = (cfg.estilos && cfg.estilos.montoSeparacion) ? Number(cfg.estilos.montoSeparacion) : 500;
       const tipo = cfg.tipoInmueble || "Lote";
       const est = cfg.estilos || {};
-      const bens = [est.garantia1, est.garantia2, est.garantia3].filter(Boolean);
+      const _limpG = (v, defG) => (!v || /Danilo Mateo|Asesor Inmobiliario|Portafolio Oficial/i.test(String(v))) ? defG : String(v).trim();
+      const bens = [_limpG(est.garantia1 || cfg.garantia1, "⚡💧 Servicios Básicos: Luz, Agua, Desagüe"), _limpG(est.garantia2 || cfg.garantia2, "📜 Inscrito en SUNARP"), _limpG(est.garantia3 || cfg.garantia3, "🏘️ Habilitación Urbana")];
       const q = new URLSearchParams({ proyecto: item.id });
       if (asesorParam) q.set("asesor", asesorParam);
       if (telParam) q.set("tel", telParam);

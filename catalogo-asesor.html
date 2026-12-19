@@ -306,7 +306,8 @@
       const sepMonto = (cfg.estilos && cfg.estilos.montoSeparacion) ? Number(cfg.estilos.montoSeparacion) : 500;
       const tipo = cfg.tipoInmueble || "Lote";
       const est = cfg.estilos || {};
-      const bens = [est.garantia1, est.garantia2, est.garantia3].filter(Boolean);
+      const _limpG = (v, defG) => (!v || /Danilo Mateo|Asesor Inmobiliario|Portafolio Oficial/i.test(String(v))) ? defG : String(v).trim();
+      const bens = [_limpG(est.garantia1 || cfg.garantia1, "⚡💧 Servicios Básicos: Luz, Agua, Desagüe"), _limpG(est.garantia2 || cfg.garantia2, "📜 Inscrito en SUNARP"), _limpG(est.garantia3 || cfg.garantia3, "🏘️ Habilitación Urbana")];
       const q = new URLSearchParams({ proyecto: item.id });
       if (asesorParam) q.set("asesor", asesorParam);
       if (telParam) q.set("tel", telParam);
@@ -374,7 +375,7 @@
             fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 6500).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
-          if (rp && typeof rp === "object") { const fp = rp.fondoPc || rp.fondoMovil || ""; if (fp) baseC.imagenTerreno = fp; }
+          if (rp && typeof rp === "object") { const fp = rp.fondoPc || rp.fondoMovil || ""; if (fp) baseC.imagenTerreno = fp; if (Array.isArray(rp.poligonos) && rp.poligonos.length) baseC._poligonosPlano = rp.poligonos; }
           if (!baseC.imagenTerreno && Array.isArray(baseC.galeriaFotos) && baseC.galeriaFotos[0]) baseC.imagenTerreno = baseC.galeriaFotos[0];
         } catch (_) {}
         return baseC;
@@ -465,7 +466,7 @@
       const lotesActualizados = await Promise.all(listaSub.map(async (item, idx) => {
         const cfg = configs[idx] || {};
         const baseLotes = lotesBasePorProy[idx];
-        if (!cfg.urlFirebase || !cfg.urlFirebase.startsWith("http")) return baseLotes;
+        const urlBaseFb = (cfg.urlFirebase && cfg.urlFirebase.startsWith("http") ? cfg.urlFirebase : fbCat).replace(/\/+$/, ""); if (!urlBaseFb || !urlBaseFb.startsWith("http")) return (Array.isArray(cfg._poligonosPlano) && cfg._poligonosPlano.length ? cfg._poligonosPlano : baseLotes);
         try {
           if (typeof NubeInmobiliaria !== "undefined" && typeof NubeInmobiliaria.leerDatos === "function") {
             try {
@@ -476,12 +477,12 @@
               }
             } catch (_) {}
           }
-          const r = await fetchConTimeout(cfg.urlFirebase.replace(/\/+$/, "") + "/inmobiliaria/" + item.id + "/lotes.json?t=" + Date.now(), 2200);
+          const r = await fetchConTimeout(urlBaseFb + "/inmobiliaria/" + item.id + "/lotes.json?t=" + Date.now(), 5500);
           if (!r.ok) return baseLotes;
           const d = await r.json();
           const raw = d && d.lotes ? d.lotes : d;
           const fbLotes = raw ? (Array.isArray(raw) ? raw : Object.values(raw)).filter(x => x && typeof x === "object") : [];
-          if (!fbLotes.length) return baseLotes;
+          if (!fbLotes.length) return (baseLotes.length ? baseLotes : (Array.isArray(cfg._poligonosPlano) ? cfg._poligonosPlano : []));
           if (!baseLotes.length) return fbLotes;
           const mapaFb = new Map();
           fbLotes.forEach(x => { const k = String(x.id || x.lote || x.codigo || "").trim().toUpperCase(); if (k) mapaFb.set(k, x); });
