@@ -196,7 +196,7 @@
       } catch (e) { return {}; }
     }
 
-    async function fetchConTimeout(url, ms = 2200) {
+    async function fetchConTimeout(url, ms = 6500) {
       const ctrl = new AbortController();
       const id = setTimeout(() => ctrl.abort(), ms);
       try { return await fetch(url, { signal: ctrl.signal }); }
@@ -277,16 +277,17 @@
         }
       } catch (_) {}
       const configs = await Promise.all(listaSub.map(async item => {
-        const baseC = item._localCfg ? Object.assign({}, item._localCfg) : await leerConfigTexto(item.carpeta.replace(/\/+$/, "") + "/CONFIGURACION.js");
+        const baseC = item._localCfg ? Object.assign({}, item._localCfg) : {};
         try {
           const [rc, rp] = await Promise.all([
-            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null),
-            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 6500).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 6500).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
           if (rp && typeof rp === "object") {
             const fotoPlano = rp.fondoPc || rp.fondoMovil || "";
             if (fotoPlano) baseC.imagenTerreno = fotoPlano;
+          if (!baseC.imagenTerreno && Array.isArray(baseC.galeriaFotos) && baseC.galeriaFotos[0]) baseC.imagenTerreno = baseC.galeriaFotos[0];
             if (!Array.isArray(baseC.inventarioLotes) || !baseC.inventarioLotes.length) {
               const rawEp = rp.lotes || rp.inventarioLotes;
               if (rawEp) baseC.inventarioLotes = Array.isArray(rawEp) ? rawEp : Object.values(rawEp);
