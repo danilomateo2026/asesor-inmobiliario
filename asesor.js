@@ -197,6 +197,7 @@ async function iniciarMapaYDatos() {
     if (elProy && CFG.nombreProyecto) elProy.innerHTML = CFG.nombreProyecto + (typeof sesionAsesor !== "undefined" && sesionAsesor?.nombre ? ` — Asesor: ${sesionAsesor.nombre}` : "");
     if (typeof hidratarEstudioPlanoAsesor === "function" && typeof obtenerIdProyAsesor === "function") await hidratarEstudioPlanoAsesor(obtenerIdProyAsesor());
     if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor();
+    if (typeof renderizarGarantiasHeader === "function") renderizarGarantiasHeader();
 
     const svgVivo = (CFG.svgPlano && CFG.svgPlano.includes("<svg")) ? CFG.svgPlano : "";
     const archivoSvg = CFG.estilos && CFG.estilos.archivoPlanoSvg ? CFG.estilos.archivoPlanoSvg : "";
@@ -659,6 +660,7 @@ function abrirCotizadorParaLote(id) {
     elInt.value = Math.max(0, parseFloat(CFG.tasaTea) || 0);
   }
   const pEx = document.getElementById("panel-excel");
+  const _esModoCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
   if (_esModoCli && pEx) {
     pEx.style.borderColor = "#0284c7";
     const hdrEx = pEx.querySelector(".excel-header");
@@ -1625,3 +1627,20 @@ function procesarFotoAsesor(input) {
 (function(){ function ajV(){ const h=document.querySelector("header"), v=document.getElementById("visor"); if(h&&v) v.style.top=h.offsetHeight+"px"; } window.addEventListener("DOMContentLoaded", ajV); window.addEventListener("resize", ajV); setTimeout(ajV, 350); })();
 
 window.addEventListener("resize", function(){ if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor(); });
+
+function renderizarGarantiasHeader() {
+  const ley = document.querySelector(".leyenda-asesor");
+  if (!ley) return;
+  let box = document.getElementById("chips-garantias-hdr");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "chips-garantias-hdr";
+    box.style.cssText = "display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:6px;";
+    ley.appendChild(box);
+  }
+  const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
+  const gList = [est.garantia1, est.garantia2, est.garantia3, CFG.garantia1, CFG.garantia2, CFG.garantia3]
+    .map(x => String(x || "").trim())
+    .filter((v, i, a) => v && a.indexOf(v) === i);
+  box.innerHTML = gList.map(g => `<span style="background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:99px;font-size:0.71rem;font-weight:800;white-space:nowrap;">🛡️ ${g}</span>`).join("");
+}
