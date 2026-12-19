@@ -637,6 +637,7 @@ function abrirCotizadorParaLote(id) {
   if (!lote) return;
   loteActivoId = id;
   resaltarLoteAsesor(id);
+  if (new URLSearchParams(window.location.search).get("modo") === "cliente" && typeof window.abrirTarjetaAzulCliente === "function") { window.abrirTarjetaAzulCliente(lote, id); return; }
   document.getElementById("xl-select-lote").value = id;
   document.getElementById("xl-area-med").innerText = lote.area + " | " + lote.medidas;
   document.getElementById("xl-precio-lista").innerText = formatSoles(lote.precioNum);
@@ -1645,84 +1646,349 @@ function renderizarGarantiasHeader() {
   box.innerHTML = gList.map(g => `<span style="background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;padding:4px 9px;border-radius:99px;font-size:0.71rem;font-weight:800;white-space:nowrap;">🛡️ ${g}</span>`).join("");
 }
 
-(function puenteTarjetaAzulOriginalCliente() {
+/* === VENTANA AZUL ORIGINAL DEL CLIENTE (TRASPLANTE OFICIAL MATRIZ) === */
+(function() {
   const esCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
   if (!esCli) return;
   document.documentElement.classList.add("modo-cliente");
   if (document.body) document.body.classList.add("modo-cliente");
   else window.addEventListener("DOMContentLoaded", () => document.body.classList.add("modo-cliente"));
 
-  const syncGarantias = () => {
+  let relojOferta = null, ofertaMostrada = false, estadoLoteActivo = "";
+  let cotizData = { precio: 0, plazo: 12, titulo: "", baseWsp: "", firma: "" };
+
+  function descargarProformaPNG() {
+      const titulo = (document.getElementById("t-titulo")?.innerText || "Lote Seleccionado").trim();
+      const estado = (document.getElementById("t-estado")?.innerText || "DISPONIBLE").trim();
+      const proyecto = (document.getElementById("t-proyecto")?.innerText || document.getElementById("hdr-proyecto")?.innerText || "Proyecto Inmobiliario").trim();
+      const empresa = (document.getElementById("hdr-empresa")?.innerText || (typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL.nombreAsesor : "Asesoría Inmobiliaria")).trim();
+      const areaTxt = (document.getElementById("t-area")?.innerText || "-").trim();
+      const precioTxt = (document.getElementById("t-precio")?.innerText || "S/ 0").trim();
+      const iniPct = (document.getElementById("cotiz-ini-pct")?.innerText || "20").trim();
+      const iniMonto = (document.getElementById("cotiz-ini-monto")?.innerText || "S/ 0").trim();
+      const tipoTasa = (document.getElementById("cotiz-tipo-tasa")?.innerText || "12m sin intereses").trim();
+      const cuotaTxt = (document.getElementById("cotiz-cuota")?.innerText || "S/ 0 / mes").trim();
+      const bonoTag = (document.getElementById("cotiz-bono-tag")?.innerText || "").trim();
+      const sepTxt = (document.getElementById("txt-sep")?.innerText || "S/ 500").trim();
+      const asesorRef = localStorage.getItem("arcocasas_ref_asesor") || (typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL.nombreAsesor : "") || empresa;
+      const telRef = localStorage.getItem("arcocasas_ref_tel") || (typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL.whatsappAsesor : "") || "";
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 1140;
+      const ctx = canvas.getContext("2d");
+
+      // Fondo tarjeta limpia
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, 900, 1140);
+
+      // Cabecera degradado azul corporativo
+      const grad = ctx.createLinearGradient(0, 0, 900, 230);
+      grad.addColorStop(0, "#082f49");
+      grad.addColorStop(1, "#0284c7");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 230);
+
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "bold 20px system-ui, -apple-system, sans-serif";
+      ctx.fillText("PROFORMA COMERCIAL OFICIAL", 54, 62);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 38px system-ui, -apple-system, sans-serif";
+      ctx.fillText(proyecto.slice(0, 34), 54, 115);
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText(empresa.slice(0, 44), 54, 158);
+
+      const hoy = new Date().toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
+      ctx.fillStyle = "#bae6fd";
+      ctx.font = "500 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Emitido el " + hoy, 54, 196);
+
+      // Tarjeta Principal Lote
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(48, 258, 804, 240, 22);
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#082f49";
+      ctx.font = "900 42px system-ui, -apple-system, sans-serif";
+      ctx.fillText(titulo, 82, 326);
+
+      // Badge Estado
+      const esDisp = estado.includes("DISP");
+      ctx.fillStyle = esDisp ? "#dcfce7" : "#fef3c7";
+      ctx.beginPath();
+      ctx.roundRect(82, 346, 220, 40, 20);
+      ctx.fill();
+      ctx.fillStyle = esDisp ? "#15803d" : "#b45309";
+      ctx.font = "900 19px system-ui, -apple-system, sans-serif";
+      ctx.fillText(estado, 108, 373);
+
+      // Área y Precio
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Área Total del Terreno:", 82, 432);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 26px system-ui, -apple-system, sans-serif";
+      ctx.fillText(areaTxt, 355, 432);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Valor del Lote:", 82, 474);
+      ctx.fillStyle = "#0284c7";
+      ctx.font = "900 30px system-ui, -apple-system, sans-serif";
+      ctx.fillText(precioTxt, 355, 474);
+
+      // Tarjeta Plan de Financiamiento
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(48, 524, 804, 390, 22);
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.stroke();
+
+      ctx.fillStyle = "#0369a1";
+      ctx.font = "900 24px system-ui, -apple-system, sans-serif";
+      ctx.fillText("📊 SIMULACIÓN DE FINANCIAMIENTO", 82, 576);
+
+      const filas = [
+        ["Separa hoy con:", sepTxt],
+        ["Cuota Inicial (" + iniPct + "%):", iniMonto],
+        ["Plazo y Modalidad:", tipoTasa],
+      ];
+      if (bonoTag) filas.unshift(["Beneficio Aplicado:", bonoTag]);
+
+      let yPos = 632;
+      filas.forEach(([lbl, val]) => {
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+        ctx.fillText(lbl, 82, yPos);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 23px system-ui, -apple-system, sans-serif";
+        ctx.fillText(val.slice(0, 34), 385, yPos);
+        yPos += 52;
+      });
+
+      // Caja Cuota Mensual Destacada
+      ctx.fillStyle = "#eff6ff";
+      ctx.beginPath();
+      ctx.roundRect(78, 800, 744, 88, 16);
+      ctx.fill();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.stroke();
+
+      ctx.fillStyle = "#0369a1";
+      ctx.font = "800 24px system-ui, -apple-system, sans-serif";
+      ctx.fillText("CUOTA MENSUAL ESTIMADA:", 104, 853);
+      ctx.fillStyle = "#082f49";
+      ctx.font = "900 32px system-ui, -apple-system, sans-serif";
+      ctx.fillText(cuotaTxt, 480, 855);
+
+      // Pie de Asesor
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.roundRect(48, 940, 804, 152, 20);
+      ctx.fill();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 19px system-ui, -apple-system, sans-serif";
+      ctx.fillText("ATENCIÓN PERSONALIZADA Y RESERVAS", 82, 984);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 26px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Asesor: " + asesorRef.slice(0, 36), 82, 1026);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 21px system-ui, -apple-system, sans-serif";
+      ctx.fillText(telRef ? ("WhatsApp Directo: +" + telRef) : "Consulta disponibilidad inmediata en nuestro plano interactivo", 82, 1064);
+
+      // Dibujar logo si ya cargó en el DOM
+      const logoEl = document.getElementById("hdr-logo");
+      const finalizarDescarga = () => {
+        const link = document.createElement("a");
+        registrarLeadEmbudo(titulo, "Proforma PNG");
+        const slugLote = titulo.replace(/[^a-zA-Z0-9_-]/g, "_");
+        link.download = "Proforma_" + slugLote + ".png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      };
+
+      if (logoEl && logoEl.complete && logoEl.naturalWidth > 0) {
+        try {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(720, 48, 126, 126, 18);
+          ctx.fill();
+          ctx.drawImage(logoEl, 730, 58, 106, 106);
+        } catch (e) {}
+      }
+      finalizarDescarga();
+    }
+
+  
+    let lotesComparados = [];
+
+    function _parseNum(str) {
+      const n = parseFloat(String(str || "").replace(/[^0-9.]/g, ""));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function actualizarContadorComparador() {
+      const el = document.getElementById("comp-count");
+      if (el) el.innerText = String(lotesComparados.length);
+    }
+
+    function agregarLoteAComparador() {
+      const titulo = (document.getElementById("t-titulo")?.innerText || "").trim();
+      if (!titulo) return;
+      const areaTxt = (document.getElementById("t-area")?.innerText || "-").trim();
+      const precioTxt = (document.getElementById("t-precio")?.innerText || "S/ 0").trim();
+      const iniTxt = (document.getElementById("cotiz-ini-monto")?.innerText || "-").trim();
+      const cuotaTxt = (document.getElementById("cotiz-cuota")?.innerText || "-").trim();
+      const estado = (document.getElementById("t-estado")?.innerText || "DISPONIBLE").trim();
+      const areaN = _parseNum(areaTxt);
+      const precioN = _parseNum(precioTxt);
+      const pm2 = (areaN > 0 && precioN > 0) ? ("S/ " + (precioN / areaN).toFixed(2)) : "-";
+
+      const idxExist = lotesComparados.findIndex(x => x.titulo === titulo);
+      const item = { titulo, estado, areaTxt, precioTxt, pm2, iniTxt, cuotaTxt, precioN };
+      if (idxExist !== -1) {
+        lotesComparados[idxExist] = item;
+      } else {
+        if (lotesComparados.length >= 3) lotesComparados.shift();
+        lotesComparados.push(item);
+      }
+      actualizarContadorComparador();
+      abrirModalComparador();
+    }
+
+    function abrirModalComparador() {
+      const modal = document.getElementById("modal-comparador");
+      const wrap = document.getElementById("comp-tabla-wrap");
+      if (!modal || !wrap) return;
+      if (!lotesComparados.length) {
+        wrap.innerHTML = '<p style="text-align:center;color:#64748b;padding:24px;font-weight:600;">Aún no has agregado lotes. Selecciona un lote en el plano y presiona <b>"⚖️ Agregar a Comparador"</b> (hasta 3 lotes).</p>';
+      } else {
+        const minPrecio = Math.min(...lotesComparados.filter(x => x.precioN > 0).map(x => x.precioN));
+        const cols = lotesComparados.map(l => `<th style="padding:10px;background:#082f49;color:#fff;text-align:center;border-radius:8px 8px 0 0;">${l.titulo}${l.precioN === minPrecio && lotesComparados.length > 1 ? '<div style="font-size:0.68rem;background:#22c55e;color:#052e16;padding:2px 6px;border-radius:99px;margin-top:4px;">🏆 MEJOR PRECIO</div>' : ''}</th>`).join("");
+        const fila = (lbl, fn) => `<tr><td style="padding:10px;font-weight:800;background:#f1f5f9;border-bottom:1px solid #e2e8f0;">${lbl}</td>${lotesComparados.map(l => `<td style="padding:10px;text-align:center;border-bottom:1px solid #e2e8f0;font-weight:700;">${fn(l)}</td>`).join("")}</tr>`;
+        wrap.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+          <thead><tr><th style="padding:10px;text-align:left;color:#64748b;">Atributo</th>${cols}</tr></thead>
+          <tbody>
+            ${fila("Estado", l => l.estado)}
+            ${fila("Área Total", l => l.areaTxt)}
+            ${fila("Precio Lista", l => '<span style="color:#0284c7;font-weight:900;">' + l.precioTxt + '</span>')}
+            ${fila("Precio por m²", l => l.pm2)}
+            ${fila("Cuota Inicial", l => l.iniTxt)}
+            ${fila("Cuota Mensual Est.", l => '<span style="color:#15803d;font-weight:900;">' + l.cuotaTxt + '</span>')}
+          </tbody>
+        </table>`;
+      }
+      modal.style.display = "flex";
+    }
+
+    function cerrarModalComparador() {
+      const m = document.getElementById("modal-comparador");
+      if (m) m.style.display = "none";
+    }
+
+    function limpiarComparador() {
+      lotesComparados = [];
+      actualizarContadorComparador();
+  }
+  window.abrirTarjetaAzulCliente = function(d, id) {
+    if (!d) return;
+    syncGarantiasCliente();
+    const pEx = document.getElementById("panel-excel");
+    if (pEx) pEx.style.display = "none";
+    const tar = document.getElementById("tarjeta");
+    if (!tar) return;
+
+    clearTimeout(relojOferta);
+    ofertaMostrada = false;
+    estadoLoteActivo = d.estado || "DISPONIBLE";
+
+    const emp = (typeof CFG !== "undefined" && CFG.nombreEmpresa) ? CFG.nombreEmpresa : "Inmobiliaria";
+    const proy = (typeof CFG !== "undefined" && CFG.nombreProyecto) ? CFG.nombreProyecto : "Proyecto";
+    const titulo = (d.manzana ? "Mz. " + d.manzana + " • " : "") + "Lote " + (d.lote || id || "");
+    const precioTxt = (typeof formatSoles === "function") ? formatSoles(d.precioNum) : (d.precio || ("S/ " + (d.precioNum || 0)));
+
+    const setTxt = (elId, val) => { const el = document.getElementById(elId); if (el) el.innerText = val; };
+    setTxt("t-empresa", emp);
+    setTxt("t-proyecto", proy);
+    const logoEl = document.getElementById("t-logo");
+    if (logoEl && typeof CFG !== "undefined" && CFG.estilos && CFG.estilos.archivoLogo) logoEl.src = CFG.estilos.archivoLogo;
+
+    setTxt("t-titulo", titulo);
+    const badge = document.getElementById("t-estado");
+    if (badge) {
+      badge.innerText = estadoLoteActivo;
+      badge.style.background = estadoLoteActivo === "DISPONIBLE" ? "#86efac" : (estadoLoteActivo === "SEPARADO" ? "#fde047" : "#fda4af");
+      badge.style.color = estadoLoteActivo === "DISPONIBLE" ? "#064e3b" : (estadoLoteActivo === "SEPARADO" ? "#713f12" : "#881337");
+    }
+    setTxt("t-area", d.area || "-");
+    setTxt("t-med", d.medidas || "-");
+    setTxt("t-precio", precioTxt);
+    const q = new URLSearchParams(window.location.search);
+    const asesorNom = (q.get("asesor") || (typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL.nombreAsesor : "") || "").trim();
+    const boxAs = document.getElementById("t-asesor-box");
+    if (boxAs) {
+      if (asesorNom) { boxAs.style.display = "inline-flex"; setTxt("t-asesor-nombre", asesorNom); }
+      else boxAs.style.display = "none";
+    }
+    const firma = asesorNom ? " (Atención: " + asesorNom + ")" : "";
+
     const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
-    if (est.garantia1 && document.getElementById("badge-1")) document.getElementById("badge-1").innerText = est.garantia1;
-    if (est.garantia2 && document.getElementById("badge-2")) document.getElementById("badge-2").innerText = est.garantia2;
-    if (est.garantia3 && document.getElementById("badge-3")) document.getElementById("badge-3").innerText = est.garantia3;
-    const h = document.querySelector("header"), c = document.querySelector(".cintillo-beneficios"), v = document.getElementById("visor");
-    if (h && c && v) {
-      c.style.marginTop = h.offsetHeight + "px";
-      v.style.top = (h.offsetHeight + c.offsetHeight) + "px";
+    const sep = Number(est.montoSeparacion || (typeof CFG !== "undefined" ? CFG.montoSeparacion : 0) || 500);
+    const bono = Number(est.descuentoDirecto || (typeof CFG !== "undefined" ? CFG.bonoDescuento : 0) || 5000);
+    setTxt("txt-sep", "S/ " + sep.toLocaleString("es-PE"));
+    setTxt("txt-bono", "S/ " + bono.toLocaleString("es-PE"));
+
+    const mEl = document.getElementById("t-maps");
+    if (mEl) {
+      const urlMaps = (typeof CFG !== "undefined" && CFG.enlaceGoogleMaps) ? CFG.enlaceGoogleMaps : "";
+      if (urlMaps) { mEl.href = urlMaps; mEl.style.display = "flex"; }
+      else mEl.style.display = "none";
+    }
+    const telRaw = (q.get("tel") || (typeof CFG !== "undefined" ? CFG.numeroWhatsapp : "") || (typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL.whatsappAsesor : "") || "51964910011").replace(/[^0-9]/g, "");
+    const telF = telRaw.startsWith("51") ? telRaw : "51" + telRaw;
+    const baseWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telF + "&text=";
+
+    const boxCotiz = document.getElementById("box-cotizador");
+    const esSoloContado = (typeof CFG !== "undefined") && (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+    if (boxCotiz) {
+      if (estadoLoteActivo === "DISPONIBLE" && d.precioNum > 0 && !esSoloContado) {
+        cotizData = { precio: d.precioNum, plazo: 12, titulo: titulo, baseWsp: baseWsp, firma: firma };
+        const tagBono = document.getElementById("cotiz-bono-tag");
+        if (tagBono) tagBono.innerText = bono > 0 ? "-S/ " + bono.toLocaleString("es-PE") + " bono" : "";
+        const sl = document.getElementById("cotiz-slider");
+        if (sl) sl.value = 20;
+        document.querySelectorAll(".btn-mes").forEach((b, i) => b.classList.toggle("activo", i === 0));
+        boxCotiz.style.display = "block";
+        window.recalcularCuota();
+      } else {
+        boxCotiz.style.display = "none";
+      }
+    }
+
+    const m1 = encodeURIComponent("Hola " + emp + firma + ", vi el plano de " + proy + " y deseo información del " + titulo + " (" + (d.area || "") + ", " + precioTxt + ").");
+    const m2 = encodeURIComponent("Hola " + emp + firma + "! Deseo SEPARAR CON S/ " + sep.toLocaleString("es-PE") + " el " + titulo + " (" + (d.area || "") + ") en " + proy + " con el bono de S/ " + bono.toLocaleString("es-PE") + ".");
+    const btnW1 = document.getElementById("t-wsp");
+    if (btnW1) { btnW1.href = baseWsp + m1; btnW1.onclick = e => { e.preventDefault(); window.location.href = baseWsp + m1; }; }
+    const btnW2 = document.getElementById("t-wsp-promo");
+    if (btnW2) { btnW2.href = baseWsp + m2; btnW2.onclick = e => { e.preventDefault(); window.location.href = baseWsp + m2; }; }
+
+    const promoEl = document.getElementById("promo");
+    if (promoEl) promoEl.style.display = "none";
+    tar.style.display = "block";
+    document.body.classList.add("tarjeta-abierta");
+    if (estadoLoteActivo === "DISPONIBLE" && promoEl) {
+      relojOferta = setTimeout(function() { promoEl.style.display = "block"; ofertaMostrada = true; }, 1400);
     }
   };
-  window.addEventListener("DOMContentLoaded", syncGarantias);
-  window.addEventListener("resize", syncGarantias);
-  setTimeout(syncGarantias, 700);
-  setTimeout(syncGarantias, 2000);
-
-  const hookCotiz = () => {
-    if (typeof window.abrirCotizadorParaLote !== "function" || window.abrirCotizadorParaLote._esBridgeAzul) return;
-    const _orig = window.abrirCotizadorParaLote;
-    window.abrirCotizadorParaLote = function(id) {
-      _orig.apply(this, arguments);
-      const pEx = document.getElementById("panel-excel");
-      if (pEx) pEx.style.display = "none";
-      const lote = (typeof inventarioLotes !== "undefined") ? inventarioLotes[id] : null;
-      const tar = document.getElementById("tarjeta") || document.querySelector(".tarjeta-lote, aside.tarjeta");
-      if (!lote || !tar) return;
-      tar.style.display = "block";
-      tar.classList.add("activa", "visible");
-      const setTxt = (idEl, val) => { const e = document.getElementById(idEl); if (e) e.innerText = val; };
-      setTxt("t-titulo", (lote.manzana ? "Mz. " + lote.manzana + " • " : "") + "Lote " + lote.lote);
-      setTxt("t-estado", lote.estado || "DISPONIBLE");
-      setTxt("t-area", lote.area || "Consultar");
-      setTxt("t-medidas", lote.medidas || "Consultar");
-      setTxt("t-precio", typeof formatSoles === "function" ? formatSoles(lote.precioNum) : ("S/ " + lote.precioNum));
-      const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
-      const sep = Number(est.montoSeparacion || CFG.montoSeparacion || 500);
-      const bono = Number(est.descuentoDirecto || 2000);
-      setTxt("txt-sep", "S/ " + sep.toLocaleString("es-PE"));
-      setTxt("txt-bono", "S/ " + bono.toLocaleString("es-PE"));
-      const mEl = document.getElementById("t-maps");
-      if (mEl) {
-        if (CFG.enlaceGoogleMaps) { mEl.href = CFG.enlaceGoogleMaps; mEl.style.display = "flex"; }
-        else mEl.style.display = "none";
-      }
-      const telAs = (new URLSearchParams(location.search).get("tel") || CFG.numeroWhatsapp || "51964910011").replace(/[^0-9]/g, "");
-      const telF = telAs.startsWith("51") ? telAs : "51" + telAs;
-      const baseWsp = ["https://","api.","whatsapp.","com/send?phone="].join("");
-      const msg = "Hola, me interesa el *Lote " + lote.lote + "* (" + (lote.area || "") + ") de *" + (CFG.nombreProyecto || "Proyecto") + "*. Quisiera solicitar proforma y detalles.";
-      const w1 = document.getElementById("t-wsp"); if (w1) w1.href = baseWsp + telF + "&text=" + encodeURIComponent(msg);
-      const w2 = document.getElementById("t-wsp-promo"); if (w2) w2.href = baseWsp + telF + "&text=" + encodeURIComponent(msg + " (Consulto por la promoción vigente)");
-      const sl = document.getElementById("cotiz-slider");
-      const pl = document.getElementById("cotiz-plazos");
-      const calc = () => {
-        const pct = sl ? Number(sl.value) : 20;
-        const ini = Math.round(lote.precioNum * (pct / 100));
-        const mes = pl ? Math.max(1, Number(pl.value) || 24) : 24;
-        setTxt("cotiz-ini-pct", pct + "%");
-        setTxt("cotiz-ini-monto", "S/ " + ini.toLocaleString("es-PE"));
-        const cuota = Math.max(0, lote.precioNum - ini) / mes;
-        setTxt("cotiz-cuota", "S/ " + cuota.toFixed(2));
-      };
-      if (sl) sl.oninput = calc;
-      if (pl) pl.onchange = calc;
-      calc();
-      const promo = document.getElementById("promo");
-      if (promo) {
-        promo.style.display = "none";
-        setTimeout(() => { promo.style.display = "block"; }, 1100);
-      }
-    };
-    window.abrirCotizadorParaLote._esBridgeAzul = true;
-  };
-  setInterval(hookCotiz, 300);
 })();

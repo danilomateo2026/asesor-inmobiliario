@@ -408,5 +408,33 @@ body.modo-cliente #panel-excel { display: none !important; }
     </div>
   </div>
   <script src="asesor.js?v=340"></script>
+<div id="modal-comparador" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.78); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; color:#0f172a; width:100%; max-width:760px; border-radius:18px; padding:20px; box-shadow:0 20px 45px rgba(0,0,0,0.45); max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; font-size:1.1rem; font-weight:900; color:#082f49;">⚖️ Comparador Lado a Lado de Lotes</h3>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="limpiarComparador()" style="padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:700; font-size:0.78rem; cursor:pointer;">🗑️ Vaciar</button>
+          <button type="button" onclick="cerrarModalComparador()" style="padding:6px 12px; border-radius:8px; border:none; background:#ef4444; color:#fff; font-weight:900; cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div id="comp-tabla-wrap" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+<div id="modal-lead-rapido" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.82); backdrop-filter:blur(8px); z-index:2500; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#0f172a; border:1.5px solid rgba(56,189,248,0.5); border-radius:20px; padding:22px; width:100%; max-width:380px; color:#f8fafc; box-shadow:0 20px 45px rgba(0,0,0,0.65);">
+      <h3 style="margin:0 0 4px; font-size:1.1rem; color:#38bdf8;">📅 Agendar Visita / Cotización</h3>
+      <p id="lead-sub-unidad" style="margin:0 0 14px; font-size:0.8rem; color:#94a3b8;">Unidad seleccionada</p>
+      <input type="text" id="lead-nombre" placeholder="Tu nombre completo" style="width:100%; padding:11px; margin-bottom:10px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.9rem;" />
+      <input type="tel" id="lead-tel" placeholder="Tu celular WhatsApp (Ej. 964910011)" style="width:100%; padding:11px; margin-bottom:10px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.9rem;" />
+      <select id="lead-motivo" style="width:100%; padding:11px; margin-bottom:14px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.88rem;">
+        <option value="Agendar visita guiada al proyecto">📅 Agendar visita guiada</option>
+        <option value="Solicitar proforma y cronograma de cuotas">📄 Solicitar proforma y cuotas</option>
+        <option value="Consultar financiamiento directo">💰 Consultar financiamiento</option>
+      </select>
+      <button type="button" onclick="enviarLeadRapido()" style="width:100%; padding:12px; border:none; border-radius:11px; background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; font-weight:900; font-size:0.92rem; cursor:pointer; margin-bottom:8px;">Confirmar y Continuar a WhatsApp</button>
+      <button type="button" onclick="document.getElementById('modal-lead-rapido').style.display='none'" style="width:100%; padding:9px; border:1px solid #334155; border-radius:10px; background:transparent; color:#94a3b8; font-weight:700; cursor:pointer;">Cancelar</button>
+    </div>
+  </div>
+
 </body>
 </html>
