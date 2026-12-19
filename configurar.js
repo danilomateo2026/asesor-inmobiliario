@@ -2722,7 +2722,8 @@ guardarPlanoDesdeEstudio = async function(silencioso = false) {
     if (listaProyectos[proyDestino].estilos) listaProyectos[proyDestino].estilos.archivoPlanoSvg = svgFinal ? "plano.svg" : "";
     if (ESTUDIO_BG_DATAURL) {
       listaProyectos[proyDestino].fondoPc = ESTUDIO_BG_DATAURL;
-      listaProyectos[proyDestino].fondoMovil = ESTUDIO_BG_DATAURL;
+      const _mvExist = urlsLocalesPlanos.movil || localStorage.getItem("arcocasas_fondo_movil_" + proyDestino) || listaProyectos[proyDestino].fondoMovil || "";
+      if (!_mvExist) listaProyectos[proyDestino].fondoMovil = ESTUDIO_BG_DATAURL;
     }
   }
   const inpSvg = document.getElementById("cfg-arch-svg");
