@@ -2006,8 +2006,11 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       if (typeof seMovioMapa !== "undefined" && seMovioMapa) return;
       let poly = e.target.closest(".lote, polygon[id^='LOTE'], path[id^='LOTE']");
       if (!poly && e.target.tagName && e.target.tagName.toLowerCase() === "text") {
-        const txt = (e.target.textContent || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
-        poly = Array.from(caja.querySelectorAll(".lote, polygon[id], path[id]")).find(el => (el.id || "").toUpperCase().includes(txt));
+        const num = (e.target.textContent || "").replace(/[^0-9]/g, "");
+        poly = Array.from(caja.querySelectorAll(".lote, polygon[id], path[id]")).find(el => {
+          const eid = (el.id || "").toUpperCase();
+          return num && (eid.endsWith("-" + num) || eid.endsWith("-" + num.padStart(2, "0")) || eid.includes(num));
+        });
       }
       if (!poly) return;
       const pid = poly.id || Object.keys(inventarioLotes || {})[0];
