@@ -1795,9 +1795,12 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       ctx.fillStyle = "#475569";
       ctx.font = "600 22px system-ui, -apple-system, sans-serif";
       ctx.fillText("Área Total del Terreno:", 82, 432);
+      const _numAreaM2 = Number(String(areaTxt || "").replace(/[^0-9.]/g, "")) || 0;
+      const _numPrecM2 = Number(String(precioTxt || "").replace(/[^0-9.]/g, "")) || 0;
+      const _pm2Str = (_numAreaM2 > 0 && _numPrecM2 > 0) ? ("  (S/ " + (_numPrecM2 / _numAreaM2).toFixed(2) + " / m²)") : "";
       ctx.fillStyle = "#0f172a";
-      ctx.font = "900 26px system-ui, -apple-system, sans-serif";
-      ctx.fillText(areaTxt, 355, 432);
+      ctx.font = "900 25px system-ui, -apple-system, sans-serif";
+      ctx.fillText(areaTxt + _pm2Str, 355, 432);
 
       ctx.fillStyle = "#475569";
       ctx.font = "600 22px system-ui, -apple-system, sans-serif";
@@ -1835,29 +1838,46 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
 
       let yPos = 632;
       filas.forEach(([lbl, val]) => {
+        const esRefTach = _esContP && lbl.startsWith("Precio Referencial");
+        const esFinalCont = _esContP && lbl.startsWith("Precio Final Contado");
         ctx.fillStyle = "#475569";
         ctx.font = "600 22px system-ui, -apple-system, sans-serif";
         ctx.fillText(lbl, 82, yPos);
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "800 23px system-ui, -apple-system, sans-serif";
-        ctx.fillText(val.slice(0, 34), 385, yPos);
+        ctx.fillStyle = esRefTach ? "#94a3b8" : (esFinalCont ? "#047857" : "#0f172a");
+        ctx.font = esFinalCont ? "900 25px system-ui, -apple-system, sans-serif" : "800 23px system-ui, -apple-system, sans-serif";
+        const txtV = val.slice(0, 34);
+        ctx.fillText(txtV, 385, yPos);
+        if (esRefTach) {
+          const wV = ctx.measureText(txtV).width || 110;
+          ctx.save();
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(382, yPos - 8);
+          ctx.lineTo(388 + wV, yPos - 8);
+          ctx.stroke();
+          ctx.restore();
+        }
         yPos += 52;
       });
 
-      // Caja Cuota Mensual Destacada
-      ctx.fillStyle = "#eff6ff";
+      // Caja Destacada (Ahorro Contado vs Cuota Mensual)
+      const _nTach = Number(String(_tachP || "").replace(/[^0-9.]/g, "")) || 0;
+      const _nFin = Number(String(_finP || "").replace(/[^0-9.]/g, "")) || 0;
+      const _ahorroC = Math.max(0, Math.round(_nTach - _nFin));
+      ctx.fillStyle = _esContP ? "#ecfdf5" : "#eff6ff";
       ctx.beginPath();
       ctx.roundRect(78, 800, 744, 88, 16);
       ctx.fill();
-      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeStyle = _esContP ? "#10b981" : "#38bdf8";
       ctx.stroke();
 
-      ctx.fillStyle = "#0369a1";
-      ctx.font = "800 24px system-ui, -apple-system, sans-serif";
-      ctx.fillText("CUOTA MENSUAL ESTIMADA:", 104, 853);
-      ctx.fillStyle = "#082f49";
+      ctx.fillStyle = _esContP ? "#047857" : "#0369a1";
+      ctx.font = "800 23px system-ui, -apple-system, sans-serif";
+      ctx.fillText(_esContP ? (_ahorroC > 0 ? "AHORRO DIRECTO AL CONTADO:" : "PRECIO FINAL AL CONTADO:") : "CUOTA MENSUAL ESTIMADA:", 104, 853);
+      ctx.fillStyle = _esContP ? "#065f46" : "#082f49";
       ctx.font = "900 32px system-ui, -apple-system, sans-serif";
-      ctx.fillText(cuotaTxt, 480, 855);
+      ctx.fillText(_esContP ? (_ahorroC > 0 ? "S/ " + _ahorroC.toLocaleString("es-PE") : _finP) : cuotaTxt, 480, 855);
 
       // Pie de Asesor
       ctx.fillStyle = "#0f172a";
@@ -1871,7 +1891,14 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 26px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Asesor: " + asesorRef.slice(0, 36), 82, 1026);
+      ctx.fillText("Asesor: " + asesorRef.slice(0, 36), 82, 1022);
+      const _numCfgW = String(telRef || (typeof CFG !== "undefined" && CFG.numeroWhatsapp) || "").replace(/[^0-9]/g, "");
+      if (_numCfgW) {
+        const _wspFmt = _numCfgW.startsWith("51") ? ("+" + _numCfgW) : ("+51 " + _numCfgW);
+        ctx.fillStyle = "#4ade80";
+        ctx.font = "800 21px system-ui, -apple-system, sans-serif";
+        ctx.fillText("📱 WhatsApp directo: " + _wspFmt, 82, 1054);
+      }
 
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "600 21px system-ui, -apple-system, sans-serif";
