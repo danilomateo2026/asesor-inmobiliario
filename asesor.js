@@ -1882,22 +1882,23 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       // Pie de Asesor
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
-      ctx.roundRect(48, 940, 804, 152, 20);
+      ctx.roundRect(48, 932, 804, 174, 20);
       ctx.fill();
 
       ctx.fillStyle = "#38bdf8";
-      ctx.font = "800 19px system-ui, -apple-system, sans-serif";
-      ctx.fillText("ATENCIÓN PERSONALIZADA Y RESERVAS", 82, 984);
+      ctx.font = "800 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText("ATENCIÓN PERSONALIZADA Y RESERVAS", 82, 970);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 26px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Asesor: " + asesorRef.slice(0, 36), 82, 1022);
+      ctx.fillText("Asesor: " + asesorRef.slice(0, 36), 82, 1010);
       const _numCfgW = String(telRef || (typeof CFG !== "undefined" && CFG.numeroWhatsapp) || "").replace(/[^0-9]/g, "");
       if (_numCfgW) {
-        const _wspFmt = _numCfgW.startsWith("51") ? ("+" + _numCfgW) : ("+51 " + _numCfgW);
+        const _loc9 = _numCfgW.startsWith("51") ? _numCfgW.slice(2) : _numCfgW;
+        const _wspFmt = _loc9.length === 9 ? ("+51 " + _loc9.slice(0,3) + " " + _loc9.slice(3,6) + " " + _loc9.slice(6)) : ("+51 " + _loc9);
         ctx.fillStyle = "#4ade80";
         ctx.font = "800 21px system-ui, -apple-system, sans-serif";
-        ctx.fillText("📱 WhatsApp directo: " + _wspFmt, 82, 1054);
+        ctx.fillText("📱 WhatsApp directo: " + _wspFmt, 82, 1048);
       }
 
       ctx.fillStyle = "#cbd5e1";
