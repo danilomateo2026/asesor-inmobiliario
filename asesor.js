@@ -722,6 +722,12 @@ function abrirCotizadorParaLote(id) {
   };
   window.iniciarCotizadorLote = function(d, titulo, baseWsp, firma) {
     const box = document.getElementById("box-cotizador"); if (!box) return;
+    if (typeof CFG !== "undefined" && (CFG.modoInteres === "solo_contado" || CFG.soloContado === true)) {
+      box.style.display = "none";
+      const bCont = document.getElementById("box-oferta-contado");
+      if (bCont) bCont.style.display = "block";
+      return;
+    }
     const pNum = Number(d.precioNum) || Number(String(d.precio || "").replace(/[^0-9.]/g, "")) || 0;
     const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
     if (d.estado === "DISPONIBLE" && pNum > 0 && !esContado) {
