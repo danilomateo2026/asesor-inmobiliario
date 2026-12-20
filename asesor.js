@@ -577,7 +577,7 @@ const curDiff = Math.hypot(evCache[0].clientX - evCache[1].clientX, evCache[0].c
 if (prevDiff > 0) { escala = +(escala * (curDiff / prevDiff)).toFixed(3); aplicarZoom(); }
 prevDiff = curDiff;
 } else if (arrastrando && evCache.length === 1) {
-if (Math.abs(e.clientX - inicioX - posX) > 4 || Math.abs(e.clientY - inicioY - posY) > 4) seMovioMapa = true;
+if (Math.abs(e.clientX - inicioX - posX) > 10 || Math.abs(e.clientY - inicioY - posY) > 10) seMovioMapa = true;
 posX = e.clientX - inicioX; posY = e.clientY - inicioY; aplicarZoom();
 }
 });
@@ -662,65 +662,101 @@ function abrirCotizadorParaLote(id) {
   if (new URLSearchParams(window.location.search).get("modo") === "cliente" && typeof window.abrirTarjetaAzulCliente === "function") { window.abrirTarjetaAzulCliente(lote, id); return; }
   document.getElementById("xl-select-lote").value = id;
   document.getElementById("xl-area-med").innerText = lote.area + " | " + lote.medidas;
-  document.getElementById("xl-precio-lista").innerText = formatSoles(lote.precioNum);
-  const sepCfg = Number((CFG.estilos && CFG.estilos.montoSeparacion) || CFG.montoSeparacion || 500);
+  document.getElementById("xl-precio-lista").innerText = formatearSoles(lote.precioNum);
+  const sepCfg = Number(CFG.montoSeparacion || 500);
   const elSep = document.getElementById("xl-separacion");
   if (elSep && (!elSep.dataset.editado || Number(elSep.value) <= 0)) elSep.value = sepCfg;
   const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
   const elCuotas = document.getElementById("xl-cuotas");
-  if (elCuotas) {
-    if (esContado) {
-      elCuotas.value = 1;
-      elCuotas.disabled = true;
-    } else {
-      elCuotas.disabled = false;
-      const plazoCfg = Math.max(1, parseInt(CFG.tiempoFinanciamiento, 10) || 24);
-      if (!elCuotas.dataset.editado) elCuotas.value = plazoCfg;
-    }
-  }
-  const elInt = document.getElementById("xl-interes");
-  if (elInt && CFG.tasaTea !== undefined && !elInt.dataset.editado) {
-    elInt.value = Math.max(0, parseFloat(CFG.tasaTea) || 0);
-  }
-  const pEx = document.getElementById("panel-excel");
-  const _esModoCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
-  if (_esModoCli && pEx) {
-    pEx.style.borderColor = "#0284c7";
-    const hdrEx = pEx.querySelector(".excel-header");
-    if (hdrEx) hdrEx.style.background = "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)";
-    const titEx = pEx.querySelector(".excel-header h3");
-    if (titEx) titEx.textContent = "🏡 COTIZADOR INTERACTIVO — " + (CFG.nombreProyecto || "PROYECTO");
-    const inpDesc = document.getElementById("xl-descuento");
-    if (inpDesc) { inpDesc.value = 0; if (inpDesc.closest("tr")) inpDesc.closest("tr").style.display = "none"; }
-    const trPromo = document.getElementById("xl-precio-final");
-    if (trPromo && trPromo.closest("tr")) trPromo.closest("tr").style.display = "none";
-    ["btn-xl-postores", "btn-xl-bloquear"].forEach(idB => {
-      const b = document.getElementById(idB);
-      if (b) b.style.display = "none";
-    });
-    const gridBtns = pEx.querySelector(".grid-botones-excel");
-    if (gridBtns && !document.getElementById("btn-xl-wsp-cli")) {
-      const bw = document.createElement("button");
-      bw.type = "button";
-      bw.id = "btn-xl-wsp-cli";
-      bw.className = "btn-excel";
-      bw.style.cssText = "grid-column:1/-1;background:linear-gradient(135deg,#0284c7,#0369a1);font-size:0.86rem;padding:12px;";
-      bw.innerHTML = "💬 Separar / Consultar Lote por WhatsApp";
-      bw.onclick = function() {
-        const loteTxt = document.getElementById("xl-select-lote")?.selectedOptions[0]?.textContent || loteActivoId || "Lote";
-        const cuotaTxt = document.getElementById("xl-cuota-mensual")?.textContent || "";
-        const nomCli = (document.getElementById("xl-cliente-nombre")?.value || "").trim();
-        const telAs = (new URLSearchParams(location.search).get("tel") || CFG.numeroWhatsapp || "51964910011").replace(/[^0-9]/g, "");
-        const telF = telAs.startsWith("51") ? telAs : "51" + telAs;
-        const msg = "Hola" + (nomCli ? " soy " + nomCli + "," : ",") + " me interesa el *" + loteTxt + "* de *" + (CFG.nombreProyecto || "Proyecto") + "* (Cuota referencial: " + cuotaTxt + "). Quisiera información para separarlo.";
-        window.open(["https://","api.","whatsapp.","com/send?phone="].join("") + telF + "&text=" + encodeURIComponent(msg), "_blank");
-      };
-      gridBtns.appendChild(bw);
-    }
-  }
-  pEx.style.display = "block";
+  if (elCuotas) { if (esContado) { elCuotas.value = 1; elCuotas.disabled = true; } else { elCuotas.disabled = false; } }
+  document.getElementById("panel-excel").style.display = "block";
   recalcularExcel();
 }
+
+  let relojOferta = null, ofertaMostrada = false, estadoLoteActivo = "DISPONIBLE", cotizData = { precio: 0, plazo: 12, titulo: "", baseWsp: "", firma: "" };
+  window.cerrarTarjeta = function() {
+    if (estadoLoteActivo === "DISPONIBLE" && !ofertaMostrada) {
+      const pr = document.getElementById("promo"); if (pr) pr.style.display = "block"; ofertaMostrada = true;
+    } else {
+      clearTimeout(relojOferta);
+      const tEl = document.getElementById("tarjeta"); if (tEl) { tEl.style.display = "none"; tEl.classList.remove("sheet-expandida"); }
+      document.body.classList.remove("tarjeta-abierta");
+      document.querySelectorAll(".lote.seleccionado").forEach(x => x.classList.remove("seleccionado"));
+    }
+  };
+  window.actualizarBadgeUrgenciaLote = function(d) {
+    const box = document.getElementById("t-urgencia"); if (!box) return;
+    if (d.estado !== "DISPONIBLE") { box.style.display = "none"; return; }
+    const todos = Object.values(inventarioLotes || {}).filter(x => x && x.estado === "DISPONIBLE");
+    const mz = String(d.manzana || "").trim().toUpperCase();
+    const enMz = mz ? todos.filter(x => String(x.manzana || "").trim().toUpperCase() === mz) : todos;
+    let msg = todos.length === 1 ? "🚨 ¡Última unidad disponible en todo el proyecto!" : (mz && enMz.length <= 4 ? "⚡ ¡Solo quedan " + enMz.length + " en Mz. " + mz + "!" : "🔥 Alta demanda: " + todos.length + " disponibles hoy");
+    box.innerText = msg; box.style.display = msg ? "block" : "none";
+  };
+  window.recalcularCuota = function() {
+    const pct = Number(document.getElementById("cotiz-slider")?.value) || 20;
+    const elPct = document.getElementById("cotiz-ini-pct"); if (elPct) elPct.innerText = pct;
+    const neto = Math.max(0, cotizData.precio - (Number(CFG.bonoDescuento) || 0));
+    const ini = Math.round(neto * (pct / 100)), saldoBase = Math.max(0, neto - ini);
+    const sinInt = (cotizData.plazo === 12), pctAplicado = sinInt ? 0 : (Number(CFG.interesMas12 || CFG.tasaTea) || 0);
+    const cuota = Math.round((saldoBase * (1 + pctAplicado / 100)) / (cotizData.plazo || 12));
+    const elIni = document.getElementById("cotiz-ini-monto"); if (elIni) elIni.innerText = "S/ " + ini.toLocaleString("es-PE");
+    const tagTasa = document.getElementById("cotiz-tipo-tasa");
+    if (tagTasa) { tagTasa.innerText = sinInt ? "12m sin intereses" : (pctAplicado > 0 ? "+" + pctAplicado + "% interés" : "Tasa a convenir"); }
+    const elCuota = document.getElementById("cotiz-cuota"); if (elCuota) elCuota.innerText = "S/ " + cuota.toLocaleString("es-PE") + " / mes";
+    const txt = "Hola " + (CFG.nombreEmpresa || "") + cotizData.firma + ", cotice " + cotizData.titulo + ": Inicial " + pct + "% (S/ " + ini.toLocaleString("es-PE") + ") + " + cotizData.plazo + " cuotas de S/ " + cuota.toLocaleString("es-PE");
+    const btnW1 = document.getElementById("t-wsp"); if (btnW1 && cotizData.baseWsp) { const u = cotizData.baseWsp + encodeURIComponent(txt); btnW1.href = u; btnW1.onclick = e => { e.preventDefault(); window.location.href = u; }; }
+  };
+  window.cambiarPlazoCotiz = function(meses, btn) {
+    cotizData.plazo = Number(meses) || 12;
+    document.querySelectorAll(".btn-mes").forEach(b => b.classList.remove("activo"));
+    if (btn) btn.classList.add("activo"); window.recalcularCuota();
+  };
+  window.iniciarCotizadorLote = function(d, titulo, baseWsp, firma) {
+    const box = document.getElementById("box-cotizador"); if (!box) return;
+    const pNum = Number(d.precioNum) || Number(String(d.precio || "").replace(/[^0-9.]/g, "")) || 0;
+    const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+    if (d.estado === "DISPONIBLE" && pNum > 0 && !esContado) {
+      cotizData = { precio: pNum, plazo: 12, titulo, baseWsp, firma };
+      const bTag = document.getElementById("cotiz-bono-tag"); if (bTag) bTag.innerText = (Number(CFG.bonoDescuento) || 0) > 0 ? "-S/ " + Number(CFG.bonoDescuento).toLocaleString("es-PE") + " bono" : "";
+      const sl = document.getElementById("cotiz-slider"); if (sl) sl.value = 20;
+      document.querySelectorAll(".btn-mes").forEach((b, i) => b.classList.toggle("activo", i === 0));
+      box.style.display = "block"; window.recalcularCuota();
+    } else { box.style.display = "none"; }
+  };
+  window.abrirTarjetaAzulCliente = function(d, id) {
+    if (!d) return;
+    if (typeof syncGarantiasCliente === "function") syncGarantiasCliente();
+    const pEx = document.getElementById("panel-excel"); if (pEx) pEx.style.display = "none";
+    const tar = document.getElementById("tarjeta"); if (!tar) return;
+    if (tar.parentElement && tar.parentElement.id === "visor") document.body.appendChild(tar);
+    clearTimeout(relojOferta); ofertaMostrada = false; estadoLoteActivo = d.estado || "DISPONIBLE";
+    const emp = CFG.nombreEmpresa || "Inmobiliaria", proy = CFG.nombreProyecto || "Proyecto";
+    const telRaw = (new URLSearchParams(location.search).get("tel") || CFG.numeroWhatsapp || "51964910011").replace(/[^0-9]/g, "");
+    const telFinal = telRaw.startsWith("51") ? telRaw : "51" + telRaw;
+    const asesorNom = new URLSearchParams(location.search).get("asesor") || "", firma = asesorNom ? " (Atención: " + asesorNom + ")" : "";
+    const montoSep = Number(CFG.montoSeparacion) || 500, bonoDesc = Number(CFG.bonoDescuento) || 0;
+    const setT = (i, v) => { const e = document.getElementById(i); if (e) e.innerText = v; };
+    setT("t-empresa", emp); setT("t-proyecto", proy);
+    const elLogo = document.getElementById("t-logo"); if (elLogo && CFG.logo) elLogo.src = CFG.logo;
+    const boxAs = document.getElementById("t-asesor-box"), nomAs = document.getElementById("t-asesor-nombre");
+    if (boxAs && nomAs) { nomAs.innerText = asesorNom; boxAs.style.display = asesorNom ? "inline-block" : "none"; }
+    const titulo = (d.manzana ? "Mz. " + d.manzana + " - " : "") + "Lote " + (d.lote || id || "");
+    setT("t-titulo", titulo); setT("t-estado", estadoLoteActivo); setT("t-area", d.area || "-"); setT("t-med", d.medidas || "-"); setT("t-precio", d.precio || "-");
+    const badge = document.getElementById("t-estado");
+    if (badge) { badge.style.background = estadoLoteActivo === "DISPONIBLE" ? "#86efac" : (estadoLoteActivo === "SEPARADO" ? "#fde047" : "#fda4af"); badge.style.color = estadoLoteActivo === "DISPONIBLE" ? "#064e3b" : "#713f12"; }
+    const elMaps = document.getElementById("t-maps"), urlM = CFG.linkGoogleMaps || CFG.googleMaps || "";
+    if (elMaps) { if (urlM) { elMaps.href = urlM; elMaps.style.display = "flex"; } else elMaps.style.display = "none"; }
+    const baseWsp = ["https://", "api.", "whatsapp.", "com/send?phone="].join("") + telFinal + "&text=";
+    window.actualizarBadgeUrgenciaLote(d); window.iniciarCotizadorLote(d, titulo, baseWsp, firma);
+    const btnW1 = document.getElementById("t-wsp"); if (btnW1) { const u1 = baseWsp + encodeURIComponent("Hola " + emp + firma + ", deseo info del " + titulo + " en " + proy); btnW1.href = u1; btnW1.onclick = e => { e.preventDefault(); window.location.href = u1; }; }
+    setT("txt-bono", "S/ " + bonoDesc.toLocaleString("es-PE")); setT("txt-sep", "S/ " + montoSep.toLocaleString("es-PE"));
+    const btnW2 = document.getElementById("t-wsp-promo"); if (btnW2) { const u2 = baseWsp + encodeURIComponent("Hola " + emp + firma + "! Deseo SEPARAR CON S/ " + montoSep + " el " + titulo + " en " + proy); btnW2.href = u2; btnW2.onclick = e => { e.preventDefault(); window.location.href = u2; }; }
+    const sh = document.getElementById("sheet-handle"); if (sh) { sh.style.display = window.innerWidth <= 768 ? "flex" : "none"; sh.onclick = () => tar.classList.toggle("sheet-expandida"); }
+    const pr = document.getElementById("promo"); if (pr) pr.style.display = "none";
+    tar.style.display = "block"; document.body.classList.add("tarjeta-abierta");
+    if (estadoLoteActivo === "DISPONIBLE" && pr) relojOferta = setTimeout(() => { pr.style.display = "block"; ofertaMostrada = true; }, 2500);
+  };
 
 function obtenerSlugProyectoInt() {
   return obtenerIdProyAsesor();
