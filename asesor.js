@@ -1,3 +1,4 @@
+var relojOferta = null, ofertaMostrada = false, estadoLoteActivo = "DISPONIBLE", cotizData = { precio: 0, plazo: 12, titulo: "", baseWsp: "", firma: "" };
 const leerJSONStorage = window.leerJSONStorage || function(k, d){ try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch(e){ return d; } };
 function obtenerIdProyAsesor(){ return new URLSearchParams(window.location.search).get("proyecto") || (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID ? PROYECTO_ACTUAL_ID : (Object.keys(PROYECTOS || {})[0] || "default")); }
 if (location.search.indexOf("reset=1") !== -1) { localStorage.removeItem(("arcocasas_bloqueos_" + obtenerIdProyAsesor())); }
@@ -674,7 +675,6 @@ function abrirCotizadorParaLote(id) {
   recalcularExcel();
 }
 
-  let relojOferta = null, ofertaMostrada = false, estadoLoteActivo = "DISPONIBLE", cotizData = { precio: 0, plazo: 12, titulo: "", baseWsp: "", firma: "" };
   window.cerrarTarjeta = function() {
     if (estadoLoteActivo === "DISPONIBLE" && !ofertaMostrada) {
       const pr = document.getElementById("promo"); if (pr) pr.style.display = "block"; ofertaMostrada = true;
