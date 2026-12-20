@@ -181,6 +181,7 @@ async function iniciarMapaYDatos() {
           Object.assign(CFG, rCfg);
           if (rCfg.estilos) CFG.estilos = Object.assign({}, CFG.estilos || {}, rCfg.estilos);
           try { const _la = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}"); _la[pidAs] = Object.assign({}, _la[pidAs] || {}, CFG); localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(_la)); } catch (_) {}
+          if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias();
         }
         if (rPl && typeof rPl === "object") {
           if (rPl.svgPlano && rPl.svgPlano.includes("<svg")) CFG.svgPlano = rPl.svgPlano;
@@ -2204,3 +2205,25 @@ window.enviarLeadRapido = async function() {
 document.addEventListener("click", function(ev){ if (ev.target && ev.target.closest("#btn-agendar-visita")) { ev.preventDefault(); ev.stopPropagation(); if (typeof window.abrirModalLeadRapido === "function") window.abrirModalLeadRapido(); } }, true);
 
 document.addEventListener("click", function(ev){ if (ev.target && ev.target.closest("#btn-descargar-proforma")) { ev.preventDefault(); ev.stopPropagation(); if (typeof window.descargarProformaPNG === "function") window.descargarProformaPNG(); } }, true);
+
+
+window.actualizarCintilloGarantias = function() {
+  try {
+    const pid = (typeof obtenerIdProyAsesor === "function") ? obtenerIdProyAsesor() : "proyecto-principal";
+    const locP = (typeof leerJSONStorage === "function" ? leerJSONStorage("arcocasas_proyectos_local", {}) : {})[pid] || {};
+    const cfgM = Object.assign({}, locP, (typeof CFG !== "undefined" ? CFG : {}));
+    const est = Object.assign({}, locP.estilos || {}, cfgM.estilos || {});
+    const g1 = (est.garantia1 ?? cfgM.garantia1 ?? "").trim();
+    const g2 = (est.garantia2 ?? cfgM.garantia2 ?? "").trim();
+    const g3 = (est.garantia3 ?? cfgM.garantia3 ?? "").trim();
+    [["badge-1", g1], ["badge-2", g2], ["badge-3", g3]].forEach(([id, txt]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (txt) { el.innerText = txt; el.style.display = "inline-flex"; }
+      else { el.style.display = "none"; }
+    });
+  } catch (_) {}
+};
+
+document.addEventListener("DOMContentLoaded", function(){ if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); });
+if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias();
