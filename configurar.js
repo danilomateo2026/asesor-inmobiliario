@@ -1658,7 +1658,9 @@ guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFir
       publicado: true
     }, proy.urlFirebase);
     try {
-      const _uDir = proy.urlFirebase.replace(/\/+$/, "") + "/inmobiliaria/" + idActivo + "/config.json";
+      const _fbSeg = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : proy.urlFirebase) || "").replace(/\/+$/, "");
+      const _fbOk = (_fbSeg && _fbSeg.includes(".firebaseio.com") && !_fbSeg.replace("https://","").startsWith("firebaseio.com")) ? _fbSeg : "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
+      const _uDir = _fbOk + "/inmobiliaria/" + idActivo + "/config.json";
       await fetch(_uDir, { method: "PATCH", body: JSON.stringify({
         modoInteres: proy.modoInteres || "sin_intereses",
         soloContado: (proy.modoInteres === "solo_contado" || proy.soloContado === true),
