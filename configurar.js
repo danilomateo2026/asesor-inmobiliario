@@ -1648,6 +1648,20 @@ guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFir
       garantia3: (proy.estilos && proy.estilos.garantia3) || "",
       publicado: true
     }, proy.urlFirebase);
+    try {
+      const _uDir = proy.urlFirebase.replace(/\/+$/, "") + "/inmobiliaria/" + idActivo + "/config.json";
+      await fetch(_uDir, { method: "PATCH", body: JSON.stringify({
+        modoInteres: proy.modoInteres || "sin_intereses",
+        soloContado: (proy.modoInteres === "solo_contado" || proy.soloContado === true),
+        tasaTea: Number(proy.tasaTea) || 0,
+        activoSeparacionPromo: (proy.activoSeparacionPromo !== false),
+        montoSeparacionPromo: Number(proy.montoSeparacionPromo ?? 500),
+        activoBonoDescuento: (proy.activoBonoDescuento !== false),
+        bonoDescuentoPromo: Number(proy.bonoDescuentoPromo ?? 5000),
+        activoTiempoFinanciamiento: (proy.activoTiempoFinanciamiento !== false),
+        tiempoFinanciamientoMeses: Number(proy.tiempoFinanciamientoMeses ?? 24)
+      }) });
+    } catch (_) {}
     const _fPcReal = urlsLocalesPlanos.pc || localStorage.getItem("arcocasas_fondo_pc_" + idActivo) || proy.fondoPc || "";
     const _fMvReal = urlsLocalesPlanos.movil || localStorage.getItem("arcocasas_fondo_movil_" + idActivo) || proy.fondoMovil || "";
     if (_fPcReal) proy.fondoPc = _fPcReal;
