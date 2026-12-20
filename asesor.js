@@ -262,6 +262,7 @@ async function hidratarEstudioPlanoAsesor(pidAs) {
       if (ep.fondoMovil) { CFG.fondoMovil = ep.fondoMovil; try { localStorage.setItem("arcocasas_fondo_movil_" + pidAs, ep.fondoMovil); } catch(_) {} }
       if (ep.svgPlano) CFG.svgPlano = ep.svgPlano;
       if (Array.isArray(ep.poligonos) && ep.poligonos.length) {
+        window._lotesEstudioPlano = ep.poligonos;
         ep.poligonos.forEach((p, idxP) => {
           const pid = p.id || ("LOTE-" + (p.manzana || "A") + "-" + (p.lote || (idxP + 1)));
           const pNum = Number(p.precio) || 0;
@@ -338,7 +339,7 @@ function sincronizarListaLotes(lista) {
 async function cargarDatosInventario() {
   aplicarCalibracionAsesor();
   const proyId = obtenerIdProyAsesor();
-  let base = Array.isArray(CFG.inventarioLotes) && CFG.inventarioLotes.length > 0 ? CFG.inventarioLotes : [];
+  let base = (Array.isArray(CFG.inventarioLotes) && CFG.inventarioLotes.length > 0) ? CFG.inventarioLotes : (Array.isArray(window._lotesEstudioPlano) ? window._lotesEstudioPlano : []);
   if (!base.length) {
     const ex = localStorage.getItem("arcocasas_excel_" + proyId);
     if (ex) { try { const parsed = JSON.parse(ex); if (Array.isArray(parsed) && parsed.length > 0) base = parsed; } catch (e) {} }
@@ -655,11 +656,11 @@ function abrirCotizadorParaLote(id) {
   const numClean = String(id || "").replace(/[^0-9]/g, "");
   const matchKey = inventarioLotes[id] ? id : (keysInv.find(k => k.replace(/[^0-9A-Za-z]/g, "").toUpperCase() === idClean || (numClean && k.endsWith(numClean))) || keysInv[0]);
   const lote = matchKey ? inventarioLotes[matchKey] : null;
-  if (!lote) return;
+  const loteFinal = lote || { id: id || 'LOTE-01', manzana: 'A', lote: String(id || '01').replace(/^.*-/, ''), area: 'Consultar', medidas: 'Consultar', precioNum: 0, precio: 'Consultar', estado: 'DISPONIBLE' };
   id = matchKey;
   loteActivoId = id;
   resaltarLoteAsesor(id);
-  if (new URLSearchParams(window.location.search).get("modo") === "cliente" && typeof window.abrirTarjetaAzulCliente === "function") { window.abrirTarjetaAzulCliente(lote, id); return; }
+  if (new URLSearchParams(window.location.search).get("modo") === "cliente" && typeof window.abrirTarjetaAzulCliente === "function") { window.abrirTarjetaAzulCliente(loteFinal, id); return; }
   document.getElementById("xl-select-lote").value = id;
   document.getElementById("xl-area-med").innerText = lote.area + " | " + lote.medidas;
   document.getElementById("xl-precio-lista").innerText = formatearSoles(lote.precioNum);
@@ -979,7 +980,7 @@ function configurarEventosCotizador() {
 
   document.getElementById("btn-xl-bloquear").onclick = async () => {
     const lote = inventarioLotes[loteActivoId];
-    if (!lote) return;
+    const loteFinal = lote || { id: id || 'LOTE-01', manzana: 'A', lote: String(id || '01').replace(/^.*-/, ''), area: 'Consultar', medidas: 'Consultar', precioNum: 0, precio: 'Consultar', estado: 'DISPONIBLE' };
     const cliente = document.getElementById("xl-cliente-nombre").value.trim() || "Cliente en proceso";
     const montoSep = parseFloat(document.getElementById("xl-separacion").value) || 500;
     const pFinalNum = Math.max(0, lote.precioNum - (parseFloat(document.getElementById("xl-descuento").value) || 0));
@@ -991,7 +992,7 @@ function configurarEventosCotizador() {
   if (btnVenderXl) {
     btnVenderXl.onclick = async () => {
       const lote = inventarioLotes[loteActivoId];
-      if (!lote) return;
+      const loteFinal = lote || { id: id || 'LOTE-01', manzana: 'A', lote: String(id || '01').replace(/^.*-/, ''), area: 'Consultar', medidas: 'Consultar', precioNum: 0, precio: 'Consultar', estado: 'DISPONIBLE' };
       const cliente = document.getElementById("xl-cliente-nombre").value.trim() || "Cliente comprador";
       const montoSep = parseFloat(document.getElementById("xl-separacion").value) || 500;
       const pFinalNum = Math.max(0, lote.precioNum - (parseFloat(document.getElementById("xl-descuento").value) || 0));
