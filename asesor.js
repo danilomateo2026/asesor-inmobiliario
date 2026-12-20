@@ -489,7 +489,7 @@ function pintarLotesEnPlano() {
     el.onclick = (e) => {
       e.stopPropagation();
       if (seMovioMapa) return;
-      if (item.estado === "DISPONIBLE") abrirCotizadorParaLote(item.id);
+      if (String(item.estado).toUpperCase() === "DISPONIBLE" || new URLSearchParams(window.location.search).get("modo") === "cliente") abrirCotizadorParaLote(item.id);
       else {
         resaltarLoteAsesor(item.id);
         if (item.estado === "SEPARADO" && confirm(`El Lote ${item.lote} está SEPARADO.\n¿Deseas marcarlo ahora como VENTA REALIZADA para sumar tu comisión?`)) {
@@ -519,7 +519,7 @@ function pintarLotesEnPlano() {
       poly.onclick = (e) => {
         e.stopPropagation();
         if (seMovioMapa) return;
-        if (estPoly === "DISPONIBLE") abrirCotizadorParaLote(pid);
+        if (estPoly === "DISPONIBLE" || new URLSearchParams(window.location.search).get("modo") === "cliente") abrirCotizadorParaLote(pid);
         else { resaltarLoteAsesor(pid); alert(`El Lote ${numLote} está ${estPoly}.`); }
       };
     });
