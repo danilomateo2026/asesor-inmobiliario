@@ -697,7 +697,9 @@ function abrirCotizadorParaLote(id) {
   window.recalcularCuota = function() {
     const pct = Number(document.getElementById("cotiz-slider")?.value) || 20;
     const elPct = document.getElementById("cotiz-ini-pct"); if (elPct) elPct.innerText = pct;
-    const neto = Math.max(0, cotizData.precio - (Number(CFG.bonoDescuento) || 0));
+    const pBase = Number(cotizData.precio) || Number(String(document.getElementById('t-precio')?.innerText || '').replace(/[^0-9.]/g, '')) || 0;
+    const bDesc = Number((CFG.estilos && CFG.estilos.descuentoDirecto) || CFG.bonoDescuento) || 0;
+    const neto = Math.max(0, pBase - bDesc);
     const ini = Math.round(neto * (pct / 100)), saldoBase = Math.max(0, neto - ini);
     const sinInt = (cotizData.plazo === 12), pctAplicado = sinInt ? 0 : (Number(CFG.interesMas12 || CFG.tasaTea) || 0);
     const cuota = Math.round((saldoBase * (1 + pctAplicado / 100)) / (cotizData.plazo || 12));
@@ -2007,8 +2009,9 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     const boxCotiz = document.getElementById("box-cotizador");
     const esSoloContado = (typeof CFG !== "undefined") && (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
     if (boxCotiz) {
-      if (estadoLoteActivo === "DISPONIBLE" && d.precioNum > 0 && !esSoloContado) {
-        cotizData = { precio: d.precioNum, plazo: 12, titulo: titulo, baseWsp: baseWsp, firma: firma };
+      const _pReal = Number(d.precioNum) || Number(String(d.precio || '').replace(/[^0-9.]/g, '')) || 0;
+      if (estadoLoteActivo === "DISPONIBLE" && _pReal > 0 && !esSoloContado) {
+        cotizData = { precio: _pReal, plazo: 12, titulo: titulo, baseWsp: baseWsp, firma: firma };
         const tagBono = document.getElementById("cotiz-bono-tag");
         if (tagBono) tagBono.innerText = bono > 0 ? "-S/ " + bono.toLocaleString("es-PE") + " bono" : "";
         const sl = document.getElementById("cotiz-slider");
