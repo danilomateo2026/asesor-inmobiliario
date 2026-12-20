@@ -2128,8 +2128,10 @@ window.abrirModalLeadRapido = function() {
   if (sel && esCont) {
     sel.innerHTML = '<option value="Agendar visita guiada al terreno">📅 Agendar visita guiada al terreno</option><option value="Solicitar ficha técnica y ubicación exacta">📍 Solicitar ficha técnica y ubicación</option>';
   }
-  m.style.zIndex = "99999";
-  m.style.display = "flex";
+  document.body.appendChild(m);
+  m.style.setProperty("z-index", "999999", "important");
+  m.style.setProperty("display", "flex", "important");
+  m.style.setProperty("pointer-events", "auto", "important");
 };
 window.cerrarModalLeadRapido = window.cerrarLeadRapido = function() {
   const m = document.getElementById("modal-lead-rapido"); if (m) m.style.display = "none";
@@ -2160,3 +2162,5 @@ window.enviarLeadRapido = async function() {
   const msg = encodeURIComponent("Hola " + emp + "! Soy " + nom + " (Cel: " + tel + "). Deseo: " + mot + " para " + tit + " en " + proy + ".");
   window.location.href = (telF ? "https://wa.me" + telF + "?text=" : "https://wa.me") + msg;
 };
+
+document.addEventListener("click", function(ev){ if (ev.target && ev.target.closest("#btn-agendar-visita")) { ev.preventDefault(); ev.stopPropagation(); if (typeof window.abrirModalLeadRapido === "function") window.abrirModalLeadRapido(); } }, true);
