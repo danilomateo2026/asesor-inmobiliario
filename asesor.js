@@ -1915,6 +1915,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     if (pEx) pEx.style.display = "none";
     const tar = document.getElementById("tarjeta");
     if (!tar) return;
+    if (tar.parentElement && tar.parentElement.id === "visor") document.body.appendChild(tar);
 
     clearTimeout(relojOferta);
     ofertaMostrada = false;
@@ -1992,7 +1993,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
 
     const promoEl = document.getElementById("promo");
     if (promoEl) promoEl.style.display = "none";
-    tar.style.display = "block";
+    tar.style.setProperty("display", "block", "important"); tar.style.zIndex = "9999";
     document.body.classList.add("tarjeta-abierta");
     if (estadoLoteActivo === "DISPONIBLE" && promoEl) {
       relojOferta = setTimeout(function() { promoEl.style.display = "block"; ofertaMostrada = true; }, 1400);
