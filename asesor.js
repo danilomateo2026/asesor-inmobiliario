@@ -650,8 +650,13 @@ function resaltarLoteAsesor(id) {
   }
 }
 function abrirCotizadorParaLote(id) {
-  const lote = inventarioLotes[id];
+  const keysInv = Object.keys(inventarioLotes || {});
+  const idClean = String(id || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+  const numClean = String(id || "").replace(/[^0-9]/g, "");
+  const matchKey = inventarioLotes[id] ? id : (keysInv.find(k => k.replace(/[^0-9A-Za-z]/g, "").toUpperCase() === idClean || (numClean && k.endsWith(numClean))) || keysInv[0]);
+  const lote = matchKey ? inventarioLotes[matchKey] : null;
   if (!lote) return;
+  id = matchKey;
   loteActivoId = id;
   resaltarLoteAsesor(id);
   if (new URLSearchParams(window.location.search).get("modo") === "cliente" && typeof window.abrirTarjetaAzulCliente === "function") { window.abrirTarjetaAzulCliente(lote, id); return; }
@@ -2015,7 +2020,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       if (!poly) return;
       const pid = poly.id || Object.keys(inventarioLotes || {})[0];
       if (pid && typeof abrirCotizadorParaLote === "function") abrirCotizadorParaLote(pid);
-    });
+    }, true);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindMapaClick);
   else bindMapaClick();
