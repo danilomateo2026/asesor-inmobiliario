@@ -1595,6 +1595,22 @@ return [
 ].join(String.fromCharCode(10));
 }
 async function guardarTodoSistema(silencioso = false) {
+  try {
+    const _pidDirecto = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal";
+    const _mIntD = document.getElementById("cfg-modo-interes")?.value || "sin_interes";
+    const _payloadD = {
+      modoInteres: _mIntD,
+      soloContado: (_mIntD === "solo_contado"),
+      tasaTea: Number(document.getElementById("cfg-tasa-tea")?.value) || 0,
+      activoSeparacionPromo: document.getElementById("chk-promo-sep") ? !document.getElementById("chk-promo-sep").classList.contains("off") : true,
+      montoSeparacionPromo: Number(document.getElementById("cfg-promo-sep")?.value) || 0,
+      activoBonoDescuento: document.getElementById("chk-promo-desc") ? !document.getElementById("chk-promo-desc").classList.contains("off") : false,
+      bonoDescuentoPromo: Number(document.getElementById("cfg-promo-desc")?.value) || 0,
+      activoTiempoFinanciamiento: document.getElementById("chk-tiempo-fin") ? !document.getElementById("chk-tiempo-fin").classList.contains("off") : false,
+      tiempoFinanciamientoMeses: Number(document.getElementById("cfg-tiempo-fin")?.value) || 24
+    };
+    await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + _pidDirecto + "/config.json", { method: "PATCH", body: JSON.stringify(_payloadD) });
+  } catch (_) {}
 const contenido = generarTextoArchivoJS();
 const proy = listaProyectos[idActivo];
 if (proy) {
