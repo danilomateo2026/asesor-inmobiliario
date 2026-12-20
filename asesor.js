@@ -1718,7 +1718,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
   let relojOferta = null, ofertaMostrada = false, estadoLoteActivo = "";
   let cotizData = { precio: 0, plazo: 12, titulo: "", baseWsp: "", firma: "" };
 
-  function descargarProformaPNG() {
+  window.descargarProformaPNG = function descargarProformaPNG() {
       const titulo = (document.getElementById("t-titulo")?.innerText || "Lote Seleccionado").trim();
       const estado = (document.getElementById("t-estado")?.innerText || "DISPONIBLE").trim();
       const proyecto = (document.getElementById("t-proyecto")?.innerText || document.getElementById("hdr-proyecto")?.innerText || "Proyecto Inmobiliario").trim();
@@ -1738,6 +1738,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       canvas.width = 900;
       canvas.height = 1140;
       const ctx = canvas.getContext("2d");
+      if (!ctx.roundRect) ctx.roundRect = function(x, y, w, h) { this.rect(x, y, w, h); };
 
       // Fondo tarjeta limpia
       ctx.fillStyle = "#f8fafc";
@@ -1815,12 +1816,20 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
 
       ctx.fillStyle = "#0369a1";
       ctx.font = "900 24px system-ui, -apple-system, sans-serif";
-      ctx.fillText("📊 SIMULACIÓN DE FINANCIAMIENTO", 82, 576);
+      const _esContP = (typeof CFG !== "undefined") && (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+      ctx.fillText(_esContP ? "🔥 OFERTA ESPECIAL AL CONTADO" : "📊 SIMULACIÓN DE FINANCIAMIENTO", 82, 576);
 
-      const filas = [
+      const _tachP = (document.getElementById("contado-precio-tachado")?.innerText || "").trim();
+      const _finP = (document.getElementById("contado-precio-final")?.innerText || precioTxt).replace(/^Hoy al contado:\s*/i, "").trim();
+      const filas = _esContP ? [
+        ["Precio Referencial:", _tachP || precioTxt],
+        ["Precio Final Contado:", _finP],
+        ["Separa hoy con:", sepTxt],
+        ["Modalidad:", "Pago 100% al Contado"]
+      ] : [
         ["Separa hoy con:", sepTxt],
         ["Cuota Inicial (" + iniPct + "%):", iniMonto],
-        ["Plazo y Modalidad:", tipoTasa],
+        ["Plazo y Modalidad:", tipoTasa]
       ];
       if (bonoTag) filas.unshift(["Beneficio Aplicado:", bonoTag]);
 
@@ -1872,7 +1881,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       const logoEl = document.getElementById("hdr-logo");
       const finalizarDescarga = () => {
         const link = document.createElement("a");
-        registrarLeadEmbudo(titulo, "Proforma PNG");
+        if (typeof registrarLeadEmbudo === "function") registrarLeadEmbudo(titulo, "Proforma PNG");
         const slugLote = titulo.replace(/[^a-zA-Z0-9_-]/g, "_");
         link.download = "Proforma_" + slugLote + ".png";
         link.href = canvas.toDataURL("image/png");
@@ -2164,3 +2173,5 @@ window.enviarLeadRapido = async function() {
 };
 
 document.addEventListener("click", function(ev){ if (ev.target && ev.target.closest("#btn-agendar-visita")) { ev.preventDefault(); ev.stopPropagation(); if (typeof window.abrirModalLeadRapido === "function") window.abrirModalLeadRapido(); } }, true);
+
+document.addEventListener("click", function(ev){ if (ev.target && ev.target.closest("#btn-descargar-proforma")) { ev.preventDefault(); ev.stopPropagation(); if (typeof window.descargarProformaPNG === "function") window.descargarProformaPNG(); } }, true);
