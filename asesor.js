@@ -742,7 +742,12 @@ function abrirCotizadorParaLote(id) {
     if (!d) return;
     try { if (typeof window.syncGarantiasCliente === "function") window.syncGarantiasCliente(); } catch (_) {}
     const pEx = document.getElementById("panel-excel"); if (pEx) pEx.style.display = "none";
-    const tar = document.getElementById("tarjeta"); if (!tar) return;
+    const tar = document.getElementById("tarjeta");
+    const _btnComp = document.getElementById("btn-agregar-comparador");
+    if (_btnComp) {
+      const _dispCount = Object.values(typeof inventarioLotes !== "undefined" ? inventarioLotes : {}).filter(x => x && String(x.estado || "DISPONIBLE").toUpperCase() === "DISPONIBLE").length;
+      _btnComp.style.display = (_dispCount > 2) ? "block" : "none";
+    } if (!tar) return;
     if (tar.parentElement && tar.parentElement.id === "visor") document.body.appendChild(tar);
     clearTimeout(relojOferta); ofertaMostrada = false; estadoLoteActivo = d.estado || "DISPONIBLE";
     const emp = CFG.nombreEmpresa || "Inmobiliaria", proy = CFG.nombreProyecto || "Proyecto";
@@ -1965,6 +1970,11 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     const pEx = document.getElementById("panel-excel");
     if (pEx) pEx.style.display = "none";
     const tar = document.getElementById("tarjeta");
+    const _btnComp = document.getElementById("btn-agregar-comparador");
+    if (_btnComp) {
+      const _dispCount = Object.values(typeof inventarioLotes !== "undefined" ? inventarioLotes : {}).filter(x => x && String(x.estado || "DISPONIBLE").toUpperCase() === "DISPONIBLE").length;
+      _btnComp.style.display = (_dispCount > 2) ? "block" : "none";
+    }
     if (!tar) return;
     if (tar.parentElement && tar.parentElement.id === "visor") document.body.appendChild(tar);
 
