@@ -752,7 +752,7 @@ function abrirCotizadorParaLote(id) {
     const telRaw = (new URLSearchParams(location.search).get("tel") || CFG.numeroWhatsapp || "51964910011").replace(/[^0-9]/g, "");
     const telFinal = telRaw.startsWith("51") ? telRaw : "51" + telRaw;
     const asesorNom = new URLSearchParams(location.search).get("asesor") || "", firma = asesorNom ? " (Atención: " + asesorNom + ")" : "";
-    const montoSep = Number(CFG.montoSeparacion) || 500, bonoDesc = Number(CFG.bonoDescuento) || 0;
+    const montoSep = (CFG.activoSeparacionPromo === false) ? 0 : (Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500) || 0), bonoDesc = (CFG.activoBonoDescuento === false) ? 0 : (Number(CFG.bonoDescuentoPromo ?? CFG.bonoDescuento ?? 0) || 0);
     const setT = (i, v) => { const e = document.getElementById(i); if (e) e.innerText = v; };
     setT("t-empresa", emp); setT("t-proyecto", proy);
     const elLogo = document.getElementById("t-logo"); if (elLogo && CFG.logo) elLogo.src = CFG.logo;

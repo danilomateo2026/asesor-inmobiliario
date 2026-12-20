@@ -1605,6 +1605,7 @@ if (proy) {
   if (document.getElementById("chk-tiempo-fin")) proy.activoTiempoFinanciamiento = !document.getElementById("chk-tiempo-fin").classList.contains("off");
   if (document.getElementById("cfg-tiempo-fin")) proy.tiempoFinanciamientoMeses = Number(document.getElementById("cfg-tiempo-fin").value) || 24;
   if (document.getElementById("cfg-modo-interes")) { proy.modoInteres = document.getElementById("cfg-modo-interes").value; proy.soloContado = (proy.modoInteres === "solo_contado"); }
+  try { const _laC = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}"); _laC[idActivo] = Object.assign({}, _laC[idActivo] || {}, proy); localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(_laC)); } catch (_) {}
 }
 let guardadoDisco = false;
 try {
