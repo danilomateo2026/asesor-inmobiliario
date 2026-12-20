@@ -261,7 +261,24 @@ async function hidratarEstudioPlanoAsesor(pidAs) {
       if (ep.fondoPc) { CFG.fondoPc = ep.fondoPc; try { localStorage.setItem("arcocasas_fondo_pc_" + pidAs, ep.fondoPc); } catch(_) {} }
       if (ep.fondoMovil) { CFG.fondoMovil = ep.fondoMovil; try { localStorage.setItem("arcocasas_fondo_movil_" + pidAs, ep.fondoMovil); } catch(_) {} }
       if (ep.svgPlano) CFG.svgPlano = ep.svgPlano;
+      if (Array.isArray(ep.poligonos) && ep.poligonos.length) {
+        ep.poligonos.forEach((p, idxP) => {
+          const pid = p.id || ("LOTE-" + (p.manzana || "A") + "-" + (p.lote || (idxP + 1)));
+          const pNum = Number(p.precio) || 0;
+          inventarioLotes[pid] = {
+            id: pid,
+            manzana: p.manzana || "A",
+            lote: String(p.lote || (idxP + 1)),
+            area: p.area || "Consultar",
+            medidas: p.medidas || "Consultar",
+            precioNum: pNum,
+            precio: pNum > 0 ? ("S/ " + pNum.toLocaleString("es-PE")) : "Consultar",
+            estado: String(p.estado || "DISPONIBLE").toUpperCase()
+          };
+        });
+      }
       aplicarCalibracionAsesor();
+      if (typeof pintarLotesEnPlano === "function") setTimeout(pintarLotesEnPlano, 120);
     }
   } catch (_) {}
 }
@@ -1976,4 +1993,28 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       relojOferta = setTimeout(function() { promoEl.style.display = "block"; ofertaMostrada = true; }, 1400);
     }
   };
+})();
+
+
+/* === DELEGADO CLIC MAPA VIVO (SOPORTE SVG DINAMICO FIREBASE) === */
+(function() {
+  const bindMapaClick = () => {
+    const caja = document.getElementById("caja-mapa");
+    if (!caja || caja._delegadoLoteOk) return;
+    caja._delegadoLoteOk = true;
+    caja.addEventListener("click", function(e) {
+      if (typeof seMovioMapa !== "undefined" && seMovioMapa) return;
+      let poly = e.target.closest(".lote, polygon[id^='LOTE'], path[id^='LOTE']");
+      if (!poly && e.target.tagName && e.target.tagName.toLowerCase() === "text") {
+        const txt = (e.target.textContent || "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+        poly = Array.from(caja.querySelectorAll(".lote, polygon[id], path[id]")).find(el => (el.id || "").toUpperCase().includes(txt));
+      }
+      if (!poly) return;
+      const pid = poly.id || Object.keys(inventarioLotes || {})[0];
+      if (pid && typeof abrirCotizadorParaLote === "function") abrirCotizadorParaLote(pid);
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindMapaClick);
+  else bindMapaClick();
+  setTimeout(bindMapaClick, 800);
 })();
