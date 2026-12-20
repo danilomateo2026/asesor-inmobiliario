@@ -2114,3 +2114,49 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
   else bindMapaClick();
   setTimeout(bindMapaClick, 800);
 })();
+
+
+window.abrirModalLeadRapido = function() {
+  const m = document.getElementById("modal-lead-rapido"); if (!m) return;
+  const tit = (document.getElementById("t-titulo")?.innerText || "Unidad seleccionada").trim();
+  const area = (document.getElementById("t-area")?.innerText || "").trim();
+  const prec = (document.getElementById("t-precio")?.innerText || "").trim();
+  const sub = document.getElementById("lead-sub-unidad");
+  if (sub) sub.innerText = tit + (area ? " • " + area : "") + (prec ? " (" + prec + ")" : "");
+  const sel = document.getElementById("lead-motivo");
+  const esCont = (typeof CFG !== "undefined") && (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+  if (sel && esCont) {
+    sel.innerHTML = '<option value="Agendar visita guiada al terreno">📅 Agendar visita guiada al terreno</option><option value="Solicitar ficha técnica y ubicación exacta">📍 Solicitar ficha técnica y ubicación</option>';
+  }
+  m.style.zIndex = "99999";
+  m.style.display = "flex";
+};
+window.cerrarModalLeadRapido = window.cerrarLeadRapido = function() {
+  const m = document.getElementById("modal-lead-rapido"); if (m) m.style.display = "none";
+};
+window.enviarLeadRapido = async function() {
+  const nom = (document.getElementById("lead-nombre")?.value || "").trim();
+  const tel = (document.getElementById("lead-tel")?.value || "").trim();
+  const mot = (document.getElementById("lead-motivo")?.value || "Agendar visita guiada al terreno").trim();
+  if (!nom) { alert("Por favor ingresa tu nombre completo."); document.getElementById("lead-nombre")?.focus(); return; }
+  if (tel.replace(/[^0-9]/g, "").length < 6) { alert("Por favor ingresa un número de WhatsApp válido."); document.getElementById("lead-tel")?.focus(); return; }
+  const pid = (typeof obtenerIdProyAsesor === "function") ? obtenerIdProyAsesor() : "proyecto-principal";
+  const tit = (document.getElementById("t-titulo")?.innerText || "Unidad").trim();
+  const emp = (typeof CFG !== "undefined" && CFG.nombreEmpresa) ? CFG.nombreEmpresa : "Asesoría Inmobiliaria";
+  const proy = (typeof CFG !== "undefined" && CFG.nombreProyecto) ? CFG.nombreProyecto : "Proyecto";
+  const leadObj = { fecha: new Date().toLocaleString("es-PE"), nombre: nom, telefono: tel, unidad: tit, motivo: mot, proyecto: proy };
+  try {
+    const kP = "arcocasas_postores_" + pid;
+    const arr = JSON.parse(localStorage.getItem(kP) || "[]");
+    arr.unshift(leadObj);
+    localStorage.setItem(kP, JSON.stringify(arr));
+  } catch (_) {}
+  try {
+    await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + pid + "/leads.json", { method: "POST", body: JSON.stringify(leadObj) });
+  } catch (_) {}
+  window.cerrarModalLeadRapido();
+  const numWsp = String((typeof CFG !== "undefined" && CFG.numeroWhatsapp) || "").replace(/[^0-9]/g, "");
+  const telF = numWsp ? (numWsp.startsWith("51") ? numWsp : "51" + numWsp) : "";
+  const msg = encodeURIComponent("Hola " + emp + "! Soy " + nom + " (Cel: " + tel + "). Deseo: " + mot + " para " + tit + " en " + proy + ".");
+  window.location.href = (telF ? "https://wa.me" + telF + "?text=" : "https://wa.me") + msg;
+};
