@@ -172,11 +172,14 @@ async function iniciarMapaYDatos() {
     if (!fbBase || fbBase === "") fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (fbBase && fbBase.startsWith("http")) {
       try {
-        const [rCfg, rPl] = await Promise.all([
+        const [rRoot, rCfg, rPl] = await Promise.all([
+          fetch(`${fbBase}/inmobiliaria/${pidAs}.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(`${fbBase}/inmobiliaria/${pidAs}/config.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(`${fbBase}/inmobiliaria/${pidAs}/estudio_plano.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
-        if (rCfg && typeof rCfg === "object") {
+        const _cMix = Object.assign({}, rRoot || {}, rCfg || {});
+        if (Object.keys(_cMix).length > 0) {
+          const rCfg = _cMix;
           Object.assign(CFG, rCfg);
           if (rCfg.estilos) CFG.estilos = Object.assign({}, CFG.estilos || {}, rCfg.estilos);
         }
@@ -698,7 +701,7 @@ function abrirCotizadorParaLote(id) {
     const pct = Number(document.getElementById("cotiz-slider")?.value) || 20;
     const elPct = document.getElementById("cotiz-ini-pct"); if (elPct) elPct.innerText = pct;
     const pBase = Number(cotizData.precio) || Number(String(document.getElementById('t-precio')?.innerText || '').replace(/[^0-9.]/g, '')) || 0;
-    const bDesc = Number((CFG.estilos && CFG.estilos.descuentoDirecto) || CFG.bonoDescuento) || 0;
+    const bDesc = (CFG.activoBonoDescuento === false) ? 0 : (Number(CFG.bonoDescuentoPromo ?? (CFG.estilos && CFG.estilos.descuentoDirecto) ?? CFG.bonoDescuento) || 0);
     const neto = Math.max(0, pBase - bDesc);
     const ini = Math.round(neto * (pct / 100)), saldoBase = Math.max(0, neto - ini);
     const sinInt = (cotizData.plazo === 12), pctAplicado = sinInt ? 0 : (Number(CFG.interesMas12 || CFG.tasaTea) || 0);
@@ -1969,7 +1972,8 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     setTxt("t-empresa", emp);
     setTxt("t-proyecto", proy);
     const logoEl = document.getElementById("t-logo");
-    if (logoEl && typeof CFG !== "undefined" && CFG.estilos && CFG.estilos.archivoLogo) logoEl.src = CFG.estilos.archivoLogo;
+    const _lgSrc = (CFG.estilos && CFG.estilos.archivoLogo) || CFG.logo || localStorage.getItem("arcocasas_logo_b64_" + obtenerIdProyAsesor()) || "";
+    if (logoEl && _lgSrc) logoEl.src = _lgSrc;
 
     setTxt("t-titulo", titulo);
     const badge = document.getElementById("t-estado");
@@ -1991,10 +1995,16 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     const firma = asesorNom ? " (Atención: " + asesorNom + ")" : "";
 
     const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
-    const sep = Number(est.montoSeparacion || (typeof CFG !== "undefined" ? CFG.montoSeparacion : 0) || 500);
-    const bono = Number(est.descuentoDirecto || (typeof CFG !== "undefined" ? CFG.bonoDescuento : 0) || 5000);
+    const sepAct = (CFG.activoSeparacionPromo !== false);
+    const sep = sepAct ? Number(CFG.montoSeparacionPromo ?? est.montoSeparacion ?? CFG.montoSeparacion ?? 0) : 0;
+    const bonoAct = (CFG.activoBonoDescuento !== false);
+    const bono = bonoAct ? Number(CFG.bonoDescuentoPromo ?? est.descuentoDirecto ?? CFG.bonoDescuento ?? 0) : 0;
     setTxt("txt-sep", "S/ " + sep.toLocaleString("es-PE"));
     setTxt("txt-bono", "S/ " + bono.toLocaleString("es-PE"));
+    const _mesesCfg = Number(CFG.tiempoFinanciamientoMeses || est.tiempoFinanciamientoMeses || 12);
+    const _teaCfg = Number(CFG.tasaTea || est.tasaTea || 0);
+    const _liPlazo = Array.from(document.querySelectorAll("#promo li")).find(li => /facilidades|intereses|meses|contado/i.test(li.innerText));
+    if (_liPlazo) _liPlazo.innerText = (CFG.modoInteres === "solo_contado") ? "Modalidad: Pago al contado" : ("Facilidades de pago: hasta " + _mesesCfg + " meses" + (_teaCfg > 0 ? " (TEA " + _teaCfg + "%)" : " sin intereses"));
 
     const mEl = document.getElementById("t-maps");
     if (mEl) {
