@@ -170,6 +170,7 @@ async function iniciarMapaYDatos() {
     } catch (_) {}
     let fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (!fbBase || fbBase === "") fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
+    if (!fbBase || !fbBase.includes(".firebaseio.com") || fbBase.replace("https://","").startsWith("firebaseio.com")) fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (fbBase && fbBase.startsWith("http")) {
       try {
         const [rRoot, rCfg, rPl] = await Promise.all([
@@ -360,6 +361,7 @@ async function cargarDatosInventario() {
   } catch (e) {}
   sincronizarListaLotes(base);
 
+  if (!CFG.urlFirebase || CFG.urlFirebase.replace("https://","").startsWith("firebaseio.com")) CFG.urlFirebase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
   if (CFG && CFG.urlFirebase && CFG.urlFirebase.startsWith("http")) {
     try {
       const rFb = await fetch(CFG.urlFirebase.replace(/\/+$/, "") + "/inmobiliaria/" + proyId + "/lotes.json?t=" + Date.now());
@@ -1660,6 +1662,7 @@ function procesarFotoAsesor(input) {
       }
     } catch (_) {}
     const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "");
+    if (!fbBase || !fbBase.includes(".firebaseio.com") || fbBase.replace("https://","").startsWith("firebaseio.com")) fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (fbBase && fbBase.startsWith("http")) {
       try {
         const res = await fetch(fbBase + "/inmobiliaria.json?shallow=true&t=" + Date.now());
