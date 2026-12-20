@@ -173,16 +173,14 @@ async function iniciarMapaYDatos() {
     if (!fbBase || !fbBase.includes(".firebaseio.com") || fbBase.replace("https://","").startsWith("firebaseio.com")) fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (fbBase && fbBase.startsWith("http")) {
       try {
-        const [rRoot, rCfg, rPl] = await Promise.all([
-          fetch(`${fbBase}/inmobiliaria/${pidAs}.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
+        const [rCfg, rPl] = await Promise.all([
           fetch(`${fbBase}/inmobiliaria/${pidAs}/config.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(`${fbBase}/inmobiliaria/${pidAs}/estudio_plano.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
-        const _cMix = Object.assign({}, rRoot || {}, rCfg || {});
-        if (Object.keys(_cMix).length > 0) {
-          const rCfg = _cMix;
+        if (rCfg && typeof rCfg === "object") {
           Object.assign(CFG, rCfg);
           if (rCfg.estilos) CFG.estilos = Object.assign({}, CFG.estilos || {}, rCfg.estilos);
+          try { const _la = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}"); _la[pidAs] = Object.assign({}, _la[pidAs] || {}, CFG); localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(_la)); } catch (_) {}
         }
         if (rPl && typeof rPl === "object") {
           if (rPl.svgPlano && rPl.svgPlano.includes("<svg")) CFG.svgPlano = rPl.svgPlano;
