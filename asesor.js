@@ -727,7 +727,7 @@ function abrirCotizadorParaLote(id) {
   };
   window.abrirTarjetaAzulCliente = function(d, id) {
     if (!d) return;
-    if (typeof syncGarantiasCliente === "function") syncGarantiasCliente();
+    try { if (typeof window.syncGarantiasCliente === "function") window.syncGarantiasCliente(); } catch (_) {}
     const pEx = document.getElementById("panel-excel"); if (pEx) pEx.style.display = "none";
     const tar = document.getElementById("tarjeta"); if (!tar) return;
     if (tar.parentElement && tar.parentElement.id === "visor") document.body.appendChild(tar);
