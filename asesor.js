@@ -2072,7 +2072,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     }
 
     const m1 = encodeURIComponent("Hola " + emp + firma + ", vi el plano de " + proy + " y deseo información del " + titulo + " (" + (d.area || "") + ", " + precioTxt + ").");
-    const m2 = encodeURIComponent("Hola " + emp + firma + "! Deseo SEPARAR CON S/ " + sep.toLocaleString("es-PE") + " el " + titulo + " (" + (d.area || "") + ") en " + proy + " con el bono de S/ " + bono.toLocaleString("es-PE") + ".");
+    const m2 = encodeURIComponent("Hola " + emp + firma + "! Deseo SEPARAR CON S/ " + sep.toLocaleString("es-PE") + " el " + titulo + " (" + (d.area || "") + ") en " + proy + ((!esSoloContado && bono > 0) ? (" con el bono de S/ " + bono.toLocaleString("es-PE") + ".") : "."));
     const btnW1 = document.getElementById("t-wsp");
     if (btnW1) { btnW1.href = baseWsp + m1; btnW1.onclick = e => { e.preventDefault(); window.location.href = baseWsp + m1; }; }
     const btnW2 = document.getElementById("t-wsp-promo");
