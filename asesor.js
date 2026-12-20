@@ -2029,8 +2029,22 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
         document.querySelectorAll(".btn-mes").forEach((b, i) => b.classList.toggle("activo", i === 0));
         boxCotiz.style.display = "block";
         window.recalcularCuota();
+        const bCont = document.getElementById("box-oferta-contado");
+        if (bCont) bCont.style.display = "none";
       } else {
         boxCotiz.style.display = "none";
+        const bCont = document.getElementById("box-oferta-contado");
+        if (bCont) {
+          if (estadoLoteActivo === "DISPONIBLE" && _pReal > 0 && esSoloContado) {
+            const pFinalC = Math.max(0, _pReal - bono);
+            const pTachado = Math.round(pFinalC * 1.20);
+            setTxt("contado-precio-tachado", "S/ " + pTachado.toLocaleString("es-PE"));
+            setTxt("contado-precio-final", "Hoy al contado: S/ " + pFinalC.toLocaleString("es-PE"));
+            bCont.style.display = "block";
+          } else {
+            bCont.style.display = "none";
+          }
+        }
       }
     }
 
