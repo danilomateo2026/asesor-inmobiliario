@@ -135,8 +135,10 @@ async function cargarInventarioGerencia(forzarRed) {
   });
   actualizarKPIs();
 
-  if (CFG && CFG.urlFirebase && CFG.urlFirebase.startsWith("http")) {
-    const baseFb = CFG.urlFirebase.replace(/\/+$/, "") + "/inmobiliaria/" + proyectoActualId;
+  const _uFbG = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (CFG && CFG.urlFirebase) || "") || "https://firebaseio.com").replace(/\/+$/, "");
+  if (_uFbG && _uFbG.includes(".firebaseio.com") && !_uFbG.replace("https://","").startsWith("firebaseio.com")) {
+    const baseFb = _uFbG + "/inmobiliaria/" + proyectoActualId;
+    try { const rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now()); if (rCfgG.ok) { const cN = await rCfgG.json(); if (cN && typeof cN === "object") { Object.assign(CFG, cN); if (typeof aplicarMarcaGerencia === "function") aplicarMarcaGerencia(); } } } catch (e) {}
     try {
       const rFb = await fetch(baseFb + "/lotes.json?t=" + Date.now());
       if (rFb.ok) {
