@@ -1882,28 +1882,29 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
       // Pie de Asesor
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
-      ctx.roundRect(48, 932, 804, 174, 20);
+      ctx.roundRect(48, 926, 804, 184, 20);
       ctx.fill();
 
       ctx.fillStyle = "#38bdf8";
       ctx.font = "800 18px system-ui, -apple-system, sans-serif";
-      ctx.fillText("ATENCIÓN PERSONALIZADA Y RESERVAS", 82, 970);
+      ctx.fillText("ATENCIÓN PERSONALIZADA Y RESERVAS", 82, 964);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "900 26px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Asesor: " + asesorRef.slice(0, 36), 82, 1010);
+      ctx.fillText("Asesor: " + asesorRef.slice(0, 36), 82, 1004);
+
       const _numCfgW = String(telRef || (typeof CFG !== "undefined" && CFG.numeroWhatsapp) || "").replace(/[^0-9]/g, "");
       if (_numCfgW) {
         const _loc9 = _numCfgW.startsWith("51") ? _numCfgW.slice(2) : _numCfgW;
         const _wspFmt = _loc9.length === 9 ? ("+51 " + _loc9.slice(0,3) + " " + _loc9.slice(3,6) + " " + _loc9.slice(6)) : ("+51 " + _loc9);
         ctx.fillStyle = "#4ade80";
         ctx.font = "800 21px system-ui, -apple-system, sans-serif";
-        ctx.fillText("📱 WhatsApp directo: " + _wspFmt, 82, 1048);
+        ctx.fillText("📱 WhatsApp directo: " + _wspFmt, 82, 1044);
       }
 
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 21px system-ui, -apple-system, sans-serif";
-      ctx.fillText(telRef ? ("WhatsApp Directo: +" + telRef) : "Consulta disponibilidad inmediata en nuestro plano interactivo", 82, 1064);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "500 18px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Consulta disponibilidad inmediata en nuestro plano interactivo", 82, _numCfgW ? 1084 : 1046);
 
       // Dibujar logo si ya cargó en el DOM
       const logoEl = document.getElementById("hdr-logo");
