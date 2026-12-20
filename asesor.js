@@ -2014,12 +2014,18 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     const firma = asesorNom ? " (Atención: " + asesorNom + ")" : "";
 
     const est = (typeof CFG !== "undefined" && CFG.estilos) ? CFG.estilos : {};
-    const sepAct = (CFG.activoSeparacionPromo !== false);
-    const sep = sepAct ? Number(CFG.montoSeparacionPromo ?? est.montoSeparacion ?? CFG.montoSeparacion ?? 0) : 0;
-    const bonoAct = (CFG.activoBonoDescuento !== false);
-    const bono = bonoAct ? Number(CFG.bonoDescuentoPromo ?? est.descuentoDirecto ?? CFG.bonoDescuento ?? 0) : 0;
+    const _locP = (leerJSONStorage("arcocasas_proyectos_local", {}) || {})[obtenerIdProyAsesor()] || {};
+    const _cfgMix = Object.assign({}, _locP, CFG || {});
+    const sepAct = (_cfgMix.activoSeparacionPromo !== false);
+    const sep = sepAct ? Number(_cfgMix.montoSeparacionPromo ?? est.montoSeparacion ?? _cfgMix.montoSeparacion ?? 0) : 0;
+    const bonoAct = (_cfgMix.activoBonoDescuento !== false);
+    const bono = bonoAct ? Number(_cfgMix.bonoDescuentoPromo ?? est.descuentoDirecto ?? _cfgMix.bonoDescuento ?? 0) : 0;
     setTxt("txt-sep", "S/ " + sep.toLocaleString("es-PE"));
     setTxt("txt-bono", "S/ " + bono.toLocaleString("es-PE"));
+    const _liSep = document.getElementById("txt-sep")?.closest("li");
+    if (_liSep) _liSep.style.display = (sepAct && sep > 0) ? "list-item" : "none";
+    const _liBono = document.getElementById("txt-bono")?.closest("li");
+    if (_liBono) _liBono.style.display = (bonoAct && bono > 0) ? "list-item" : "none";
     const _mesesCfg = Number(CFG.tiempoFinanciamientoMeses || est.tiempoFinanciamientoMeses || 12);
     const _teaCfg = Number(CFG.tasaTea || est.tasaTea || 0);
     const _liPlazo = Array.from(document.querySelectorAll("#promo li")).find(li => /facilidades|intereses|meses|contado/i.test(li.innerText));
