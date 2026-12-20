@@ -1597,6 +1597,15 @@ return [
 async function guardarTodoSistema(silencioso = false) {
 const contenido = generarTextoArchivoJS();
 const proy = listaProyectos[idActivo];
+if (proy) {
+  if (document.getElementById("chk-promo-sep")) proy.activoSeparacionPromo = !document.getElementById("chk-promo-sep").classList.contains("off");
+  if (document.getElementById("cfg-promo-sep")) proy.montoSeparacionPromo = Number(document.getElementById("cfg-promo-sep").value) || 0;
+  if (document.getElementById("chk-promo-desc")) proy.activoBonoDescuento = !document.getElementById("chk-promo-desc").classList.contains("off");
+  if (document.getElementById("cfg-promo-desc")) proy.bonoDescuentoPromo = Number(document.getElementById("cfg-promo-desc").value) || 0;
+  if (document.getElementById("chk-tiempo-fin")) proy.activoTiempoFinanciamiento = !document.getElementById("chk-tiempo-fin").classList.contains("off");
+  if (document.getElementById("cfg-tiempo-fin")) proy.tiempoFinanciamientoMeses = Number(document.getElementById("cfg-tiempo-fin").value) || 24;
+  if (document.getElementById("cfg-modo-interes")) { proy.modoInteres = document.getElementById("cfg-modo-interes").value; proy.soloContado = (proy.modoInteres === "solo_contado"); }
+}
 let guardadoDisco = false;
 try {
 const listaIdx = Object.keys(listaProyectos).map(k => ({
