@@ -1947,7 +1947,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
   }
   window.abrirTarjetaAzulCliente = function(d, id) {
     if (!d) return;
-    syncGarantiasCliente();
+    try { if (typeof window.syncGarantiasCliente === "function") window.syncGarantiasCliente(); } catch (_) {}
     const pEx = document.getElementById("panel-excel");
     if (pEx) pEx.style.display = "none";
     const tar = document.getElementById("tarjeta");
