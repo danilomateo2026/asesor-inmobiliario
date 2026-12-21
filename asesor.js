@@ -583,7 +583,7 @@ const curDiff = Math.hypot(evCache[0].clientX - evCache[1].clientX, evCache[0].c
 if (prevDiff > 0) { escala = +(escala * (curDiff / prevDiff)).toFixed(3); aplicarZoom(); }
 prevDiff = curDiff;
 } else if (arrastrando && evCache.length === 1) {
-if (Math.abs(e.clientX - inicioX - posX) > 10 || Math.abs(e.clientY - inicioY - posY) > 10) seMovioMapa = true;
+if (Math.abs(e.clientX - inicioX - posX) > 18 || Math.abs(e.clientY - inicioY - posY) > 18) seMovioMapa = true;
 posX = e.clientX - inicioX; posY = e.clientY - inicioY; aplicarZoom();
 }
 });
@@ -677,7 +677,14 @@ function abrirCotizadorParaLote(id) {
   const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
   const elCuotas = document.getElementById("xl-cuotas");
   if (elCuotas) { if (esContado) { elCuotas.value = 1; elCuotas.disabled = true; } else { elCuotas.disabled = false; } }
-  document.getElementById("panel-excel").style.display = "block";
+  const pExcel = document.getElementById("panel-excel");
+  if (pExcel) {
+    if (pExcel.parentElement !== document.body) document.body.appendChild(pExcel);
+    pExcel.style.setProperty("display", "block", "important");
+    pExcel.style.setProperty("visibility", "visible", "important");
+    pExcel.style.setProperty("opacity", "1", "important");
+    pExcel.style.setProperty("z-index", "9500", "important");
+  }
   recalcularExcel();
 }
 
