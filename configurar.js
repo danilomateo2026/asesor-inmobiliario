@@ -5132,15 +5132,43 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
       if (sel.options.length > 0 && typeof cargarFormulario === "function") {
         idActivo = sel.value;
         cargarFormulario(idActivo);
-        fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + idActivo + "/config.json?t=" + Date.now())
-          .then(r => r.ok ? r.json() : null)
-          .then(cfgNube => {
+        (async () => {
+          try {
+            let rCfg = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + idActivo + "/config.json?t=" + Date.now());
+            let cfgNube = rCfg.ok ? await rCfg.json() : null;
+            if ((!cfgNube || !cfgNube.nombreEmpresa) && idActivo !== "proyecto-principal") {
+              const rPrin = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/proyecto-principal/config.json?t=" + Date.now());
+              const cfgPrin = rPrin.ok ? await rPrin.json() : null;
+              if (cfgPrin && typeof cfgPrin === "object") {
+                cfgNube = cfgPrin;
+                if (Array.from(sel.options).some(o => o.value === "proyecto-principal")) {
+                  idActivo = "proyecto-principal";
+                  sel.value = "proyecto-principal";
+                }
+              }
+            }
             if (cfgNube && typeof cfgNube === "object" && typeof listaProyectos === "object") {
+              const rEst = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/proyecto-principal/estudio_plano.json?t=" + Date.now());
+              const estNube = rEst.ok ? await rEst.json() : null;
+              if ((!Array.isArray(cfgNube.inventarioLotes) || !cfgNube.inventarioLotes.length) && estNube && Array.isArray(estNube.poligonos) && estNube.poligonos.length) {
+                cfgNube.inventarioLotes = estNube.poligonos.map((p, idx) => ({
+                  id: p.id || ("LOTE_" + (idx + 1)),
+                  lote: p.lote || p.numero || String(idx + 1),
+                  manzana: p.manzana || p.mz || "",
+                  area: p.area || p.areaM2 || "-",
+                  precio: Number(p.precio ?? p.precioNum ?? 0) || 0,
+                  estado: p.estado || "DISPONIBLE",
+                  medidas: p.medidas || "Consultar"
+                }));
+              }
               listaProyectos[idActivo] = Object.assign({}, listaProyectos[idActivo] || {}, cfgNube);
+              listaProyectos["proyecto-principal"] = Object.assign({}, listaProyectos["proyecto-principal"] || {}, cfgNube);
               localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
               cargarFormulario(idActivo);
+              if (typeof setEstado === "function") setEstado("✅ Datos cargados desde Firebase Realtime Database", "#4ade80");
             }
-          }).catch(() => {});
+          } catch (_) {}
+        })();
       }
     }
   }).catch(()=>{});
