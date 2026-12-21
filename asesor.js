@@ -2024,6 +2024,14 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
 
     const emp = (typeof CFG !== "undefined" && CFG.nombreEmpresa) ? CFG.nombreEmpresa : "Inmobiliaria";
     const proy = (typeof CFG !== "undefined" && CFG.nombreProyecto) ? CFG.nombreProyecto : "Proyecto";
+    const _invReal = (typeof CFG !== "undefined" && Array.isArray(CFG.inventarioLotes)) ? CFG.inventarioLotes : [];
+    const _matchLote = _invReal.find(x => (id && String(x.id).toUpperCase() === String(id).toUpperCase()) || (String(x.manzana || "").toUpperCase() === String(d.manzana || "").toUpperCase() && String(x.lote || "").replace(/^0+/, "") === String(d.lote || "").replace(/^0+/, "")));
+    if (_matchLote) {
+      if ((!d.area || d.area === "-" || d.area === "Consultar") && _matchLote.area) d.area = _matchLote.area;
+      if ((!d.medidas || d.medidas === "-" || d.medidas === "Consultar") && _matchLote.medidas) d.medidas = _matchLote.medidas;
+      const _pMatch = Number(_matchLote.precio || _matchLote.precioNum || 0);
+      if ((!Number(d.precioNum) || Number(d.precioNum) <= 0) && _pMatch > 0) { d.precioNum = _pMatch; d.precio = "S/ " + _pMatch.toLocaleString("es-PE"); }
+    }
     const titulo = (d.manzana ? "Mz. " + d.manzana + " • " : "") + "Lote " + (d.lote || id || "");
     const precioTxt = (typeof formatSoles === "function") ? formatSoles(d.precioNum) : (d.precio || ("S/ " + (d.precioNum || 0)));
 
@@ -2100,11 +2108,16 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
         boxCotiz.style.display = "none";
         const bCont = document.getElementById("box-oferta-contado");
         if (bCont) {
-          if (estadoLoteActivo === "DISPONIBLE" && _pReal > 0 && esSoloContado) {
-            const pFinalC = Math.max(0, _pReal - bono);
-            const pTachado = Math.round(pFinalC * 1.20);
-            setTxt("contado-precio-tachado", "S/ " + pTachado.toLocaleString("es-PE"));
-            setTxt("contado-precio-final", "Hoy al contado: S/ " + pFinalC.toLocaleString("es-PE"));
+          if (estadoLoteActivo === "DISPONIBLE" && esSoloContado) {
+            if (_pReal > 0) {
+              const pFinalC = Math.max(0, _pReal - bono);
+              const pTachado = Math.round(pFinalC * 1.20);
+              setTxt("contado-precio-tachado", "S/ " + pTachado.toLocaleString("es-PE"));
+              setTxt("contado-precio-final", "Hoy al contado: S/ " + pFinalC.toLocaleString("es-PE"));
+            } else {
+              setTxt("contado-precio-tachado", "Precio lista: Consultar");
+              setTxt("contado-precio-final", "Hoy al contado: Oferta directa");
+            }
             bCont.style.display = "block";
           } else {
             bCont.style.display = "none";
