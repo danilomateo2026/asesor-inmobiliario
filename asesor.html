@@ -242,7 +242,49 @@ body.modo-cliente #panel-excel { display: none !important; }
       }
     })();
   </script>
-<style>#hdr-garantias{display:none!important;} header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;} header .marca, header > div:first-child{min-width:210px;flex-shrink:0;position:relative!important;z-index:2;} header .hdr-stats, header .stats{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;} header .hdr-acciones, header > div:last-child{display:flex;align-items:center;gap:6px;flex-shrink:0;}</style></head>
+<style id="asesor-responsive-pro">
+#hdr-garantias{display:none!important;}
+@media (min-width: 769px) {
+  body:not(.modo-cliente) header { display:flex!important; align-items:center!important; justify-content:space-between!important; gap:10px!important; flex-wrap:wrap!important; height:auto!important; min-height:66px; padding:8px 16px!important; }
+  body:not(.modo-cliente) header .marca-header { min-width:0; flex:1 1 auto; max-width:34%; }
+  body:not(.modo-cliente) header .leyenda-asesor { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; }
+  body:not(.modo-cliente) header .acciones-header { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  body:not(.modo-cliente) #sel-proyecto-asesor { max-width:210px; margin-left:6px; }
+}
+@media (max-width: 768px) {
+  body:not(.modo-cliente) header .acciones-header {
+    display:grid!important;
+    grid-template-columns:repeat(3, minmax(0, 1fr))!important;
+    gap:5px!important;
+    width:100%!important;
+  }
+  body:not(.modo-cliente) header .acciones-header .btn-nav {
+    width:100%!important;
+    padding:7px 4px!important;
+    font-size:0.71rem!important;
+    text-align:center!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  body:not(.modo-cliente) header .leyenda-asesor {
+    display:grid!important;
+    grid-template-columns:repeat(2, minmax(0, 1fr))!important;
+    gap:5px!important;
+  }
+  body:not(.modo-cliente) #sel-proyecto-asesor {
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:5px 0 0 0!important;
+  }
+  body:not(.modo-cliente) #panel-excel {
+    z-index:1200!important;
+    overscroll-behavior:contain;
+  }
+}
+</style></head>
 <body>
   <header>
     <div class="marca-header">
@@ -256,7 +298,7 @@ body.modo-cliente #panel-excel { display: none !important; }
       <span class="badge-estado"><span class="dot dot-disp"></span> Disponible: <strong id="cnt-disp">0</strong></span>
       <span class="badge-estado"><span class="dot dot-sep"></span> Separado: <strong id="cnt-sep">0</strong></span>
       <span class="badge-estado"><span class="dot dot-vend"></span> Vendido: <strong id="cnt-vend">0</strong></span>
-      <span class="badge-estado" id="badge-comision-asesor" style="display:none;" title="Clic para ver detalle" style="cursor:pointer;border-color:rgba(74,222,128,0.45);background:rgba(22,163,74,0.16);color:#86efac;">💰 Comisión: <strong id="cnt-comision">S/ 0.00</strong></span>
+      <span class="badge-estado" id="badge-comision-asesor" title="Clic para ver detalle" style="display:none;cursor:pointer;border-color:rgba(74,222,128,0.45);background:rgba(22,163,74,0.16);color:#86efac;">💰 Comisión: <strong id="cnt-comision">S/ 0.00</strong></span>
     </div>
     <div class="acciones-header">
       <a class="btn-nav" href="catalogo-asesor.html" style="background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:#7dd3fc; text-decoration:none;">← Catálogo</a>
@@ -435,7 +477,7 @@ body.modo-cliente #panel-excel { display: none !important; }
       <button type="button" class="btn-secundario" onclick="cerrarModal('modal-docs')">Cerrar</button>
     </div>
   </div>
-  <script src="asesor.js?v=380"></script>
+  <script src="asesor.js?v=381"></script>
 <div id="modal-comparador" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.78); z-index:9999; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#ffffff; color:#0f172a; width:100%; max-width:760px; border-radius:18px; padding:20px; box-shadow:0 20px 45px rgba(0,0,0,0.45); max-height:90vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">

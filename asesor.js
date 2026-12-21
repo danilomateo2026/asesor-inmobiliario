@@ -1507,7 +1507,7 @@ function procesarFotoAsesor(input) {
 
 (function syncPlazoYReglaInteresAsesor() {
   const aplicar = () => {
-    const p = (typeof PROYECTO !== "undefined" && PROYECTO) ? PROYECTO : {};
+    const p = (typeof CFG !== "undefined" && CFG && Object.keys(CFG).length) ? CFG : ((typeof PROYECTO !== "undefined" && PROYECTO) ? PROYECTO : {});
     const inp = document.getElementById("xl-cuotas");
     if (inp && p.tiempoFinanciamiento) inp.max = Number(p.tiempoFinanciamiento) || 60;
   };
@@ -1607,6 +1607,8 @@ function procesarFotoAsesor(input) {
     inpCuotas.addEventListener("input", aplicarTasaOficial);
     aplicarTasaOficial();
     setTimeout(aplicarTasaOficial, 700);
+    setTimeout(aplicarTasaOficial, 1800);
+    setTimeout(aplicarTasaOficial, 3200);
   };
   if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", sincronizarRegla);
   else sincronizarRegla();
