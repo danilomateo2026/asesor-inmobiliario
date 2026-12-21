@@ -538,12 +538,13 @@ function renderizarEquipoGerencia() {
     const activoAhora = presObj && presObj.estado === "conectado" && (Date.now() - Number(presObj.ultimoPing || 0)) < 130000;
     const tdEst = document.createElement("td");
     if (activoAhora) {
-      tdEst.innerHTML = '<span class="pill pill-disp">🟢 Conectado</span>';
+      tdEst.innerHTML = '<span class="pill pill-disp" style="white-space:nowrap;display:inline-flex;align-items:center;gap:5px;">🟢 Conectado</span>';
     } else if (presObj && presObj.confirmado) {
-      tdEst.innerHTML = '<span class="pill" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">⚪ Desconectado' + (presObj.horaTexto ? ' · ' + presObj.horaTexto : '') + '</span>';
+      tdEst.innerHTML = '<span class="pill" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;">⚪ Desconectado' + (presObj.horaTexto ? ' · ' + presObj.horaTexto : '') + '</span>';
     } else {
-      tdEst.innerHTML = '<span class="pill pill-sep">⏳ Pendiente 1er ingreso</span>';
+      tdEst.innerHTML = '<span class="pill pill-sep" style="white-space:nowrap;display:inline-flex;align-items:center;gap:5px;">⏳ Pendiente 1er ingreso</span>';
     }
+    tdEst.style.whiteSpace = "nowrap";
     const tr = document.createElement("tr");
     tr.appendChild(crearCelda(a.nombre, true));
     tr.appendChild(tdEst);
