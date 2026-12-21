@@ -138,14 +138,52 @@ async function cargarInventarioGerencia(forzarRed) {
   const _uFbG = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (CFG && CFG.urlFirebase) || "") || "https://firebaseio.com").replace(/\/+$/, "");
   if (_uFbG && _uFbG.includes(".firebaseio.com") && !_uFbG.replace("https://","").startsWith("firebaseio.com")) {
     const baseFb = _uFbG + "/inmobiliaria/" + proyectoActualId;
-    try { const rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now()); if (rCfgG.ok) { const cN = await rCfgG.json(); if (cN && typeof cN === "object") { Object.assign(CFG, cN); if (typeof aplicarMarcaGerencia === "function") aplicarMarcaGerencia(); } } } catch (e) {}
+    let _cfgNubeGer = null;
+    try {
+      const rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now());
+      if (rCfgG.ok) {
+        const cN = await rCfgG.json();
+        if (cN && typeof cN === "object") {
+          _cfgNubeGer = cN;
+          Object.assign(CFG, cN);
+          if (typeof aplicarMarcaGerencia === "function") aplicarMarcaGerencia();
+          if (typeof actualizarBadgeRegimen === "function") actualizarBadgeRegimen();
+        }
+      }
+    } catch (e) {}
+    let _cargoLotesNube = false;
     try {
       const rFb = await fetch(baseFb + "/lotes.json?t=" + Date.now());
       if (rFb.ok) {
         const nube = await rFb.json();
-        if (nube) aplicarInventarioNubeGer(nube);
+        if (nube && Object.keys(nube).length > 0) { aplicarInventarioNubeGer(nube); _cargoLotesNube = true; }
       }
     } catch (e) {}
+    if (!_cargoLotesNube && _cfgNubeGer && Array.isArray(_cfgNubeGer.inventarioLotes) && _cfgNubeGer.inventarioLotes.length > 0) {
+      aplicarInventarioNubeGer(_cfgNubeGer.inventarioLotes);
+      _cargoLotesNube = true;
+    }
+    if (!_cargoLotesNube) {
+      try {
+        const rEst = await fetch(baseFb + "/estudio_plano.json?t=" + Date.now());
+        if (rEst.ok) {
+          const estN = await rEst.json();
+          const arrEst = (estN && Array.isArray(estN.lotes) && estN.lotes.length > 0) ? estN.lotes : ((estN && Array.isArray(estN.poligonos)) ? estN.poligonos : []);
+          if (arrEst.length > 0) {
+            const normEst = arrEst.map((p, idx) => ({
+              id: p.id || ("LOTE_" + (idx + 1)),
+              lote: p.lote || p.numero || String(idx + 1),
+              manzana: p.manzana || p.mz || "",
+              area: p.area || p.areaM2 || "-",
+              precio: Number(p.precio ?? p.precioNum ?? 0) || 0,
+              estado: p.estado || "DISPONIBLE",
+              medidas: p.medidas || "Consultar"
+            }));
+            aplicarInventarioNubeGer(normEst);
+          }
+        }
+      } catch (e) {}
+    }
     try {
       const rCob = await fetch(baseFb + "/cobranzas.json?t=" + Date.now());
       if (rCob.ok) {
