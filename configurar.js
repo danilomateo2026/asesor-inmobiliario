@@ -5132,6 +5132,15 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
       if (sel.options.length > 0 && typeof cargarFormulario === "function") {
         idActivo = sel.value;
         cargarFormulario(idActivo);
+        fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + idActivo + "/config.json?t=" + Date.now())
+          .then(r => r.ok ? r.json() : null)
+          .then(cfgNube => {
+            if (cfgNube && typeof cfgNube === "object" && typeof listaProyectos === "object") {
+              listaProyectos[idActivo] = Object.assign({}, listaProyectos[idActivo] || {}, cfgNube);
+              localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
+              cargarFormulario(idActivo);
+            }
+          }).catch(() => {});
       }
     }
   }).catch(()=>{});
