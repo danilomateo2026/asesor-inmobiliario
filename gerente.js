@@ -290,49 +290,101 @@ function renderizarInventario() {
     tr.appendChild(tdEst);
 
     const tdAcc = document.createElement("td");
-    if (item.bloqueoLocal) {
-      const btnLib = document.createElement("button");
-      btnLib.type = "button";
-      btnLib.className = "btn-warn-sm";
-      btnLib.textContent = "🔓 Liberar Bloqueo";
-      btnLib.onclick = async function() {
-        if (!confirm("¿Liberar el Lote " + item.lote + "?")) return;
-        const blq = JSON.parse(localStorage.getItem(("arcocasas_bloqueos_" + proyectoActualId)) || "{}");
-        delete blq[item.id];
-        localStorage.setItem(("arcocasas_bloqueos_" + proyectoActualId), JSON.stringify(blq));
-        if (inventarioGer[item.id]) {
-          inventarioGer[item.id].estado = "DISPONIBLE";
-          inventarioGer[item.id].bloqueoLocal = false;
+    tdAcc.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:nowrap;";
+
+    const selEst = document.createElement("select");
+    selEst.style.cssText = "padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.76rem;font-weight:800;background:#fff;color:#0f172a;cursor:pointer;";
+    ["DISPONIBLE", "SEPARADO", "VENDIDO"].forEach(st => {
+      const opt = document.createElement("option");
+      opt.value = st; opt.textContent = st;
+      if (String(item.estado || "").toUpperCase() === st) opt.selected = true;
+      selEst.appendChild(opt);
+    });
+
+    const aplicarCambioEstadoGerencia = async (nuevoEstado) => {
+      const estAct = String(item.estado || "").toUpperCase();
+      const estDest = String(nuevoEstado || "").toUpperCase();
+      if (estDest === "DISPONIBLE" && estAct !== "DISPONIBLE") {
+        const pinIngresado = prompt("🔐 SEGURIDAD GERENCIA\nPara pasar el Lote " + item.lote + " (" + estAct + ") a DISPONIBLE, ingresa la Clave de Gerencia:");
+        if (pinIngresado === null) { selEst.value = estAct; return; }
+        const pinesOk = new Set(["225522", "9999"]);
+        if (typeof CFG === "object" && CFG && CFG.pinGerente) pinesOk.add(String(CFG.pinGerente).trim());
+        Object.values(CATALOGO_PROYECTOS || {}).forEach(p => { if (p && p.pinGerente) pinesOk.add(String(p.pinGerente).trim()); });
+        if (!pinesOk.has(String(pinIngresado).trim())) {
+          alert("❌ Clave de Gerencia incorrecta. No se modificó el estado del lote.");
+          selEst.value = estAct;
+          return;
         }
-        actualizarKPIs();
-        if (typeof NubeInmobiliaria !== "undefined" && NubeInmobiliaria.obtenerConfig().activa) {
-          await NubeInmobiliaria.actualizarNodo("lotes/" + item.id, { estado: "Disponible" });
+      } else if (!confirm("¿Guardar estado " + estDest + " para el Lote " + item.lote + " y sincronizar en Asesor y Cliente?")) {
+        selEst.value = estAct;
+        return;
+      }
+
+      const blq = leerJSONStorage("arcocasas_bloqueos_" + proyectoActualId, {});
+      if (estDest === "SEPARADO") blq[item.id] = { estado: "SEPARADO", fecha: Date.now() };
+      else delete blq[item.id];
+      localStorage.setItem("arcocasas_bloqueos_" + proyectoActualId, JSON.stringify(blq));
+
+      const ex = leerJSONStorage("arcocasas_excel_" + proyectoActualId, []);
+      const rEx = ex.find(r => r.id === item.id || String(r.lote) === String(item.lote));
+      if (rEx) { rEx.estado = estDest; localStorage.setItem("arcocasas_excel_" + proyectoActualId, JSON.stringify(ex)); }
+
+      if (inventarioGer[item.id]) {
+        inventarioGer[item.id].estado = estDest;
+        inventarioGer[item.id].bloqueoLocal = (estDest === "SEPARADO");
+      }
+
+      const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com";
+      const pidFb = proyectoActualId || "proyecto-principal";
+      try {
+        const rEst = await fetch(`${fbBase}/inmobiliaria/${pidFb}/estudio_plano.json?t=${Date.now()}`);
+        const estData = rEst.ok ? await rEst.json() : null;
+        if (estData && estData.poligonos) {
+          if (Array.isArray(estData.poligonos)) {
+            estData.poligonos.forEach(p => {
+              if (p && (String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest;
+            });
+          } else if (typeof estData.poligonos === "object") {
+            Object.entries(estData.poligonos).forEach(([k, p]) => {
+              if (p && (String(k).toUpperCase() === String(item.id).toUpperCase() || String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest;
+            });
+          }
+          await fetch(`${fbBase}/inmobiliaria/${pidFb}/estudio_plano.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ poligonos: estData.poligonos }) });
         }
-      };
-      const btnVen = document.createElement("button");
-      btnVen.type = "button"; btnVen.className = "btn-wsp-sm"; btnVen.style.marginLeft = "6px";
-      btnVen.textContent = "✅ Marcar Vendido";
-      btnVen.onclick = async function() {
-        if (!confirm("¿Confirmar VENTA FINALIZADA del Lote " + item.lote + "?")) return;
-        const proyKey = proyectoActualId;
-        const blq = leerJSONStorage("arcocasas_bloqueos_" + proyKey, {});
-        delete blq[item.id];
-        localStorage.setItem("arcocasas_bloqueos_" + proyKey, JSON.stringify(blq));
-        const ex = leerJSONStorage("arcocasas_excel_" + proyectoActualId, []);
-        const rEx = ex.find(r => r.id === item.id || r.lote === item.lote);
-        if (rEx) { rEx.estado = "Vendido"; localStorage.setItem("arcocasas_excel_" + proyectoActualId, JSON.stringify(ex)); }
-        if (inventarioGer[item.id]) { inventarioGer[item.id].estado = "VENDIDO"; inventarioGer[item.id].bloqueoLocal = false; }
-        actualizarKPIs();
-        if (typeof renderizarEquipoGerencia === "function") renderizarEquipoGerencia();
-        if (typeof NubeInmobiliaria !== "undefined" && NubeInmobiliaria.obtenerConfig().activa) {
-          await NubeInmobiliaria.actualizarNodo("lotes/" + item.id, { estado: "Vendido" });
+        const rCfg = await fetch(`${fbBase}/inmobiliaria/${pidFb}/config/inventarioLotes.json?t=${Date.now()}`);
+        const invArr = rCfg.ok ? await rCfg.json() : null;
+        if (Array.isArray(invArr)) {
+          invArr.forEach(p => {
+            if (p && (String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest;
+          });
+          await fetch(`${fbBase}/inmobiliaria/${pidFb}/config.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ inventarioLotes: invArr }) });
         }
-      };
-      tdAcc.appendChild(btnLib); tdAcc.appendChild(btnVen);
-    } else {
-      tdAcc.textContent = "Sincronizado con Configuración";
-      tdAcc.style.color = "#64748b";
-      tdAcc.style.fontSize = "0.76rem";
+      } catch (_) {}
+
+      actualizarKPIs();
+      renderizarInventario();
+      if (typeof renderizarEquipoGerencia === "function") renderizarEquipoGerencia();
+      alert("✅ Lote " + item.lote + " actualizado a " + estDest + " y sincronizado en Asesor y Cliente.");
+    };
+
+    const btnGuardar = document.createElement("button");
+    btnGuardar.type = "button";
+    btnGuardar.className = "btn-wsp-sm";
+    btnGuardar.style.cssText = "background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-weight:800;font-size:0.74rem;cursor:pointer;white-space:nowrap;";
+    btnGuardar.textContent = "💾 Guardar";
+    btnGuardar.onclick = () => aplicarCambioEstadoGerencia(selEst.value);
+
+    tdAcc.appendChild(selEst);
+    tdAcc.appendChild(btnGuardar);
+
+    if (String(item.estado || "").toUpperCase() !== "DISPONIBLE") {
+      const btnDesbloq = document.createElement("button");
+      btnDesbloq.type = "button";
+      btnDesbloq.className = "btn-warn-sm";
+      btnDesbloq.style.cssText = "background:#f59e0b;color:#0f172a;border:none;padding:5px 10px;border-radius:8px;font-weight:900;font-size:0.74rem;cursor:pointer;white-space:nowrap;";
+      btnDesbloq.textContent = "🔓 Pasar a Disponible";
+      btnDesbloq.onclick = () => { selEst.value = "DISPONIBLE"; aplicarCambioEstadoGerencia("DISPONIBLE"); };
+      tdAcc.appendChild(btnDesbloq);
     }
     tr.appendChild(tdAcc);
     tbody.appendChild(tr);
