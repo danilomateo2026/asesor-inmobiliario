@@ -1396,7 +1396,7 @@ setTimeout(() => {
 }, 60);
 if (document.getElementById("cfg-ubicacion")) document.getElementById("cfg-ubicacion").value = p.ubicacion || "";
 document.getElementById("cfg-tipo-inmueble").value = p.tipoInmueble || "Lote";
-window.GALERIA_ACTUAL_CFG = Array.isArray(p.galeriaFotos) ? [...p.galeriaFotos] : []; renderizarMiniaturasGaleria();
+window.GALERIA_ACTUAL_CFG = Array.isArray(p.galeriaFotos) ? [...p.galeriaFotos] : []; if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
 document.getElementById("cfg-wsp").value = p.numeroWhatsapp || "";
 document.getElementById("cfg-maps").value = p.enlaceGoogleMaps || "";
 if (document.getElementById("cfg-coords-maps")) document.getElementById("cfg-coords-maps").value = p.coordenadasMaps || "";
@@ -2151,7 +2151,7 @@ function renderizarMiniaturasGaleria() {
 }
 function eliminarFotoGaleria(idx) {
   window.GALERIA_ACTUAL_CFG.splice(idx, 1);
-  renderizarMiniaturasGaleria();
+  if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
 }
 function comprimirImagenWebHD(file, maxLado = 1600, calidad = 0.82) {
   return new Promise((resolve) => {
@@ -2198,7 +2198,7 @@ async function procesarFotosSubidas(files) {
       }
     } catch (e) { if (!window.GALERIA_ACTUAL_CFG.includes(b64)) window.GALERIA_ACTUAL_CFG.push(b64); }
   }
-  renderizarMiniaturasGaleria();
+  if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
 }
 
 // === ESTUDIO VISUAL DE PLANOS (IMAN DE ESQUINAS Y CIERRE MAGNETICO) ===
@@ -5209,7 +5209,18 @@ document.addEventListener("input", function(e) {
     const sel = document.getElementById("sel-proyecto-cfg");
     if (sel) sel.value = "proyecto-principal";
     if (typeof idActivo !== "undefined") idActivo = "proyecto-principal";
-    if (typeof cargarFormulario === "function") cargarFormulario("proyecto-principal");
+    localStorage.removeItem("arcocasas_borrador_cfg_proyecto-principal");
+    if (typeof cargarFormulario === "function") { try { cargarFormulario("proyecto-principal"); } catch (_) {} }
+    const estN = cfgNube.estilos || {};
+    const setV = (idEl, val) => { const el = document.getElementById(idEl); if (el && val !== undefined && val !== null && val !== "") el.value = val; };
+    setV("cfg-empresa", cfgNube.nombreEmpresa);
+    setV("cfg-proyecto", cfgNube.nombreProyecto);
+    setV("cfg-wsp", cfgNube.numeroWhatsapp);
+    setV("cfg-promo-sep", cfgNube.montoSeparacionPromo);
+    setV("cfg-modo-interes", cfgNube.modoInteres || estN.modoInteres);
+    setV("cfg-garantia-1", estN.garantia1 ?? cfgNube.garantia1);
+    setV("cfg-garantia-2", estN.garantia2 ?? cfgNube.garantia2);
+    setV("cfg-garantia-3", estN.garantia3 ?? cfgNube.garantia3);
     if (typeof setEstado === "function") setEstado("✅ Datos cargados desde Firebase Realtime Database", "#4ade80");
   } catch (_) {}
 })();
