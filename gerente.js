@@ -137,18 +137,21 @@ async function cargarInventarioGerencia(forzarRed) {
 
   const _uFbG = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (CFG && CFG.urlFirebase) || "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").replace(/\/+$/, "");
   if (_uFbG && _uFbG.includes(".firebaseio.com") && !_uFbG.replace("https://","").startsWith("firebaseio.com")) {
-    const baseFb = _uFbG + "/inmobiliaria/" + proyectoActualId;
+    let baseFb = _uFbG + "/inmobiliaria/" + proyectoActualId;
     let _cfgNubeGer = null;
     try {
-      const rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now());
-      if (rCfgG.ok) {
-        const cN = await rCfgG.json();
-        if (cN && typeof cN === "object") {
-          _cfgNubeGer = cN;
-          Object.assign(CFG, cN);
-          if (typeof aplicarMarcaGerencia === "function") aplicarMarcaGerencia();
-          if (typeof actualizarBadgeRegimen === "function") actualizarBadgeRegimen();
-        }
+      let rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now());
+      let cN = rCfgG.ok ? await rCfgG.json() : null;
+      if ((!cN || typeof cN !== "object") && proyectoActualId !== "proyecto-principal") {
+        baseFb = _uFbG + "/inmobiliaria/proyecto-principal";
+        rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now());
+        cN = rCfgG.ok ? await rCfgG.json() : null;
+      }
+      if (cN && typeof cN === "object") {
+        _cfgNubeGer = cN;
+        Object.assign(CFG, cN);
+        if (typeof aplicarMarcaGerencia === "function") aplicarMarcaGerencia();
+        if (typeof actualizarBadgeRegimen === "function") actualizarBadgeRegimen();
       }
     } catch (e) {}
     let _cargoLotesNube = false;
