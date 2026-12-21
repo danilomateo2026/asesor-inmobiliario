@@ -5181,3 +5181,35 @@ document.addEventListener("input", function(e) {
     if (s && s.selectedOptions[0] && v) s.selectedOptions[0].textContent = v;
   }
 });
+
+
+(async function hidratarDesdeFirebaseDirecto() {
+  try {
+    const rCfg = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/proyecto-principal/config.json?t=" + Date.now());
+    const cfgNube = rCfg.ok ? await rCfg.json() : null;
+    if (!cfgNube || typeof cfgNube !== "object") return;
+    const rEst = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/proyecto-principal/estudio_plano.json?t=" + Date.now());
+    const estNube = rEst.ok ? await rEst.json() : null;
+    if ((!Array.isArray(cfgNube.inventarioLotes) || !cfgNube.inventarioLotes.length) && estNube && Array.isArray(estNube.poligonos) && estNube.poligonos.length) {
+      cfgNube.inventarioLotes = estNube.poligonos.map((p, idx) => ({
+        id: p.id || ("LOTE_" + (idx + 1)),
+        lote: p.lote || p.numero || String(idx + 1),
+        manzana: p.manzana || p.mz || "",
+        area: p.area || p.areaM2 || "-",
+        precio: Number(p.precio ?? p.precioNum ?? 0) || 0,
+        estado: p.estado || "DISPONIBLE",
+        medidas: p.medidas || "Consultar"
+      }));
+    }
+    if (typeof listaProyectos === "object") {
+      listaProyectos["proyecto-principal"] = Object.assign({}, listaProyectos["proyecto-principal"] || {}, cfgNube);
+      localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
+    }
+    localStorage.setItem("arcocasas_firebase_url", "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
+    const sel = document.getElementById("sel-proyecto-cfg");
+    if (sel) sel.value = "proyecto-principal";
+    if (typeof idActivo !== "undefined") idActivo = "proyecto-principal";
+    if (typeof cargarFormulario === "function") cargarFormulario("proyecto-principal");
+    if (typeof setEstado === "function") setEstado("✅ Datos cargados desde Firebase Realtime Database", "#4ade80");
+  } catch (_) {}
+})();
