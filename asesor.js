@@ -70,6 +70,7 @@ const esMovil = () => window.innerWidth <= 768;
       }
     } catch (e) {}
   }
+  sincronizarEquipoProyectoAsesor(obtenerIdProyAsesor()).then(() => calcularComisionAsesorActual());
   if (!document.querySelector("#caja-mapa svg")) iniciarMapaYDatos();
 })();
 
@@ -385,9 +386,21 @@ async function cargarDatosInventario() {
   }
 }
 
+async function sincronizarEquipoProyectoAsesor(pid) {
+  const idP = pid || obtenerIdProyAsesor();
+  try {
+    const r = await fetch(`https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/${idP}/equipo_asesores.json?t=${Date.now()}`);
+    if (r.ok) {
+      const d = await r.json();
+      const arr = Array.isArray(d) ? d : (d && typeof d === "object" ? Object.values(d) : []);
+      localStorage.setItem("arcocasas_equipo_asesores_" + idP, JSON.stringify(arr));
+    }
+  } catch (_) {}
+}
 function calcularComisionAsesorActual() {
-  const equipo = leerJSONStorage("arcocasas_equipo_asesores", []);
-  const ops = leerJSONStorage("arcocasas_operaciones_asesores", []);
+  const pidAct = obtenerIdProyAsesor();
+  const equipo = leerJSONStorage("arcocasas_equipo_asesores_" + pidAct, []);
+  const ops = leerJSONStorage("arcocasas_operaciones_asesores", []).filter(op => !op.proyectoId || op.proyectoId === pidAct);
   const telA = (sesionAsesor.tel || "").replace(/[^0-9]/g, "");
   const nomA = (sesionAsesor.nombre || "").trim().toLowerCase();
   const perfil = equipo.find(a => {

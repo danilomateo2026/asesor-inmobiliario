@@ -334,7 +334,7 @@ function renderizarInventario() {
         inventarioGer[item.id].bloqueoLocal = (estDest === "SEPARADO");
       }
 
-      const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com";
+      const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
       const pidFb = proyectoActualId || "proyecto-principal";
       try {
         const rEst = await fetch(`${fbBase}/inmobiliaria/${pidFb}/estudio_plano.json?t=${Date.now()}`);
@@ -568,15 +568,37 @@ function exportarPostoresCSV() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = "Postores_" + proyectoActualId + ".csv"; a.click();
 }
 
-function agregarAsesorEquipo() {
+function claveEquipoProyectoGer(pid) { return "arcocasas_equipo_asesores_" + (pid || proyectoActualId || "proyecto-principal"); }
+async function sincronizarEquipoProyectoNube(pid) {
+  const idP = pid || proyectoActualId || "proyecto-principal";
+  const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
+  try {
+    const r = await fetch(`${fb}/inmobiliaria/${idP}/equipo_asesores.json?t=${Date.now()}`);
+    if (r.ok) {
+      const data = await r.json();
+      if (Array.isArray(data)) localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(data));
+      else if (data && typeof data === "object") localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(Object.values(data)));
+      else if (data === null) localStorage.setItem(claveEquipoProyectoGer(idP), "[]");
+    }
+  } catch (_) {}
+}
+async function guardarEquipoProyectoNube(pid, equipo) {
+  const idP = pid || proyectoActualId || "proyecto-principal";
+  localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(equipo));
+  const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
+  try {
+    await fetch(`${fb}/inmobiliaria/${idP}/equipo_asesores.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(equipo) });
+  } catch (_) {}
+}
+async function agregarAsesorEquipo() {
   const nombre = document.getElementById("ase-nombre").value.trim();
   const tel = document.getElementById("ase-tel").value.replace(/[^0-9]/g, "");
   const comisionTipo = document.getElementById("ase-comision-tipo") ? document.getElementById("ase-comision-tipo").value : "porcentaje";
   const comisionValor = parseFloat(document.getElementById("ase-comision-valor") ? document.getElementById("ase-comision-valor").value : "0") || 0;
   if (nombre.length < 3 || tel.length < 9) return alert("Ingresa el nombre y WhatsApp (9 dígitos) del asesor.");
-  const equipo = leerJSONStorage("arcocasas_equipo_asesores", []);
-  equipo.push({ nombre: nombre, tel: tel, comisionTipo: comisionTipo, comisionValor: comisionValor });
-  localStorage.setItem("arcocasas_equipo_asesores", JSON.stringify(equipo));
+  const equipo = leerJSONStorage(claveEquipoProyectoGer(proyectoActualId), []);
+  equipo.push({ nombre: nombre, tel: tel, comisionTipo: comisionTipo, comisionValor: comisionValor, proyectoId: proyectoActualId });
+  await guardarEquipoProyectoNube(proyectoActualId, equipo);
   document.getElementById("ase-nombre").value = ""; document.getElementById("ase-tel").value = "";
   if (document.getElementById("ase-comision-valor")) document.getElementById("ase-comision-valor").value = "";
   renderizarEquipoGerencia();
@@ -592,7 +614,7 @@ function obtenerEstadoActualOperacion(op) {
 }
 
 function renderizarEquipoGerencia() {
-  const equipo = leerJSONStorage("arcocasas_equipo_asesores", []);
+  const equipo = leerJSONStorage(claveEquipoProyectoGer(proyectoActualId), []);
   const todasOps = leerJSONStorage("arcocasas_operaciones_asesores", []);
   const tbody = document.getElementById("tbody-equipo");
   if (!tbody) return;
@@ -656,7 +678,7 @@ function renderizarEquipoGerencia() {
     const bC = document.createElement("button"); bC.type = "button"; bC.className = "btn-accion"; bC.style.padding = "6px 9px"; bC.style.fontSize = "0.74rem"; bC.textContent = "📋 Copiar";
     bC.onclick = function() { navigator.clipboard.writeText(linkVenta); alert("✅ Enlace copiado"); };
     const bD = document.createElement("button"); bD.type = "button"; bD.className = "btn-danger-sm"; bD.textContent = "✕";
-    bD.onclick = function() { equipo.splice(idx, 1); localStorage.setItem("arcocasas_equipo_asesores", JSON.stringify(equipo)); renderizarEquipoGerencia(); };
+    bD.onclick = function() { equipo.splice(idx, 1); guardarEquipoProyectoNube(proyectoActualId, equipo); renderizarEquipoGerencia(); };
     tdA.style.display = "flex"; tdA.style.alignItems = "center"; tdA.style.gap = "6px"; tdA.style.flexWrap = "nowrap"; tdA.style.whiteSpace = "nowrap";
     [bHist, aW, bC, bD].forEach(el => { el.style.height = "32px"; el.style.display = "inline-flex"; el.style.alignItems = "center"; el.style.justifyContent = "center"; el.style.borderRadius = "8px"; el.style.flexShrink = "0"; el.style.margin = "0"; });
     bD.style.width = "32px"; bD.style.padding = "0";
@@ -980,7 +1002,7 @@ async function sincronizarProyectosRealesGerencia() {
     CFG = CATALOGO_PROYECTOS[proyectoActualId] || BASE_CFG;
   }
   if (typeof actualizarBadgeRegimen === "function") actualizarBadgeRegimen();
-  if (typeof cargarTodoGerencia === "function") cargarTodoGerencia();
+  await sincronizarEquipoProyectoNube(proyectoActualId); if (typeof cargarTodoGerencia === "function") cargarTodoGerencia();
   const mpG = JSON.parse(localStorage.getItem("arcocasas_marca_personal") || "{}");
   const logoRealG = localStorage.getItem("arcocasas_marca_logo_b64") || localStorage.getItem("arcocasas_logo_b64_" + proyectoActualId) || "";
   if (logoRealG.startsWith("data:")) {
