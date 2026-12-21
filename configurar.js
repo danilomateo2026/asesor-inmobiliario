@@ -5281,3 +5281,36 @@ document.addEventListener("input", function(e) {
     if (typeof setEstado === "function") setEstado("✅ Datos cargados desde Firebase Realtime Database", "#4ade80");
   } catch (_) {}
 })();
+
+
+/* === BLINDAJE INMUTABLE ANTI-BORRADO DE CONFIGURACION Y LOTES === */
+(function blindarGuardadoNoDestructivo() {
+  if (window.__BLINDAJE_CFG_ACTIVO) return;
+  window.__BLINDAJE_CFG_ACTIVO = true;
+  const origFetch = window.fetch;
+  window.fetch = async function(input, init) {
+    try {
+      const urlStr = (typeof input === "string") ? input : (input && input.url ? input.url : "");
+      const method = (init && init.method ? init.method : "GET").toUpperCase();
+      if (urlStr.includes("https://firebaseio.com") && (method === "PUT" || method === "PATCH") && init && typeof init.body === "string") {
+        const payload = JSON.parse(init.body);
+        if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+          // Nunca permitir que un PUT sobre /config.json o /estudio_plano.json borre campos existentes con vacios
+          if (urlStr.includes("/config.json") || urlStr.includes("/estudio_plano.json")) {
+            Object.keys(payload).forEach(k => {
+              if (payload[k] === "" || payload[k] === null || payload[k] === undefined) delete payload[k];
+              if (Array.isArray(payload[k]) && payload[k].length === 0 && (k === "inventarioLotes" || k === "poligonos" || k === "galeriaFotos")) delete payload[k];
+            });
+            init = Object.assign({}, init, { method: "PATCH", body: JSON.stringify(payload) });
+            // Guardar copia de seguridad silenciosa en respaldo_seguridad_config.json
+            if (urlStr.includes("/config.json") && Object.keys(payload).length >= 3) {
+              const backupUrl = urlStr.replace("/config.json", "/respaldo_seguridad_config.json");
+              origFetch(backupUrl, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    return origFetch.call(this, input, init);
+  };
+})();
