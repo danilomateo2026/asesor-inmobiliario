@@ -896,79 +896,57 @@ function configurarEventosCotizador() {
   };
 
   document.getElementById("btn-xl-proforma").onclick = () => {
-    const lote = inventarioLotes[loteActivoId];
+    const lote = inventarioLotes[loteActivoId] || { manzana: "A", lote: "01", area: "-", medidas: "-", precioNum: 0 };
     const cliente = document.getElementById("xl-cliente-nombre").value.trim() || "Estimado(a) Cliente";
     const telCli = document.getElementById("xl-cliente-tel").value.trim();
-    const pLista = formatSoles(lote.precioNum);
-    const desc = formatSoles(parseFloat(document.getElementById("xl-descuento").value) || 0);
-    const pFinal = document.getElementById("xl-precio-final").innerText;
-    const sep = formatSoles(parseFloat(document.getElementById("xl-separacion").value) || 0);
+    const esContP = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
+    const descManual = Math.max(0, parseFloat(document.getElementById("xl-descuento").value) || 0);
+    const pBaseReal = Number(lote.precioNum) || Number(String(lote.precio || "").replace(/[^0-9.]/g, "")) || 0;
+    const pFinalNum = Math.max(0, pBaseReal - descManual);
+    const usarAnclaje = esContP && descManual === 0 && pFinalNum > 0;
+    const pListaNum = usarAnclaje ? Math.round(pFinalNum * 1.20) : pBaseReal;
+    const descMostrarNum = usarAnclaje ? (pListaNum - pFinalNum) : descManual;
+    const pLista = formatSoles(pListaNum), desc = formatSoles(descMostrarNum), pFinal = formatSoles(pFinalNum);
+    const sepIn = parseFloat(document.getElementById("xl-separacion").value) || 0;
+    const sepRealNum = sepIn > 0 ? sepIn : Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500);
+    const sep = formatSoles(sepRealNum), saldoCont = formatSoles(Math.max(0, pFinalNum - sepRealNum));
     const ini = formatSoles(parseFloat(document.getElementById("xl-inicial").value) || 0);
     const meses = document.getElementById("xl-cuotas").value;
-    const esContP = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
     const pctIntP = (!esContP && document.getElementById("fila-interes-xl")?.style.display !== "none") ? (parseFloat(document.getElementById("xl-interes").value) || 0) : 0;
-    const notaIntP = esContP ? " (Modalidad: Pago al Contado)" : (pctIntP > 0 ? " (+" + pctIntP + "% interés aplicado)" : " (Sin interés)");
     const cuota = document.getElementById("xl-cuota-mensual").innerText;
-    const letras = document.getElementById("xl-cuota-letras").innerText;
-
+    const letrasLimpio = (typeof numeroALetrasSoles === "function") ? numeroALetrasSoles(pFinalNum) : document.getElementById("xl-cuota-letras").innerText.replace(/\(PAGO ÚNICO\)/gi, "").trim();
+    const letrasCuota = document.getElementById("xl-cuota-letras").innerText;
+    const unidad = (lote.manzana ? "Mz. " + lote.manzana + " • " : "") + ETIQUETA_UNIDAD + " " + lote.lote;
+    const titular = (CFG.titularCuenta || CFG.nombreEmpresa || sesionAsesor.nombre || "Titular Oficial").trim();
+    const rucTxt = CFG.rucEmpresa ? " | RUC: " + CFG.rucEmpresa : "";
+    const ctas = [
+      CFG.activoBCP !== false && CFG.cuentaBCP ? "• BCP: " + CFG.cuentaBCP : "",
+      CFG.activoInterbank !== false && CFG.cuentaInterbank ? "• Interbank: " + CFG.cuentaInterbank : "",
+      CFG.activoCaja !== false && CFG.cuentaCajaHuancayo ? "• Caja Huancayo: " + CFG.cuentaCajaHuancayo : "",
+      CFG.activoYape !== false && CFG.numeroYapePlin ? "• Yape / Plin: " + CFG.numeroYapePlin : ""
+    ].filter(Boolean);
+    const estCfg = CFG.estilos || {};
+    const gars = [estCfg.garantia1 || CFG.garantia1, estCfg.garantia2 || CFG.garantia2, estCfg.garantia3 || CFG.garantia3].filter(Boolean);
+    const pagoHtml = esContP
+      ? `${L}strong${R}Modalidad:${L}/strong${R} Pago Único al Contado${L}br${R}${L}strong${R}Separación (Reserva):${L}/strong${R} ${sep} | ${L}strong${R}Saldo a cancelar:${L}/strong${R} ${saldoCont}${L}br${R}${L}strong${R}Total a pagar:${L}/strong${R} ${L}strong${R}${pFinal}${L}/strong${R} (${letrasLimpio})${L}hr${R}`
+      : `${L}strong${R}Separación:${L}/strong${R} ${sep}${pctIntP > 0 ? " (+" + pctIntP + "% TEA)" : " (Sin interés)"} | ${L}strong${R}Inicial:${L}/strong${R} ${ini}${L}br${R}${L}strong${R}Plan:${L}/strong${R} ${meses} cuotas de ${L}strong${R}${cuota}${L}/strong${R} (${letrasCuota})${L}hr${R}`;
     document.getElementById("contenido-proforma").innerHTML = [
-      L + "strong" + R + CFG.nombreEmpresa + L + "/strong" + R + L + "br" + R,
-      L + "em" + R + CFG.nombreProyecto + L + "/em" + R + L + "br" + R + L + "br" + R,
-      L + "strong" + R + "PROFORMA DE SEPARACIÓN DE LOTE" + L + "/strong" + R + L + "br" + R,
-      L + "strong" + R + "Fecha:" + L + "/strong" + R + " " + new Date().toLocaleDateString("es-PE") + L + "br" + R,
-      L + "strong" + R + "Cliente:" + L + "/strong" + R + " " + cliente + L + "br" + R,
-      L + "strong" + R + "Asesor:" + L + "/strong" + R + " " + sesionAsesor.nombre + " (" + sesionAsesor.tel + ")" + L + "hr" + R,
-      L + "strong" + R + ETIQUETA_UNIDAD + ":" + L + "/strong" + R + " " + lote.lote + " | " + L + "strong" + R + "Área:" + L + "/strong" + R + " " + lote.area + L + "br" + R,
-      L + "strong" + R + "Medidas:" + L + "/strong" + R + " " + lote.medidas + L + "br" + R,
-      L + "strong" + R + "Precio Lista:" + L + "/strong" + R + " " + pLista + " | " + L + "strong" + R + "Descuento:" + L + "/strong" + R + " -" + desc + L + "br" + R,
-      L + "strong" + R + "Precio Final:" + L + "/strong" + R + " " + pFinal + L + "br" + R,
-      L + "strong" + R + "Separación:" + L + "/strong" + R + " " + sep + notaIntP + " | " + L + "strong" + R + "Inicial:" + L + "/strong" + R + " " + ini + L + "br" + R,
-      L + "strong" + R + "Plan:" + L + "/strong" + R + " " + meses + " cuotas de " + L + "strong" + R + cuota + L + "/strong" + R + " (" + letras + ")" + L + "hr" + R,
-      (() => {
-        const ctas = [];
-        if (CFG.activoBCP !== false && CFG.cuentaBCP) ctas.push("• " + CFG.cuentaBCP);
-        if (CFG.activoInterbank !== false && CFG.cuentaInterbank) ctas.push("• " + CFG.cuentaInterbank);
-        if (CFG.activoCaja !== false && CFG.cuentaCajaHuancayo) ctas.push("• " + CFG.cuentaCajaHuancayo);
-        if (CFG.activoYape !== false && CFG.numeroYapePlin) ctas.push("• " + CFG.numeroYapePlin);
-        const rucTxt = CFG.rucEmpresa ? " | RUC: " + CFG.rucEmpresa : "";
-        return L + "strong" + R + "Cuentas (" + CFG.titularCuenta + rucTxt + "):" + L + "/strong" + R + (ctas.length ? L + "br" + R + ctas.join(L + "br" + R) : " Consultar con asesor");
-      })()
+      `${L}strong${R}${(CFG.nombreEmpresa || "INMOBILIARIA").toUpperCase()}${L}/strong${R}${L}br${R}${L}em${R}${CFG.nombreProyecto || "Proyecto Inmobiliario"}${L}/em${R}${L}br${R}${L}br${R}`,
+      `${L}strong${R}PROFORMA LEGAL DE SEPARACIÓN${L}/strong${R}${L}br${R}`,
+      `${L}strong${R}Fecha:${L}/strong${R} ${new Date().toLocaleDateString("es-PE")} | ${L}strong${R}Validez:${L}/strong${R} 48 horas${L}br${R}`,
+      `${L}strong${R}Cliente:${L}/strong${R} ${cliente}${telCli ? " (" + telCli + ")" : ""}${L}br${R}`,
+      `${L}strong${R}Asesor:${L}/strong${R} ${sesionAsesor.nombre} (${sesionAsesor.tel})${L}hr${R}`,
+      `${L}strong${R}Unidad:${L}/strong${R} ${unidad} | ${L}strong${R}Área:${L}/strong${R} ${lote.area || "-"}${L}br${R}`,
+      `${L}strong${R}Medidas:${L}/strong${R} ${lote.medidas || "-"}${L}br${R}`,
+      `${L}strong${R}Precio Lista:${L}/strong${R} ${pLista}${descMostrarNum > 0 ? ` | ${L}strong${R}Descuento:${L}/strong${R} -${desc}` : ""}${L}br${R}`,
+      `${L}strong${R}Precio Final:${L}/strong${R} ${pFinal}${L}br${R}`, pagoHtml,
+      gars.length ? `${L}strong${R}Respaldo Legal:${L}/strong${R} ${gars.join(" • ")}${L}hr${R}` : "",
+      `${L}strong${R}Cuentas Oficiales (${titular}${rucTxt}):${L}/strong${R}${ctas.length ? L + "br" + R + ctas.join(L + "br" + R) : " Solicitar cuenta oficial al asesor"}`
     ].join("");
-    
-    window.ULTIMA_PROFORMA_PDF = {
-      cliente: cliente,
-      telefonoCliente: telCli || "-",
-      asesorNombre: sesionAsesor.nombre,
-      asesorTel: sesionAsesor.tel,
-      unidad: ETIQUETA_UNIDAD + " " + lote.lote,
-      area: lote.area || "-",
-      medidas: lote.medidas || "-",
-      precioLista: pLista,
-      descuento: desc,
-      precioFinal: pFinal,
-      separacion: sep,
-      inicial: ini,
-      saldoFinanciar: formatSoles(Math.max(0, (Number(lote.precio) || 0) - (Number(String(desc).replace(/[^0-9.]/g, "")) || 0) - (Number(String(sep).replace(/[^0-9.]/g, "")) || 0) - (Number(String(ini).replace(/[^0-9.]/g, "")) || 0))),
-      meses: meses,
-      cuotaMensual: cuota,
-      cuotaLetras: letras
-    };
-
+    window.ULTIMA_PROFORMA_PDF = { cliente, telefonoCliente: telCli || "-", asesorNombre: sesionAsesor.nombre, asesorTel: sesionAsesor.tel, unidad, area: lote.area || "-", medidas: lote.medidas || "-", precioLista: pLista, descuento: desc, precioFinal: pFinal, separacion: sep, inicial: esContP ? saldoCont : ini, saldoFinanciar: esContP ? "S/ 0.00" : formatSoles(Math.max(0, pFinalNum - sepRealNum - (parseFloat(document.getElementById("xl-inicial").value) || 0))), meses: esContP ? "1 (Pago Único al Contado)" : meses, cuotaMensual: esContP ? pFinal : cuota, cuotaLetras: esContP ? letrasLimpio : letrasCuota };
     abrirModal("modal-proforma");
-
-    const telLimpio = telCli.replace(/[^0-9]/g, "");
-    const destino = telLimpio.length >= 9 ? telLimpio : sesionAsesor.tel;
-    const textoWsp = [
-      "*PROFORMA — " + CFG.nombreEmpresa.toUpperCase() + "*",
-      "📍 *" + CFG.nombreProyecto + "*",
-      "👤 *Cliente:* " + cliente,
-      "🏡 *" + ETIQUETA_UNIDAD + " " + lote.lote + "* (" + lote.area + ")",
-      "💰 *Precio Final:* " + pFinal,
-      "🔒 *Separación:* " + sep + " | *Inicial:* " + ini,
-      "📅 *Plan:* " + meses + " cuotas de *" + cuota + "* (" + letras + ")",
-      "🏦 *Cuentas (" + CFG.titularCuenta + (CFG.rucEmpresa ? " - RUC " + CFG.rucEmpresa : "") + "):* " + [CFG.activoBCP !== false ? CFG.cuentaBCP : "", CFG.activoInterbank !== false ? CFG.cuentaInterbank : "", CFG.activoCaja !== false ? CFG.cuentaCajaHuancayo : "", CFG.activoYape !== false ? CFG.numeroYapePlin : ""].filter(Boolean).join(" | "),
-      "Asesor: *" + sesionAsesor.nombre + "*"
-    ].join(String.fromCharCode(10));
+    const telLimpio = telCli.replace(/[^0-9]/g, ""), destino = telLimpio.length >= 9 ? telLimpio : sesionAsesor.tel, nl = String.fromCharCode(10);
+    const textoWsp = ["*PROFORMA LEGAL — " + (CFG.nombreEmpresa || "INMOBILIARIA").toUpperCase() + "*", "📍 *" + (CFG.nombreProyecto || "Proyecto Inmobiliario") + "*", "👤 *Cliente:* " + cliente, "🏡 *" + unidad + "* (" + (lote.area || "-") + ")", "🏷️ *Precio Lista:* " + pLista + (descMostrarNum > 0 ? " | *Descuento:* -" + desc : ""), "💰 *Precio Final:* " + pFinal, esContP ? ("🔒 *Separación:* " + sep + " | *Saldo al contado:* " + saldoCont) : ("🔒 *Separación:* " + sep + " | *Inicial:* " + ini), esContP ? ("💵 *Modalidad:* Pago Único al Contado (" + letrasLimpio + ")") : ("📅 *Plan:* " + meses + " cuotas de *" + cuota + "* (" + letrasCuota + ")"), ctas.length ? ("🏦 *Cuentas (" + titular + rucTxt + "):*" + nl + ctas.join(nl)) : ("🏦 *Titular:* " + titular + " (Solicitar cuenta oficial al asesor)"), "⏳ *Cotización válida por 48 horas.*", "🧑‍💼 *Asesor:* " + sesionAsesor.nombre].join(nl);
     document.getElementById("btn-enviar-proforma-wsp").href = construirUrlWhatsapp(destino, textoWsp);
   };
 
