@@ -885,17 +885,28 @@ async function sincronizarProyectosRealesGerencia() {
       }
     });
   } catch (_) {}
-  const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")).replace(/\/+$/, "");
+  const fbBase = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")) || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").replace(/\/+$/, "");
   if (fbBase && fbBase.includes(".firebaseio.com")) {
     try {
       const all = await fetch(`${fbBase}/inmobiliaria.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null);
       if (all && typeof all === "object") {
-        const ignorar = new Set(["marca_personal", "publicados", "licencias", "config_saas"]);
+        const ignorar = new Set(["marca_personal", "publicados", "licencias", "config_saas", "matriz_saas"]);
         Object.entries(all).forEach(([k, v]) => {
           if (ignorar.has(k) || !v || typeof v !== "object") return;
-          const rc = v.config || {};
+          const rc = Object.assign({}, v.config || {});
           if (v.lotes && typeof v.lotes === "object" && !Array.isArray(rc.inventarioLotes)) {
             rc.inventarioLotes = Object.values(v.lotes);
+          }
+          if ((!Array.isArray(rc.inventarioLotes) || !rc.inventarioLotes.length) && v.estudio_plano && Array.isArray(v.estudio_plano.poligonos) && v.estudio_plano.poligonos.length) {
+            rc.inventarioLotes = v.estudio_plano.poligonos.map((p, idx) => ({
+              id: p.id || ("LOTE_" + (idx + 1)),
+              lote: p.lote || p.numero || String(idx + 1),
+              manzana: p.manzana || p.mz || "",
+              area: p.area || p.areaM2 || "-",
+              precio: Number(p.precio ?? p.precioNum ?? 0) || 0,
+              estado: p.estado || "DISPONIBLE",
+              medidas: p.medidas || "Consultar"
+            }));
           }
           CATALOGO_PROYECTOS[k] = Object.assign({}, CATALOGO_PROYECTOS[k] || BASE_CFG, rc);
           mapa[k] = rc.nombreProyecto || mapa[k] || k;
@@ -916,6 +927,8 @@ async function sincronizarProyectosRealesGerencia() {
     sel.value = proyectoActualId;
     CFG = CATALOGO_PROYECTOS[proyectoActualId] || BASE_CFG;
   }
+  if (typeof actualizarBadgeRegimen === "function") actualizarBadgeRegimen();
+  if (typeof cargarTodoGerencia === "function") cargarTodoGerencia();
   const mpG = JSON.parse(localStorage.getItem("arcocasas_marca_personal") || "{}");
   const logoRealG = localStorage.getItem("arcocasas_marca_logo_b64") || localStorage.getItem("arcocasas_logo_b64_" + proyectoActualId) || "";
   if (logoRealG.startsWith("data:")) {
