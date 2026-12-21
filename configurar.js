@@ -5190,8 +5190,9 @@ document.addEventListener("input", function(e) {
     if (!cfgNube || typeof cfgNube !== "object") return;
     const rEst = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/proyecto-principal/estudio_plano.json?t=" + Date.now());
     const estNube = rEst.ok ? await rEst.json() : null;
-    if ((!Array.isArray(cfgNube.inventarioLotes) || !cfgNube.inventarioLotes.length) && estNube && Array.isArray(estNube.poligonos) && estNube.poligonos.length) {
-      cfgNube.inventarioLotes = estNube.poligonos.map((p, idx) => ({
+    const polRaw = estNube && estNube.poligonos ? (Array.isArray(estNube.poligonos) ? estNube.poligonos : Object.entries(estNube.poligonos).map(([k, v]) => Object.assign({ id: k }, v || {}))) : [];
+    if ((!Array.isArray(cfgNube.inventarioLotes) || !cfgNube.inventarioLotes.length) && polRaw.length) {
+      cfgNube.inventarioLotes = polRaw.map((p, idx) => ({
         id: p.id || ("LOTE_" + (idx + 1)),
         lote: p.lote || p.numero || String(idx + 1),
         manzana: p.manzana || p.mz || "",
@@ -5240,6 +5241,38 @@ document.addEventListener("input", function(e) {
       setV("cfg-arch-movil", estN.archivoTerrenoMovil);
       setV("cfg-cal-pc", estN.calibracionPc);
       setV("cfg-cal-movil", estN.calibracionMovil);
+      setV("cfg-ubicacion", cfgNube.ubicacion);
+      setV("cfg-coords-maps", cfgNube.coordenadasMaps);
+      setV("cfg-video-tour", cfgNube.urlVideoTour || cfgNube.enlaceVideo);
+      setV("cfg-logo-ruta", cfgNube.logoEmpresa);
+      setV("cfg-titular", cfgNube.titularCuenta);
+      setV("cfg-ruc", cfgNube.rucEmpresa);
+      setV("cfg-bcp", cfgNube.cuentaBCP);
+      setV("cfg-interbank", cfgNube.cuentaInterbank);
+      setV("cfg-caja", cfgNube.cuentaCajaHuancayo);
+      setV("cfg-yape", cfgNube.numeroYapePlin);
+      if (typeof aplicarEstadoBancoUI === "function") {
+        aplicarEstadoBancoUI("bcp", cfgNube.activoBCP !== false);
+        aplicarEstadoBancoUI("interbank", cfgNube.activoInterbank !== false);
+        aplicarEstadoBancoUI("caja", cfgNube.activoCaja !== false);
+        aplicarEstadoBancoUI("yape", cfgNube.activoYape !== false);
+      }
+      setV("cfg-doc-sunarp", cfgNube.docPartidaSunarp);
+      setV("cfg-doc-hab", cfgNube.docHabilitacionUrbana);
+      setV("cfg-doc-plano", cfgNube.docPlanoPerimetrico);
+      setV("cfg-doc-contrato", cfgNube.docContratoSeparacion);
+      setV("cfg-meses-sin-interes", cfgNube.mesesSinInteres);
+      if (typeof aplicarEstadoReglaUI === "function") {
+        aplicarEstadoReglaUI("promo-sep", cfgNube.activoSeparacionPromo !== false);
+        aplicarEstadoReglaUI("promo-desc", cfgNube.activoBonoDescuento !== false);
+        aplicarEstadoReglaUI("tiempo-fin", cfgNube.activoTiempoFinanciamiento !== false);
+      }
+      if (typeof actualizarCamposInteresCfg === "function") actualizarCamposInteresCfg();
+      if (Array.isArray(cfgNube.galeriaFotos)) {
+        window.GALERIA_ACTUAL_CFG = [...cfgNube.galeriaFotos];
+        if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
+      }
+      if (typeof renderizarTablaLotes === "function") { try { renderizarTablaLotes(); } catch (_) {} }
     };
     if (typeof cargarFormulario === "function") { try { cargarFormulario("proyecto-principal"); } catch (_) {} }
     aplicarCamposDirectos();
