@@ -5201,26 +5201,50 @@ document.addEventListener("input", function(e) {
         medidas: p.medidas || "Consultar"
       }));
     }
+    ["arcocasas_borrador_cfg_proyecto-principal", "arcocasas_borrador_cfg_hualianta-1", "arcocasas_dom_avanzada_proyecto-principal", "arcocasas_dom_avanzada_hualianta-1"].forEach(k => localStorage.removeItem(k));
     if (typeof listaProyectos === "object") {
       listaProyectos["proyecto-principal"] = Object.assign({}, listaProyectos["proyecto-principal"] || {}, cfgNube);
       localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
     }
     localStorage.setItem("arcocasas_firebase_url", "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
-    const sel = document.getElementById("sel-proyecto-cfg");
-    if (sel) sel.value = "proyecto-principal";
-    if (typeof idActivo !== "undefined") idActivo = "proyecto-principal";
-    localStorage.removeItem("arcocasas_borrador_cfg_proyecto-principal");
-    if (typeof cargarFormulario === "function") { try { cargarFormulario("proyecto-principal"); } catch (_) {} }
     const estN = cfgNube.estilos || {};
-    const setV = (idEl, val) => { const el = document.getElementById(idEl); if (el && val !== undefined && val !== null && val !== "") el.value = val; };
-    setV("cfg-empresa", cfgNube.nombreEmpresa);
-    setV("cfg-proyecto", cfgNube.nombreProyecto);
-    setV("cfg-wsp", cfgNube.numeroWhatsapp);
-    setV("cfg-promo-sep", cfgNube.montoSeparacionPromo);
-    setV("cfg-modo-interes", cfgNube.modoInteres || estN.modoInteres);
-    setV("cfg-garantia-1", estN.garantia1 ?? cfgNube.garantia1);
-    setV("cfg-garantia-2", estN.garantia2 ?? cfgNube.garantia2);
-    setV("cfg-garantia-3", estN.garantia3 ?? cfgNube.garantia3);
+    const aplicarCamposDirectos = () => {
+      const sel = document.getElementById("sel-proyecto-cfg");
+      if (sel) sel.value = "proyecto-principal";
+      if (typeof idActivo !== "undefined") idActivo = "proyecto-principal";
+      const setV = (idEl, val) => { const el = document.getElementById(idEl); if (el && val !== undefined && val !== null && val !== "") el.value = val; };
+      setV("cfg-empresa", cfgNube.nombreEmpresa);
+      setV("cfg-proyecto", cfgNube.nombreProyecto);
+      setV("cfg-tipo-inmueble", cfgNube.tipoInmueble);
+      setV("cfg-wsp", cfgNube.numeroWhatsapp);
+      setV("cfg-maps", cfgNube.enlaceGoogleMaps);
+      setV("cfg-firebase-url", "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
+      setV("cfg-promo-sep", cfgNube.montoSeparacionPromo);
+      setV("cfg-promo-desc", cfgNube.bonoDescuentoPromo);
+      setV("cfg-tiempo-fin", cfgNube.tiempoFinanciamientoMeses);
+      setV("cfg-modo-interes", cfgNube.modoInteres || estN.modoInteres);
+      setV("cfg-tasa-tea", cfgNube.tasaTea);
+      setV("cfg-badge-1", estN.garantia1 ?? cfgNube.garantia1);
+      setV("cfg-badge-2", estN.garantia2 ?? cfgNube.garantia2);
+      setV("cfg-badge-3", estN.garantia3 ?? cfgNube.garantia3);
+      setV("cfg-col-primario", estN.colorPrimario);
+      setV("cfg-col-secundario", estN.colorSecundario);
+      setV("cfg-col-fondo", estN.colorFondo);
+      setV("cfg-col-disp", estN.colorDisponible);
+      setV("cfg-col-sep", estN.colorSeparado);
+      setV("cfg-col-vend", estN.colorVendido);
+      setV("cfg-fuente", estN.fuente);
+      setV("cfg-tamano-letra", estN.tamanoLetra);
+      setV("cfg-arch-svg", estN.archivoPlanoSvg);
+      setV("cfg-arch-pc", estN.archivoTerrenoPc);
+      setV("cfg-arch-movil", estN.archivoTerrenoMovil);
+      setV("cfg-cal-pc", estN.calibracionPc);
+      setV("cfg-cal-movil", estN.calibracionMovil);
+    };
+    if (typeof cargarFormulario === "function") { try { cargarFormulario("proyecto-principal"); } catch (_) {} }
+    aplicarCamposDirectos();
+    setTimeout(aplicarCamposDirectos, 150);
+    setTimeout(aplicarCamposDirectos, 650);
     if (typeof setEstado === "function") setEstado("✅ Datos cargados desde Firebase Realtime Database", "#4ade80");
   } catch (_) {}
 })();
