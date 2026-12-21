@@ -563,6 +563,9 @@ function renderizarEquipoGerencia() {
     bC.onclick = function() { navigator.clipboard.writeText(linkVenta); alert("✅ Enlace copiado"); };
     const bD = document.createElement("button"); bD.type = "button"; bD.className = "btn-danger-sm"; bD.textContent = "✕";
     bD.onclick = function() { equipo.splice(idx, 1); localStorage.setItem("arcocasas_equipo_asesores", JSON.stringify(equipo)); renderizarEquipoGerencia(); };
+    tdA.style.display = "flex"; tdA.style.alignItems = "center"; tdA.style.gap = "6px"; tdA.style.flexWrap = "nowrap"; tdA.style.whiteSpace = "nowrap";
+    [bHist, aW, bC, bD].forEach(el => { el.style.height = "32px"; el.style.display = "inline-flex"; el.style.alignItems = "center"; el.style.justifyContent = "center"; el.style.borderRadius = "8px"; el.style.flexShrink = "0"; el.style.margin = "0"; });
+    bD.style.width = "32px"; bD.style.padding = "0";
     tdA.appendChild(bHist); tdA.appendChild(aW); tdA.appendChild(bC); tdA.appendChild(bD);
     tr.appendChild(tdA);
     tbody.appendChild(tr);
