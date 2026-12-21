@@ -1620,6 +1620,7 @@ function procesarFotoAsesor(input) {
     ["btn-vista-cliente","btn-mi-enlace","btn-mi-foto","btn-leads","btn-salir-asesor","caja-comision"].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = "none";
     });
+    document.querySelectorAll('a[href*="catalogo-asesor.html"]').forEach(a => { a.setAttribute("href", "catalogo.html"); });
     document.querySelectorAll(".btn-nav, header button, header a").forEach(el => {
       const t = (el.innerText || "").toLowerCase();
       if (t.includes("comis") || t.includes("leads") || t.includes("mi foto") || t.includes("mi enlace") || t.includes("vista cliente") || t.includes("salir")) {
