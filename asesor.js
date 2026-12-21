@@ -666,10 +666,12 @@ function abrirCotizadorParaLote(id) {
   loteActivoId = id;
   resaltarLoteAsesor(id);
   if (new URLSearchParams(window.location.search).get("modo") === "cliente" && typeof window.abrirTarjetaAzulCliente === "function") { window.abrirTarjetaAzulCliente(loteFinal, id); return; }
-  document.getElementById("xl-select-lote").value = id;
-  document.getElementById("xl-area-med").innerText = lote.area + " | " + lote.medidas;
-  document.getElementById("xl-precio-lista").innerText = formatearSoles(lote.precioNum);
-  const sepCfg = Number(CFG.montoSeparacion || 500);
+  const selXl = document.getElementById("xl-select-lote");
+  if (selXl && id) selXl.value = id;
+  document.getElementById("xl-area-med").innerText = (loteFinal.area || "Consultar") + " | " + (loteFinal.medidas || "Consultar");
+  const pListaNum = Number(loteFinal.precioNum || String(loteFinal.precio || "").replace(/[^0-9.]/g, "") || 0);
+  document.getElementById("xl-precio-lista").innerText = formatSoles(pListaNum);
+  const sepCfg = Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500);
   const elSep = document.getElementById("xl-separacion");
   if (elSep && (!elSep.dataset.editado || Number(elSep.value) <= 0)) elSep.value = sepCfg;
   const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
