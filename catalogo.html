@@ -211,7 +211,7 @@
       const pctVendido = agotado ? 100 : (lotes.length > 0 ? Math.round((colocados / lotes.length) * 100) : 0);
       const precios = (disp.length > 0 ? disp : lotes).map(x => Number(x.precio) || 0).filter(n => n > 0);
       const desde = agotado ? "100% Colocado" : (precios.length > 0 ? "S/ " + Math.min.apply(null, precios).toLocaleString("es-PE") : "Consultar");
-      const sepMonto = (cfg.estilos && cfg.estilos.montoSeparacion) ? Number(cfg.estilos.montoSeparacion) : 500;
+      const sepMonto = (cfg.montoSeparacionPromo !== undefined && cfg.montoSeparacionPromo !== "") ? Number(cfg.montoSeparacionPromo) : ((cfg.estilos && cfg.estilos.montoSeparacion) ? Number(cfg.estilos.montoSeparacion) : 500);
       const tipo = cfg.tipoInmueble || "Lote";
       const est = cfg.estilos || {};
       const _limpG = (v, defG) => (!v || /Danilo Mateo|Asesor Inmobiliario|Portafolio Oficial/i.test(String(v))) ? defG : String(v).trim();
@@ -231,7 +231,7 @@
       const textoAvance = agotado
         ? ("100% vendido (" + lotes.length + " de " + lotes.length + ")")
         : (pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")");
-      const _gal0 = (Array.isArray(cfg.galeriaFotos) && cfg.galeriaFotos[0]) ? cfg.galeriaFotos[0] : ""; const _locBg = localStorage.getItem("arcocasas_fondo_pc_" + item.id) || localStorage.getItem("arcocasas_fondo_movil_" + item.id) || ""; const imgRaw = cfg.imagenTerreno || cfg.fondoPc || cfg.fondoMovil || _locBg || _gal0 || "";
+      const _gal0 = (Array.isArray(cfg.galeriaFotos) && cfg.galeriaFotos[0]) ? cfg.galeriaFotos[0] : ""; const _locBg = localStorage.getItem("arcocasas_fondo_pc_" + item.id) || localStorage.getItem("arcocasas_fondo_movil_" + item.id) || ""; const _cand = [cfg.imagenTerreno, _gal0, _locBg, cfg.fondoPc, cfg.fondoMovil, (cfg.estilos && cfg.estilos.archivoTerrenoPc)].find(v => v && (String(v).startsWith("data:image") || String(v).startsWith("http"))); const imgRaw = _cand || "terreno.jpg";
       const imgSrc = (imgRaw && (imgRaw.startsWith("data:") || imgRaw.startsWith("http"))) ? imgRaw : (imgRaw ? (ruta + imgRaw) : "fondo-portada.jpg");
       return {
         dispCount: disp.length,
