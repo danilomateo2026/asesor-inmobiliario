@@ -135,7 +135,7 @@ async function cargarInventarioGerencia(forzarRed) {
   });
   actualizarKPIs();
 
-  const _uFbG = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (CFG && CFG.urlFirebase) || "") || "https://firebaseio.com").replace(/\/+$/, "");
+  const _uFbG = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (CFG && CFG.urlFirebase) || "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").replace(/\/+$/, "");
   if (_uFbG && _uFbG.includes(".firebaseio.com") && !_uFbG.replace("https://","").startsWith("firebaseio.com")) {
     const baseFb = _uFbG + "/inmobiliaria/" + proyectoActualId;
     let _cfgNubeGer = null;
