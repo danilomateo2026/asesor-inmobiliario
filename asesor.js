@@ -2029,7 +2029,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
     if (_matchLote) {
       if ((!d.area || d.area === "-" || d.area === "Consultar") && _matchLote.area) d.area = _matchLote.area;
       if ((!d.medidas || d.medidas === "-" || d.medidas === "Consultar") && _matchLote.medidas) d.medidas = _matchLote.medidas;
-      const _pMatch = Number(_matchLote.precio || _matchLote.precioNum || 0);
+      const _pMatch = Number(_matchLote.precio || _matchLote.precioNum || 0) || Number((window._POLIGONOS_PLANO_NUBE || []).find(z => String(z.id).toUpperCase() === String(id || d.id || "").toUpperCase())?.precio || 0);
       if ((!Number(d.precioNum) || Number(d.precioNum) <= 0) && _pMatch > 0) { d.precioNum = _pMatch; d.precio = "S/ " + _pMatch.toLocaleString("es-PE"); }
     }
     const titulo = (d.manzana ? "Mz. " + d.manzana + " • " : "") + "Lote " + (d.lote || id || "");

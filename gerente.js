@@ -346,7 +346,7 @@ function renderizarInventario() {
         const rLote = await fetch(`${fbBase}/inmobiliaria/${pidFb}/lotes/${encodeURIComponent(item.id)}.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: item.id, lote: item.lote, manzana: item.manzana || "A", area: item.area || "-", medidas: item.medidas || "-", precio: Number(item.precio || 0), estado: estTitle })
+          body: JSON.stringify({ id: item.id, lote: item.lote, manzana: item.manzana || "A", area: item.area || "-", medidas: item.medidas || "-", precio: Number(item.precioNum) || Number(String(item.precio || "").replace(/[^0-9.]/g, "")) || 0, estado: estTitle })
         });
         if (rLote.ok) okNube = true;
         const rEst = await fetch(`${fbBase}/inmobiliaria/${pidFb}/estudio_plano.json?t=${Date.now()}`);
