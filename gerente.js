@@ -94,7 +94,7 @@ function cargarTodoGerencia() {
   llenarSelectorPostoresCobranza();
   renderizarCobranzas();
   renderizarPostoresGerencia();
-  renderizarEquipoGerencia();
+  renderizarEquipoGerencia(); sincronizarEquipoProyectoNube().then(() => renderizarEquipoGerencia());
 }
 
 async function cargarInventarioGerencia(forzarRed) {
@@ -580,9 +580,13 @@ function exportarPostoresCSV() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = "Postores_" + proyectoActualId + ".csv"; a.click();
 }
 
-function claveEquipoProyectoGer(pid) { return "arcocasas_equipo_asesores_" + (pid || proyectoActualId || "proyecto-principal"); }
+function resolverIdProyectoEquipo(pid) {
+  const qP = new URLSearchParams(window.location.search).get("proyecto");
+  return pid || proyectoActualId || qP || "proyecto-principal";
+}
+function claveEquipoProyectoGer(pid) { return "arcocasas_equipo_asesores_" + resolverIdProyectoEquipo(pid); }
 async function sincronizarEquipoProyectoNube(pid) {
-  const idP = pid || proyectoActualId || "proyecto-principal";
+  const idP = resolverIdProyectoEquipo(pid);
   const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
   try {
     const r = await fetch(`${fb}/inmobiliaria/${idP}/equipo_asesores.json?t=${Date.now()}`);
@@ -597,14 +601,15 @@ async function sincronizarEquipoProyectoNube(pid) {
           localStorage.removeItem("arcocasas_equipo_asesores");
           await guardarEquipoProyectoNube(idP, legacy);
         } else {
-          localStorage.setItem(claveEquipoProyectoGer(idP), "[]");
+          const locAct = leerJSONStorage(claveEquipoProyectoGer(idP), []);
+          if (Array.isArray(locAct) && locAct.length) await guardarEquipoProyectoNube(idP, locAct);
         }
       }
     }
   } catch (_) {}
 }
 async function guardarEquipoProyectoNube(pid, equipo) {
-  const idP = pid || proyectoActualId || "proyecto-principal";
+  const idP = resolverIdProyectoEquipo(pid);
   localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(equipo));
   const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
   try {
