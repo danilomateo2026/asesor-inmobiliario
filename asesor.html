@@ -87,7 +87,7 @@
       .acciones-header .btn-nav { padding: 6px 4px; font-size: 0.67rem; justify-content: center; text-align: center; white-space: nowrap; }
       .leyenda-asesor { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; font-size: 0.68rem; }
       .badge-estado { justify-content: center; padding: 5px 6px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; }
-      #visor { top: 132px; }
+      #visor { top: 96px !important; align-items: center !important; justify-content: center !important; }
       #lienzo-rigido { width: 800px; height: 1200px; }
       #img-terreno-pc { display: none; }
       #img-terreno-movil { display: block; }
@@ -269,7 +269,7 @@
       <button type="button" class="btn-secundario" onclick="cerrarModal('modal-docs')">Cerrar</button>
     </div>
   </div>
-  <script src="asesor.js?v=404"></script>
+  <script src="asesor.js?v=405"></script>
 
 <div id="tarjeta" style="display:none;position:fixed;top:106px;right:16px;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 122px);overflow-y:auto;z-index:160;background:linear-gradient(165deg,#0c2442 0%,#0f172a 65%,#0b1324 100%);border:1.5px solid rgba(56,189,248,0.55);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,0.78),inset 0 1px 0 rgba(255,255,255,0.12);backdrop-filter:blur(14px);color:#f8fafc;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div id="sheet-handle" style="display:none;width:42px;height:4px;background:rgba(148,163,184,0.45);border-radius:99px;margin:0 auto 10px;"></div>
@@ -281,11 +281,11 @@
         <div id="t-proyecto" style="font-size:0.88rem;font-weight:800;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Proyecto</div>
       </div>
     </div>
-    <button type="button" onclick="document.getElementById('tarjeta').style.display='none';document.body.classList.remove('tarjeta-abierta');" style="background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.45);color:#fecaca;width:30px;height:30px;border-radius:9px;font-weight:900;cursor:pointer;flex-shrink:0;">✕</button>
+    <button type="button" onclick="document.getElementById('tarjeta').style.display='none';document.body.classList.remove('tarjeta-abierta');document.querySelectorAll('.seleccionado').forEach(e=>e.classList.remove('seleccionado'));" style="background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.45);color:#fecaca;width:30px;height:30px;border-radius:9px;font-weight:900;cursor:pointer;flex-shrink:0;">✕</button>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
     <div id="t-asesor-box" style="display:none;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.38);color:#e0f2fe;font-size:0.73rem;font-weight:800;padding:4px 10px;border-radius:999px;">🟢 Asesor:&nbsp;<span id="t-asesor-nombre" style="color:#fff;"></span></div>
-    <span id="t-estado" style="padding:4px 11px;border-radius:999px;font-size:0.71rem;font-weight:950;background:#86efac;color:#064e3b;margin-left:auto;">DISPONIBLE</span><button id="btn-cerrar-movil" type="button" onclick="document.getElementById('tarjeta').style.display='none';document.body.classList.remove('tarjeta-abierta');" style="display:none;background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.45);color:#fecaca;width:28px;height:28px;border-radius:8px;font-weight:900;cursor:pointer;flex-shrink:0;">✕</button>
+    <span id="t-estado" style="padding:4px 11px;border-radius:999px;font-size:0.71rem;font-weight:950;background:#86efac;color:#064e3b;margin-left:auto;">DISPONIBLE</span><button id="btn-cerrar-movil" type="button" onclick="document.getElementById('tarjeta').style.display='none';document.body.classList.remove('tarjeta-abierta');document.querySelectorAll('.seleccionado').forEach(e=>e.classList.remove('seleccionado'));" style="display:none;background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.45);color:#fecaca;width:28px;height:28px;border-radius:8px;font-weight:900;cursor:pointer;flex-shrink:0;">✕</button>
   </div>
   <div id="t-urgencia" style="display:none;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:0.73rem;font-weight:800;padding:5px 10px;border-radius:10px;margin-bottom:8px;"></div>
   <h3 id="t-titulo" style="font-size:1.32rem;font-weight:950;color:#ffffff;letter-spacing:-0.01em;margin:0 0 10px 0;">Lote 01</h3>
