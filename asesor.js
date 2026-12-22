@@ -1001,7 +1001,7 @@ function configurarEventosCotizador() {
     const cliente = document.getElementById("xl-cliente-nombre").value.trim() || "Cliente en proceso";
     const montoSep = parseFloat(document.getElementById("xl-separacion").value) || 500;
     const pFinalNum = Math.max(0, lote.precioNum - (parseFloat(document.getElementById("xl-descuento").value) || 0));
-    if (!confirm(`¿Registrar SEPARACIÓN del Lote ${lote.lote} para ${cliente} por S/ ${montoSep.toLocaleString("es-PE")}?`)) return;
+    if (!confirm(`¿Registrar SEPARACIÓN del Lote ${loteFinal.lote} para ${cliente} por S/ ${montoSep.toLocaleString("es-PE")}?`)) return;
     await registrarCierreLoteAsesor(lote, "SEPARADO", cliente, montoSep, pFinalNum);
   };
 
@@ -1013,8 +1013,8 @@ function configurarEventosCotizador() {
       const cliente = document.getElementById("xl-cliente-nombre").value.trim() || "Cliente comprador";
       const montoSep = parseFloat(document.getElementById("xl-separacion").value) || 500;
       const pFinalNum = Math.max(0, lote.precioNum - (parseFloat(document.getElementById("xl-descuento").value) || 0));
-      if (!confirm(`¿Confirmar VENTA REALIZADA del Lote ${lote.lote} a ${cliente} por S/ ${pFinalNum.toLocaleString("es-PE")}?\nSe calculará tu comisión confidencial automáticamente.`)) return;
-      await registrarCierreLoteAsesor(lote, "VENDIDO", cliente, montoSep, pFinalNum);
+      if (!confirm(`¿Confirmar VENTA REALIZADA del Lote ${loteFinal.lote} a ${cliente} por S/ ${pFinalNum.toLocaleString("es-PE")}?\nSe calculará tu comisión confidencial automáticamente.`)) return;
+      await registrarCierreLoteAsesor(loteFinal, "VENDIDO", cliente, montoSep, pFinalNum);
     };
   }
   if (false) {
@@ -1146,7 +1146,6 @@ function imprimirProformaFormalPDF() {
   const rucTxt = CFG.rucEmpresa ? " | RUC: " + CFG.rucEmpresa : "";
 
   const win = window.open("", "_blank");
-  if (!win) { alert("Permite ventanas emergentes para generar el PDF."); return; }
 
   const htmlDoc = [
     "<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><title>Proforma - " + d.unidad + "</title>",
@@ -1163,8 +1162,7 @@ function imprimirProformaFormalPDF() {
   ].join("");
 
   win.document.open();
-  win.document.write(htmlDoc);
-  win.document.close();
+  if (win) { win.document.write(htmlDoc); win.document.close(); } else { let f = document.getElementById("ifr-pdf-movil") || document.createElement("iframe"); f.id = "ifr-pdf-movil"; f.style.cssText = "position:fixed;width:0;height:0;border:0;visibility:hidden;"; document.body.appendChild(f); f.contentDocument.open(); f.contentDocument.write(htmlDoc); f.contentDocument.close(); setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 250); }
 }
 
 
