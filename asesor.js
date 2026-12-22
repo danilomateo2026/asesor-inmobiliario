@@ -2229,17 +2229,20 @@ window.actualizarCintilloGarantias = function() {
     const locP = (typeof leerJSONStorage === "function" ? leerJSONStorage("arcocasas_proyectos_local", {}) : {})[pid] || {};
     const cfgM = Object.assign({}, locP, (typeof CFG !== "undefined" ? CFG : {}));
     const est = Object.assign({}, locP.estilos || {}, cfgM.estilos || {});
-    const g1 = (est.garantia1 ?? cfgM.garantia1 ?? "").trim();
-    const g2 = (est.garantia2 ?? cfgM.garantia2 ?? "").trim();
-    const g3 = (est.garantia3 ?? cfgM.garantia3 ?? "").trim();
+    const g1 = String(est.garantia1 ?? cfgM.garantia1 ?? "").trim();
+    const g2 = String(est.garantia2 ?? cfgM.garantia2 ?? "").trim();
+    const g3 = String(est.garantia3 ?? cfgM.garantia3 ?? "").trim();
+    const cont = document.getElementById("cintillo-garantias");
+    let visibles = 0;
     [["badge-1", g1], ["badge-2", g2], ["badge-3", g3]].forEach(([id, txt]) => {
       const el = document.getElementById(id);
       if (!el) return;
-      if (txt) { el.innerText = txt; el.style.display = "inline-flex"; }
+      if (txt) { el.innerText = txt; el.style.display = "inline-flex"; visibles++; }
       else { el.style.display = "none"; }
     });
+    if (cont) cont.style.display = visibles > 0 ? "flex" : "none";
   } catch (_) {}
 };
-
-document.addEventListener("DOMContentLoaded", function(){ if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); });
-if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias();
+document.addEventListener("DOMContentLoaded", () => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); });
+setTimeout(() => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); }, 900);
+setTimeout(() => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); }, 2200);
