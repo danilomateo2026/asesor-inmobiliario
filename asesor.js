@@ -2240,7 +2240,7 @@ window.actualizarCintilloGarantias = function() {
       if (txt) { el.innerText = txt; el.style.display = "inline-flex"; visibles++; }
       else { el.style.display = "none"; }
     });
-    if (cont) cont.style.display = visibles > 0 ? "flex" : "none";
+    if (cont) { const hdr = document.querySelector("header"); if (hdr) cont.style.top = hdr.offsetHeight + "px"; cont.style.display = visibles > 0 ? "flex" : "none"; }
   } catch (_) {}
 };
 document.addEventListener("DOMContentLoaded", () => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); });
