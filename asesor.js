@@ -2321,9 +2321,20 @@ window.renderGaleriaSlide = function(idx) {
   }
 };
 window.navegarGaleriaProyecto = function(delta) { window.renderGaleriaSlide((window._galIdx || 0) + delta); };
+window.cerrarGaleriaFotosProyecto = function() {
+  const mod = document.getElementById("modal-galeria-proyecto");
+  if (mod) mod.style.display = "none";
+  if (window._reabrirTarjetaTrasGaleria) {
+    const tar = document.getElementById("tarjeta");
+    if (tar) tar.style.display = "block";
+    window._reabrirTarjetaTrasGaleria = false;
+  }
+};
 window.abrirGaleriaFotosProyecto = async function() {
   const fotos = await cargarFotosProyectoNube();
   if (!fotos.length) return alert("Aún no se han subido fotos en Configuración para este proyecto.");
+  const tar = document.getElementById("tarjeta");
+  if (tar && tar.style.display !== "none") { tar.style.display = "none"; window._reabrirTarjetaTrasGaleria = true; }
   const mod = document.getElementById("modal-galeria-proyecto");
   if (mod) mod.style.display = "flex";
   window.renderGaleriaSlide(0);

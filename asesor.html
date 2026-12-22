@@ -123,7 +123,7 @@
     right: 8px !important;
     width: auto !important;
     max-width: none !important;
-    max-height: 78vh !important;
+    max-height: 66vh !important;
     border-radius: 20px !important;
     padding: 14px !important;
   }
@@ -256,7 +256,7 @@
       <button type="button" class="btn-secundario" onclick="cerrarModal('modal-docs')">Cerrar</button>
     </div>
   </div>
-  <script src="asesor.js?v=398"></script>
+  <script src="asesor.js?v=399"></script>
 
 <div id="tarjeta" style="display:none;position:fixed;top:106px;right:16px;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 122px);overflow-y:auto;z-index:160;background:linear-gradient(165deg,#0c2442 0%,#0f172a 65%,#0b1324 100%);border:1.5px solid rgba(56,189,248,0.55);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,0.78),inset 0 1px 0 rgba(255,255,255,0.12);backdrop-filter:blur(14px);color:#f8fafc;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div id="sheet-handle" style="display:none;width:42px;height:4px;background:rgba(148,163,184,0.45);border-radius:99px;margin:0 auto 10px;"></div>
@@ -320,7 +320,7 @@
   <div style="width:100%;max-width:780px;background:#0f172a;border:1.5px solid rgba(56,189,248,0.45);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,0.85);color:#f8fafc;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
       <div style="font-weight:900;font-size:0.95rem;color:#38bdf8;">📸 Galería del Proyecto <span id="gal-contador" style="color:#94a3b8;font-size:0.8rem;margin-left:6px;"></span></div>
-      <button type="button" onclick="document.getElementById('modal-galeria-proyecto').style.display='none'" style="background:rgba(248,113,113,0.2);border:1px solid rgba(248,113,113,0.45);color:#fecaca;width:32px;height:32px;border-radius:9px;font-weight:900;cursor:pointer;">✕</button>
+      <button type="button" onclick="window.cerrarGaleriaFotosProyecto()" style="background:rgba(248,113,113,0.2);border:1px solid rgba(248,113,113,0.45);color:#fecaca;width:32px;height:32px;border-radius:9px;font-weight:900;cursor:pointer;">✕</button>
     </div>
     <div style="position:relative;background:#020617;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:260px;max-height:66vh;">
       <button type="button" onclick="window.navegarGaleriaProyecto(-1)" style="position:absolute;left:10px;z-index:2;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.45);color:#fff;width:38px;height:38px;border-radius:50%;font-size:1.1rem;font-weight:900;cursor:pointer;">‹</button>
