@@ -1106,3 +1106,31 @@ async function actualizarPresenciaEquipoNube() {
 setTimeout(actualizarPresenciaEquipoNube, 1200);
 setInterval(actualizarPresenciaEquipoNube, 30000);
 document.querySelectorAll(".tab-btn").forEach(b => { if (/Marca Blanca/i.test(b.textContent)) b.remove(); });
+
+
+window.actualizarSelectorAsesoresGerente = function() {
+  const sel = document.getElementById("sel-vista-gerente");
+  if (!sel) return;
+  const pid = typeof proyectoActualId !== "undefined" ? proyectoActualId : "proyecto-principal";
+  const eq = typeof leerJSONStorage === "function" ? leerJSONStorage("arcocasas_equipo_asesores_" + pid, []) : [];
+  const prev = sel.value;
+  sel.innerHTML = '<option value="gerente">👔 Abrir como: Gerencia</option>' +
+    (Array.isArray(eq) ? eq.map((a, i) => `<option value="asesor_${i}">🧑‍💼 Simular: ${String(a.nombre || "Asesor").replace(/[<>&]/g, "")}</option>`).join("") : "");
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+};
+window.abrirVistaDesdeGerente = function(destino) {
+  if (!destino) return;
+  const sel = document.getElementById("sel-vista-gerente");
+  const val = sel ? sel.value : "gerente";
+  const pid = typeof proyectoActualId !== "undefined" ? proyectoActualId : "proyecto-principal";
+  const baseUrl = "asesor.html?proyecto=" + encodeURIComponent(pid) + (destino === "cliente" ? "&modo=cliente" : "");
+  if (val === "gerente") {
+    window.open(baseUrl + "&rol=gerente", "_blank");
+  } else if (val.startsWith("asesor_")) {
+    const idx = Number(val.split("_")[1]);
+    const eq = typeof leerJSONStorage === "function" ? leerJSONStorage("arcocasas_equipo_asesores_" + pid, []) : [];
+    const a = eq[idx];
+    if (a) window.open(baseUrl + "&asesor=" + encodeURIComponent(a.nombre || "") + "&tel=" + encodeURIComponent(a.tel || a.whatsapp || ""), "_blank");
+  }
+};
+setInterval(() => { if (typeof window.actualizarSelectorAsesoresGerente === "function") window.actualizarSelectorAsesoresGerente(); }, 1200);

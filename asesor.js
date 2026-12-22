@@ -2351,3 +2351,55 @@ setTimeout(cargarFotosProyectoNube, 1000);
     if (Math.abs(dx) > 40 && typeof window.navegarGaleriaProyecto === "function") window.navegarGaleriaProyecto(dx < 0 ? 1 : -1);
   }, { passive: true });
 })();
+
+
+(function(){
+  const qp = new URLSearchParams(location.search);
+  const esPreview = qp.get("modo") === "preview" || qp.get("preview") === "1";
+  const esRolGerente = qp.get("rol") === "gerente";
+  function aplicarRolExplicitAsesor() {
+    const pid = (typeof obtenerIdProyAsesor === "function") ? obtenerIdProyAsesor() : "proyecto-principal";
+    const btnCli = document.getElementById("btn-vista-cliente");
+    const modLogin = document.getElementById("modal-login");
+    if (esPreview) {
+      if (modLogin) modLogin.style.display = "none";
+      const emp = document.getElementById("hdr-empresa");
+      if (emp) emp.innerText = "VISTA PREVIA • CONFIGURACIÓN";
+      const boxAs = document.getElementById("t-asesor-box");
+      if (boxAs) boxAs.style.display = "none";
+      const bdgCom = document.getElementById("badge-comision-asesor");
+      if (bdgCom) bdgCom.style.display = "none";
+      if (btnCli) btnCli.href = "asesor.html?proyecto=" + encodeURIComponent(pid) + "&modo=cliente&preview=1";
+    } else if (esRolGerente) {
+      if (modLogin) modLogin.style.display = "none";
+      const telG = String((typeof CFG !== "undefined" && CFG.numeroWhatsapp) || "51964910011").replace(/[^0-9]/g, "");
+      if (typeof sesionAsesor !== "undefined" && sesionAsesor) {
+        sesionAsesor.nombre = "Gerencia";
+        sesionAsesor.tel = telG.startsWith("51") ? telG : "51" + telG;
+      }
+      const emp = document.getElementById("hdr-empresa");
+      if (emp) emp.innerText = "GERENCIA • VISTA EJECUTIVA";
+      const nomAs = document.getElementById("t-asesor-nombre");
+      const boxAs = document.getElementById("t-asesor-box");
+      if (nomAs && boxAs) { nomAs.innerText = "Gerencia"; boxAs.style.display = "inline-block"; }
+      const bdgCom = document.getElementById("badge-comision-asesor");
+      if (bdgCom) bdgCom.style.display = "none";
+      if (btnCli) btnCli.href = "asesor.html?proyecto=" + encodeURIComponent(pid) + "&modo=cliente&rol=gerente";
+    } else if (qp.get("asesor")) {
+      if (modLogin) modLogin.style.display = "none";
+      if (btnCli) btnCli.href = "asesor.html?proyecto=" + encodeURIComponent(pid) + "&modo=cliente&asesor=" + encodeURIComponent(qp.get("asesor")) + (qp.get("tel") ? "&tel=" + encodeURIComponent(qp.get("tel")) : "");
+    }
+  }
+  if (esPreview) {
+    document.addEventListener("click", function(ev) {
+      const btn = ev.target && ev.target.closest("#btn-xl-bloquear, #btn-xl-vender, #btn-registrar-postor");
+      if (btn) {
+        ev.preventDefault(); ev.stopPropagation();
+        alert("👁️ Estás en Vista Previa de Configuración (solo lectura). Para registrar separaciones o ventas reales, abre el enlace desde Gerencia o desde el enlace de un Asesor.");
+      }
+    }, true);
+  }
+  document.addEventListener("DOMContentLoaded", aplicarRolExplicitAsesor);
+  setTimeout(aplicarRolExplicitAsesor, 500);
+  setTimeout(aplicarRolExplicitAsesor, 1500);
+})();

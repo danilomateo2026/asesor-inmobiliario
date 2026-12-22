@@ -96,7 +96,13 @@
     <div class="nav-btns">
       <button type="button" class="btn-top" id="btn-sincronizar" onclick="sincronizarAhora()">🔄 Sincronizar</button>
       <a class="btn-top" href="configurar.html" target="_blank">🛠️ Configuración</a>
-      <a class="btn-top" href="asesor.html" target="_blank">🧑‍💼 Panel Asesor</a>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <select id="sel-vista-gerente" onchange="window.abrirVistaDesdeGerente()" style="background:#0b1221;color:#38bdf8;border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:800;">
+        <option value="gerente">👔 Abrir como: Gerencia</option>
+      </select>
+      <button type="button" class="btn-top" onclick="window.abrirVistaDesdeGerente('asesor')">🧑‍💼 Panel Asesor</button>
+      <button type="button" class="btn-top" onclick="window.abrirVistaDesdeGerente('cliente')">👁️ Vista Cliente</button>
+    </div>
       <a class="btn-top" href="index.html" target="_blank">🗺️ Panel Cliente</a>
       <button type="button" class="btn-top btn-top-salir" onclick="cerrarSesionGerente()">Salir</button>
     </div>
