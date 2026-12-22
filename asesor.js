@@ -2340,3 +2340,14 @@ window.abrirGaleriaFotosProyecto = async function() {
   window.renderGaleriaSlide(0);
 };
 setTimeout(cargarFotosProyectoNube, 1000);
+
+
+(function(){
+  let sx = 0;
+  document.addEventListener("touchstart", e => { if (e.target && e.target.id === "gal-img-activa") sx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (!sx || !e.target || e.target.id !== "gal-img-activa") return;
+    const dx = e.changedTouches[0].clientX - sx; sx = 0;
+    if (Math.abs(dx) > 40 && typeof window.navegarGaleriaProyecto === "function") window.navegarGaleriaProyecto(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
