@@ -607,14 +607,16 @@ async function sincronizarEquipoProyectoNube(pid) {
       }
     }
   } catch (_) {}
+  if (typeof renderizarEquipoGerencia === "function") renderizarEquipoGerencia();
 }
 async function guardarEquipoProyectoNube(pid, equipo) {
   const idP = resolverIdProyectoEquipo(pid);
   localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(equipo));
   const fb = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
   try {
-    await fetch(`${fb}/inmobiliaria/${idP}/equipo_asesores.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(equipo) });
-  } catch (_) {}
+    const rPut = await fetch(`${fb}/inmobiliaria/${idP}/equipo_asesores.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(equipo) });
+    if (!rPut.ok) alert("Error al guardar equipo en Firebase (HTTP " + rPut.status + ").");
+  } catch (e) { alert("Error de red al guardar equipo: " + e.message); }
 }
 async function agregarAsesorEquipo() {
   const nombre = document.getElementById("ase-nombre").value.trim();
@@ -961,14 +963,16 @@ async function guardarMarcaBlanca() {
 function syncRegimenGerencia() {
   const badge = document.getElementById("ger-regimen-comercial");
   if (!badge || !CFG) return;
-  const estC = (CFG && CFG.estilos) || {};
-  const modoI = CFG.modoInteres || estC.modoInteres || "";
-  const esCont = (modoI === "solo_contado" || CFG.soloContado === true || estC.soloContado === true || Number(CFG.tiempoFinanciamiento) === 0);
-  const tea = parseFloat(CFG.tasaTea ?? estC.tasaTea) || 0;
-  const mSin = parseInt(CFG.mesesSinInteres ?? estC.mesesSinInteres, 10) || 0;
+  const pidReg = resolverIdProyectoEquipo(typeof proyectoActualId !== "undefined" ? proyectoActualId : "");
+  const cfgProy = Object.assign({}, CFG, (typeof CATALOGO_PROYECTOS !== "undefined" && CATALOGO_PROYECTOS[pidReg]) || {}, leerJSONStorage("arcocasas_config_" + pidReg, {}));
+  const estC = Object.assign({}, (CFG && CFG.estilos) || {}, cfgProy.estilos || {});
+  const modoI = cfgProy.modoInteres || estC.modoInteres || "";
+  const esCont = (modoI === "solo_contado" || cfgProy.soloContado === true || estC.soloContado === true || Number(CFG.tiempoFinanciamiento) === 0);
+  const tea = parseFloat(cfgProy.tasaTea ?? estC.tasaTea) || 0;
+  const mSin = parseInt(cfgProy.mesesSinInteres ?? estC.mesesSinInteres, 10) || 0;
   if (esCont) badge.textContent = "💵 Régimen: Solo Pago al Contado";
-  else if (CFG.modoInteres === "mixto" || (tea > 0 && mSin > 0)) badge.textContent = `🟡 Sin interés ${mSin || 12} cuotas · +${tea}% desde cuota ${(mSin || 12) + 1}`;
-  else if (CFG.modoInteres === "desde_mes_1" || tea > 0) badge.textContent = `🟠 Con ${tea}% interés desde cuota 1`;
+  else if (cfgProy.modoInteres === "mixto" || (tea > 0 && mSin > 0)) badge.textContent = `🟡 Sin interés ${mSin || 12} cuotas · +${tea}% desde cuota ${(mSin || 12) + 1}`;
+  else if (cfgProy.modoInteres === "desde_mes_1" || tea > 0) badge.textContent = `🟠 Con ${tea}% interés desde cuota 1`;
   else badge.textContent = `🟢 Régimen: Sin Interés (0%) · Hasta ${CFG.tiempoFinanciamiento || 24} meses`;
 }
 
