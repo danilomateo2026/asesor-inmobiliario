@@ -1079,3 +1079,4 @@ async function actualizarPresenciaEquipoNube() {
 }
 setTimeout(actualizarPresenciaEquipoNube, 1200);
 setInterval(actualizarPresenciaEquipoNube, 30000);
+document.querySelectorAll(".tab-btn").forEach(b => { if (/Marca Blanca/i.test(b.textContent)) b.remove(); });
