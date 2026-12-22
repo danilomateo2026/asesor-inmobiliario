@@ -2246,3 +2246,45 @@ window.actualizarCintilloGarantias = function() {
 document.addEventListener("DOMContentLoaded", () => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); });
 setTimeout(() => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); }, 900);
 setTimeout(() => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); }, 2200);
+
+
+window._GALERIA_CLIENT_FOTOS = [];
+window._GALERIA_CLIENT_IDX = 0;
+window.renderizarFotoGaleriaCliente = function() {
+  const arr = window._GALERIA_CLIENT_FOTOS || [];
+  const img = document.getElementById("gal-cli-img");
+  const tit = document.getElementById("gal-cli-tit");
+  const cnt = document.getElementById("gal-cli-cnt");
+  if (!arr.length || !img) return;
+  const i = ((window._GALERIA_CLIENT_IDX % arr.length) + arr.length) % arr.length;
+  window._GALERIA_CLIENT_IDX = i;
+  const item = arr[i];
+  const src = typeof item === "string" ? item : (item.url || item.src || item.dataUrl || item.imagen || "");
+  const label = (typeof item === "object" && item) ? (item.titulo || item.nombre || item.descripcion || ("Foto " + (i + 1))) : ("Foto " + (i + 1) + " del Proyecto");
+  img.src = src;
+  if (tit) tit.innerText = label;
+  if (cnt) cnt.innerText = (i + 1) + " / " + arr.length;
+};
+window.navegarGaleriaCliente = function(delta) {
+  window._GALERIA_CLIENT_IDX = (window._GALERIA_CLIENT_IDX || 0) + delta;
+  window.renderizarFotoGaleriaCliente();
+};
+window.abrirGaleriaFotosCliente = async function() {
+  const pid = (typeof obtenerIdProyAsesor === "function") ? obtenerIdProyAsesor() : "proyecto-principal";
+  let fotos = (typeof CFG === "object" && Array.isArray(CFG.galeriaFotos)) ? CFG.galeriaFotos : [];
+  try {
+    const r = await fetch(`https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/${pid}/config/galeriaFotos.json?t=${Date.now()}`);
+    if (r.ok) {
+      const d = await r.json();
+      if (Array.isArray(d)) fotos = d;
+      else if (d && typeof d === "object") fotos = Object.values(d);
+    }
+  } catch (_) {}
+  fotos = (fotos || []).filter(x => x && (typeof x === "string" ? x.trim() : (x.url || x.src || x.dataUrl || x.imagen)));
+  if (!fotos.length) { alert("📸 Aún no se han subido fotos a la galería de este proyecto."); return; }
+  window._GALERIA_CLIENT_FOTOS = fotos;
+  window._GALERIA_CLIENT_IDX = 0;
+  window.renderizarFotoGaleriaCliente();
+  const m = document.getElementById("modal-galeria-cliente");
+  if (m) m.style.display = "flex";
+};
