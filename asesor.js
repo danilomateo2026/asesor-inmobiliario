@@ -2112,7 +2112,7 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
             if (_pReal > 0) {
               const pFinalC = Math.max(0, _pReal - bono);
               const pTachado = Math.round(pFinalC * 1.20);
-              setTxt("contado-precio-tachado", "S/ " + pTachado.toLocaleString("es-PE"));
+              setTxt("contado-precio-tachado", "S/ " + pTachado.toLocaleString("es-PE")); setTxt("contado-ahorro-tag", "Ahorras S/ " + Math.max(0, pTachado - pFinalC).toLocaleString("es-PE"));
               setTxt("contado-precio-final", "Hoy al contado: S/ " + pFinalC.toLocaleString("es-PE"));
             } else {
               setTxt("contado-precio-tachado", "Precio lista: Consultar");
