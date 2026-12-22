@@ -199,7 +199,7 @@ async function iniciarMapaYDatos() {
     const elEmp = document.getElementById("hdr-empresa") || document.querySelector(".hdr-emp");
     if (elEmp && CFG.nombreEmpresa) elEmp.innerText = CFG.nombreEmpresa.toUpperCase();
     const elProy = document.getElementById("hdr-proyecto") || document.querySelector(".hdr-proy");
-    if (elProy && CFG.nombreProyecto) elProy.innerHTML = CFG.nombreProyecto + (typeof sesionAsesor !== "undefined" && sesionAsesor?.nombre ? ` — Asesor: ${sesionAsesor.nombre}` : "");
+    if (elProy && CFG.nombreProyecto) elProy.innerText = CFG.nombreProyecto;
     if (typeof hidratarEstudioPlanoAsesor === "function" && typeof obtenerIdProyAsesor === "function") await hidratarEstudioPlanoAsesor(obtenerIdProyAsesor());
     if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor();
     if (typeof renderizarGarantiasHeader === "function") renderizarGarantiasHeader();
