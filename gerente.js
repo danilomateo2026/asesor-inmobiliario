@@ -1134,3 +1134,27 @@ window.abrirVistaDesdeGerente = function(destino) {
   }
 };
 setInterval(() => { if (typeof window.actualizarSelectorAsesoresGerente === "function") window.actualizarSelectorAsesoresGerente(); }, 1200);
+
+
+async function refrescarRegimenDesdeNubeGer() {
+  try {
+    const pid = typeof proyectoActualId !== "undefined" ? proyectoActualId : "proyecto-principal";
+    const r = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + pid + "/config.json?t=" + Date.now());
+    if (!r.ok) return;
+    const cfg = await r.json();
+    if (!cfg || typeof cfg !== "object") return;
+    const est = cfg.estilos || {};
+    const modo = cfg.modoInteres || est.modoInteres || "";
+    const esCont = (modo === "solo_contado" || cfg.soloContado === true || est.soloContado === true);
+    const badge = document.getElementById("badge-regimen") || Array.from(document.querySelectorAll("span,div")).find(el => el.children.length === 0 && /Régimen:/i.test(el.textContent));
+    if (badge) {
+      if (esCont) badge.textContent = "💵 Régimen: Solo Pago al Contado";
+      else if (modo === "mixto") badge.textContent = `🟡 Sin interés ${cfg.mesesSinInteres || 6}m · Luego TEA ${cfg.tasaTea || 0}%`;
+      else if (modo === "desde_mes_1" || Number(cfg.tasaTea || 0) > 0) badge.textContent = `🟠 Con ${cfg.tasaTea || 0}% interés desde mes 1`;
+      else badge.textContent = `🟢 Régimen: Sin Interés (0%) · Hasta ${cfg.tiempoFinanciamientoMeses || cfg.tiempoFinanciamiento || 24} meses`;
+    }
+  } catch (_) {}
+}
+document.addEventListener("DOMContentLoaded", refrescarRegimenDesdeNubeGer);
+setTimeout(refrescarRegimenDesdeNubeGer, 600);
+setTimeout(refrescarRegimenDesdeNubeGer, 1800);
