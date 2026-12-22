@@ -335,8 +335,20 @@ function renderizarInventario() {
       }
 
       const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
+      if (estDest === "DISPONIBLE") {
+        const opsA = leerJSONStorage("arcocasas_operaciones_asesores", []).filter(op => !(op.proyectoId === proyectoActualId && (String(op.loteId).toUpperCase() === String(item.id).toUpperCase() || String(op.lote) === String(item.lote))));
+        localStorage.setItem("arcocasas_operaciones_asesores", JSON.stringify(opsA));
+      }
       const pidFb = proyectoActualId || "proyecto-principal";
+      const estTitle = estDest === "VENDIDO" ? "Vendido" : (estDest === "SEPARADO" ? "Separado" : "Disponible");
+      let okNube = false;
       try {
+        const rLote = await fetch(`${fbBase}/inmobiliaria/${pidFb}/lotes/${encodeURIComponent(item.id)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: item.id, lote: item.lote, manzana: item.manzana || "A", area: item.area || "-", medidas: item.medidas || "-", precio: Number(item.precio || 0), estado: estTitle })
+        });
+        if (rLote.ok) okNube = true;
         const rEst = await fetch(`${fbBase}/inmobiliaria/${pidFb}/estudio_plano.json?t=${Date.now()}`);
         const estData = rEst.ok ? await rEst.json() : null;
         if (estData && estData.poligonos) {
@@ -364,7 +376,7 @@ function renderizarInventario() {
       actualizarKPIs();
       renderizarInventario();
       if (typeof renderizarEquipoGerencia === "function") renderizarEquipoGerencia();
-      alert("✅ Lote " + item.lote + " actualizado a " + estDest + " y sincronizado en Asesor y Cliente.");
+      alert(okNube ? ("✅ Lote " + item.lote + " guardado como " + estDest + " en Firebase (Asesor y Cliente sincronizados).") : "⚠️ Guardado en local, pero no se pudo conectar con Firebase.");
     };
 
     const btnGuardar = document.createElement("button");
@@ -578,7 +590,16 @@ async function sincronizarEquipoProyectoNube(pid) {
       const data = await r.json();
       if (Array.isArray(data)) localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(data));
       else if (data && typeof data === "object") localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(Object.values(data)));
-      else if (data === null) localStorage.setItem(claveEquipoProyectoGer(idP), "[]");
+      else if (data === null) {
+        const legacy = leerJSONStorage("arcocasas_equipo_asesores", []);
+        if (Array.isArray(legacy) && legacy.length) {
+          localStorage.setItem(claveEquipoProyectoGer(idP), JSON.stringify(legacy));
+          localStorage.removeItem("arcocasas_equipo_asesores");
+          await guardarEquipoProyectoNube(idP, legacy);
+        } else {
+          localStorage.setItem(claveEquipoProyectoGer(idP), "[]");
+        }
+      }
     }
   } catch (_) {}
 }
