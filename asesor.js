@@ -2288,3 +2288,44 @@ window.abrirGaleriaFotosCliente = async function() {
   const m = document.getElementById("modal-galeria-cliente");
   if (m) m.style.display = "flex";
 };
+
+
+window._galeriaFotosCache = [];
+window._galIdx = 0;
+async function cargarFotosProyectoNube() {
+  if (window._galeriaFotosCache.length) return window._galeriaFotosCache;
+  const pid = (typeof obtenerIdProyAsesor === "function") ? obtenerIdProyAsesor() : "proyecto-principal";
+  try {
+    const r = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + pid + "/config/galeriaFotos.json?t=" + Date.now());
+    if (r.ok) {
+      const d = await r.json();
+      const arr = Array.isArray(d) ? d : (d && typeof d === "object" ? Object.values(d) : []);
+      window._galeriaFotosCache = arr.map(x => typeof x === "string" ? x : (x && (x.url || x.src || x.data) || "")).filter(Boolean);
+    }
+  } catch (_) {}
+  const bdg = document.getElementById("badge-cnt-fotos");
+  if (bdg && window._galeriaFotosCache.length) bdg.innerText = window._galeriaFotosCache.length;
+  return window._galeriaFotosCache;
+}
+window.renderGaleriaSlide = function(idx) {
+  const fotos = window._galeriaFotosCache || [];
+  if (!fotos.length) return;
+  window._galIdx = (idx + fotos.length) % fotos.length;
+  const img = document.getElementById("gal-img-activa");
+  const cnt = document.getElementById("gal-contador");
+  const mini = document.getElementById("gal-miniaturas");
+  if (img) img.src = fotos[window._galIdx];
+  if (cnt) cnt.innerText = "(" + (window._galIdx + 1) + " / " + fotos.length + ")";
+  if (mini) {
+    mini.innerHTML = fotos.map((u, i) => `<img src="${u}" onclick="window.renderGaleriaSlide(${i})" style="width:62px;height:46px;object-fit:cover;border-radius:8px;cursor:pointer;flex-shrink:0;border:${i === window._galIdx ? '2px solid #38bdf8' : '1px solid rgba(148,163,184,0.3)'};opacity:${i === window._galIdx ? '1' : '0.6'};" />`).join("");
+  }
+};
+window.navegarGaleriaProyecto = function(delta) { window.renderGaleriaSlide((window._galIdx || 0) + delta); };
+window.abrirGaleriaFotosProyecto = async function() {
+  const fotos = await cargarFotosProyectoNube();
+  if (!fotos.length) return alert("Aún no se han subido fotos en Configuración para este proyecto.");
+  const mod = document.getElementById("modal-galeria-proyecto");
+  if (mod) mod.style.display = "flex";
+  window.renderGaleriaSlide(0);
+};
+setTimeout(cargarFotosProyectoNube, 1000);
