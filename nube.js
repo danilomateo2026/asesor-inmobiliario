@@ -208,7 +208,7 @@ const NubeInmobiliaria = (function() {
       }
     };
     refrescar();
-    const timer = setInterval(refrescar, 2500);
+    const timer = setInterval(refrescar, 15000);
     if (typeof EventSource !== "undefined") {
       try {
         const es = new EventSource(url);
@@ -333,7 +333,7 @@ const NubeInmobiliaria = (function() {
         + '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:14px;">'
         + '<div><span style="background:#f59e0b;color:#111827;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;text-transform:uppercase;">🔥 Oferta de Introducción</span>'
         + '<h3 style="margin:6px 0 2px;font-size:19px;color:#fff;">Renovación y Planes del Sistema</h3>'
-        + '<p style="margin:0;font-size:12px;color:#94a3b8;">Proyecto: <b>' + slug + '</b> · Precios regulares tachados por lanzamiento</p></div>'
+        + '<p style="margin:0;font-size:12px;color:#94a3b8;">Proyecto: <b>' + String(slug).replace(/[<>&"']/g, '') + '</b> · Precios regulares tachados por lanzamiento</p></div>'
         + '<button id="cerrar-modal-saas" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer;">✕</button></div>'
         + '<div id="grid-planes-saas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:12px;"></div>'
         + '<div id="card-full-saas" style="border:2px solid #334155;background:linear-gradient(135deg,#1e1b4b,#0f172a);border-radius:12px;padding:12px 14px;margin-bottom:14px;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">'
@@ -360,7 +360,7 @@ const NubeInmobiliaria = (function() {
         + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;font-size:12px;">'
         + '<div style="' + cardStyle + '"><div style="font-weight:800;color:#c084fc;font-size:13px;">📱 YAPE (Inmediato)</div>'
         + '<div style="margin:6px 0;"><img src="qr-yape.png" alt="QR Yape" title="Toca para ampliar" onclick="this.style.width=this.style.width===\'170px\'?\'94px\':\'170px\';this.style.height=this.style.width;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" style="width:94px;height:94px;object-fit:contain;border-radius:8px;background:#fff;padding:4px;margin:0 auto 4px;display:block;" /><div style="display:none;width:94px;height:94px;border-radius:8px;background:#1e293b;border:1px dashed #64748b;color:#94a3b8;font-size:10px;align-items:center;justify-content:center;padding:6px;margin:0 auto 4px;">Falta archivo qr-yape.png</div><div style="color:#f8fafc;font-weight:800;font-size:14px;font-family:monospace;letter-spacing:0.5px;">+51 964 910 011</div></div>'
-        + '<button type="button" data-copy="900000000" class="btn-copy-saas" style="' + btnStyle + '">📋 Copiar Yape</button></div>'
+        + '<button type="button" data-copy="964910011" class="btn-copy-saas" style="' + btnStyle + '">📋 Copiar Yape</button></div>'
         + '<div style="' + cardStyle + '"><div style="font-weight:800;color:#60a5fa;font-size:13px;">🏦 BCP Soles</div>'
         + '<div style="margin:auto 0;width:100%;"><div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">Cuenta Corriente / Ahorros</div><div style="color:#fff;font-weight:800;font-size:14px;font-family:monospace;letter-spacing:0.5px;margin:2px 0 6px;">355-9646739-0-43</div><div style="font-size:10px;color:#94a3b8;">CCI Interbancario</div><div style="color:#cbd5e1;font-size:11px;font-family:monospace;">002-355-196467390043-63</div></div>'
         + '<div style="display:flex;gap:6px;justify-content:center;width:100%;"><button type="button" data-copy="35596467390043" class="btn-copy-saas" style="' + btnStyle + '">📋 Cta</button><button type="button" data-copy="00235519646739004363" class="btn-copy-saas" style="' + btnStyle + '">📋 CCI</button></div></div>'
@@ -475,7 +475,7 @@ const NubeInmobiliaria = (function() {
     if (activa) {
       let uLic = "";
       try {
-        uLic = armarUrl("licencia_saas");
+        uLic = endpoint("licencia_saas");
         if (uLic) {
           const rLic = await fetch(uLic + "?t=" + Date.now(), { cache: "no-store" });
           const hdrDate = rLic.headers.get("date");

@@ -1358,7 +1358,7 @@ localStorage.setItem("arcocasas_excel_" + slug, "[]");
 poblarSelectorProyectos();
 cargarFormulario(idActivo);
 if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
-if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
+if (typeof guardarTodoSistema === "function") await guardarTodoSistema(true);
 setEstado("✨ Nuevo proyecto listo (0 lotes): " + nombre.trim(), "#38bdf8");
 }
 function setEstado(msg, color = "#4ade80") {
@@ -1612,7 +1612,7 @@ async function guardarTodoSistema(silencioso = false) {
     await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + _pidDirecto + "/config.json", { method: "PATCH", body: JSON.stringify(_payloadD) });
   } catch (_) {}
 const contenido = generarTextoArchivoJS();
-const proy = listaProyectos[idActivo];
+const proy = listaProyectos[idActivo] || (listaProyectos[idActivo] = { id: idActivo });
 if (proy) {
   if (document.getElementById("chk-promo-sep")) proy.activoSeparacionPromo = !document.getElementById("chk-promo-sep").classList.contains("off");
   if (document.getElementById("cfg-promo-sep")) proy.montoSeparacionPromo = Number(document.getElementById("cfg-promo-sep").value) || 0;
@@ -1664,7 +1664,6 @@ guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFir
       activoTiempoFinanciamiento: (proy.activoTiempoFinanciamiento !== false),
       tiempoFinanciamientoMeses: Number(proy.tiempoFinanciamientoMeses ?? 24),
       galeriaFotos: Array.isArray(proy.galeriaFotos) ? proy.galeriaFotos : [],
-      galeriaFotos: proy.galeriaFotos || [],
       numeroWhatsapp: proy.numeroWhatsapp,
       enlaceGoogleMaps: proy.enlaceGoogleMaps,
       mostrarFiltros: Boolean(proy.estilos && proy.estilos.mostrarFiltros),
@@ -1770,7 +1769,7 @@ alert("No se pudo conectar. Revisa tu conexión a internet o la URL.");
 }
 async function subirLotesANube() {
 guardarFormularioEnMemoria();
-const proy = listaProyectos[idActivo];
+const proy = listaProyectos[idActivo] || (listaProyectos[idActivo] = { id: idActivo });
 if (!proy.urlFirebase) return alert("Primero pega la URL de Firebase Realtime Database.");
 const mapaLotes = {};
 (proy.inventarioLotes || []).forEach(it => { mapaLotes[it.id] = it; });
@@ -2069,7 +2068,7 @@ window.agregarFilaLoteExcel = agregarFilaLoteExcel;
 
 
 async function sincronizarDesdeNubeCfg() {
-  const proy = listaProyectos[idActivo];
+  const proy = listaProyectos[idActivo] || (listaProyectos[idActivo] = { id: idActivo });
   const url = (proy && proy.urlFirebase) || (BASE_DEFAULT && BASE_DEFAULT.urlFirebase) || "";
   if (!url || typeof NubeInmobiliaria === "undefined") return;
   const lotesNube = await NubeInmobiliaria.leerDatos("lotes", url);
@@ -2857,7 +2856,7 @@ guardarPlanoDesdeEstudio = async function(silencioso = false) {
       if (inpPc) inpPc.value = "terreno.jpg";
       if (inpMov) inpMov.value = "terreno-movil.jpg";
     }
-    if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
+    if (typeof guardarTodoSistema === "function") await guardarTodoSistema(true);
     if (typeof activarCalibradorCfg === "function") {
       activarCalibradorCfg(modoCalibradorActual || "pc");
       const visorCal = document.getElementById("visor-calibrador-cfg");
@@ -3528,7 +3527,7 @@ async function publicarProyectoActual() {
     localStorage.setItem("arcocasas_publicados", JSON.stringify(pubs));
   } catch (_) {}
   if (typeof setEstado === "function") setEstado("⏳ Guardando y publicando " + nombre + "...");
-  if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
+  if (typeof guardarTodoSistema === "function") await guardarTodoSistema(true);
   const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (localStorage.getItem("arcocasas_firebase_url") || "")).replace(/\/+$/, "");
   if (fbBase && fbBase.includes(".firebaseio.com")) {
     try {
@@ -3543,7 +3542,7 @@ async function publicarProyectoActual() {
 }
 
 async function borrarProyectoActual() {
-  if (idActivo === "proyecto-ejemplo-1" || Object.keys(listaProyectos).length <= 1) {
+  if (idActivo === "proyecto-principal" || idActivo === "proyecto-ejemplo-1" || Object.keys(listaProyectos).length <= 1) {
     alert("⚠️ No se puede eliminar el proyecto principal base.");
     return;
   }
@@ -3564,6 +3563,13 @@ async function borrarProyectoActual() {
   const indiceContenido = "const LISTA_SUBPROYECTOS = " + JSON.stringify(listaIdx, null, 2) + ";\nconst PROYECTO_DEFECTO = " + JSON.stringify(defId) + ";\n";
 
   try {
+    const _fbDel = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : (proy.urlFirebase || "")) || "").replace(/\/+$/, "");
+    if (_fbDel && _fbDel.includes(".firebaseio.com")) {
+      await Promise.allSettled([
+        fetch(`${_fbDel}/inmobiliaria/${encodeURIComponent(idEliminar)}.json`, { method: "DELETE" }),
+        fetch(`${_fbDel}/inmobiliaria/publicados/${encodeURIComponent(idEliminar)}.json`, { method: "DELETE" })
+      ]);
+    }
     await fetch("/api/borrar-proyecto", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3572,9 +3578,9 @@ async function borrarProyectoActual() {
   } catch (e) {}
 
   idActivo = Object.keys(listaProyectos)[0] || "";
-  if (typeof renderizarSelectorProyectos === "function") poblarSelectorProyectos();
-  if (typeof cargarProyectoEnFormulario === "function") cargarFormulario(idActivo);
-  if (typeof guardarTodoSistema === "function") await guardarTodoSistema();
+  if (typeof poblarSelectorProyectos === "function") poblarSelectorProyectos();
+  if (typeof cargarFormulario === "function") cargarFormulario(idActivo);
+  if (typeof guardarTodoSistema === "function") await guardarTodoSistema(true);
   alert("🗑️ Proyecto \"" + nombre + "\" eliminado correctamente.");
 }
 

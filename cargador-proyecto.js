@@ -34,7 +34,7 @@ if (CLIENTE_SAAS_ACTIVO) {
 
 const _FALLBACK_PROY = CLIENTE_SAAS_ACTIVO
   ? [{ id: CLIENTE_SAAS_ACTIVO, carpeta: "", nombre: CLIENTE_SAAS_ACTIVO.toUpperCase(), esDinamicoNube: true }]
-  : [{ id: "proyecto-ejemplo-1", carpeta: "proyectos/proyecto-ejemplo-1", nombre: "PROYECTO: PROYECTO EJEMPLO 1" }];
+  : [{ id: "proyecto-principal", carpeta: "proyectos/proyecto-principal", nombre: "Proyecto Principal" }];
 const _RAW_LISTA = (!CLIENTE_SAAS_ACTIVO && typeof LISTA_SUBPROYECTOS !== "undefined" && Array.isArray(LISTA_SUBPROYECTOS))
   ? LISTA_SUBPROYECTOS.filter(p => p && typeof p === "object" && p.id && p.carpeta)
   : [];
@@ -51,8 +51,8 @@ const INFO_PROY_ACTIVO = _ENCONTRADO_LOCAL
   || LISTA_PROY.find(p => String(p.id).trim().toLowerCase() === _DEF_NORM)
   || LISTA_PROY[0];
 
-const PROYECTO_ACTUAL_ID = String(INFO_PROY_ACTIVO.id || "proyecto-ejemplo-1").trim();
-const RUTA_PROYECTO = INFO_PROY_ACTIVO.carpeta ? (String(INFO_PROY_ACTIVO.carpeta).replace(/\/+$/, "") + "/") : "";
+const PROYECTO_ACTUAL_ID = String(INFO_PROY_ACTIVO.id || "proyecto-principal").trim();
+const RUTA_PROYECTO = INFO_PROY_ACTIVO.carpeta ? (String(INFO_PROY_ACTIVO.carpeta).replace(/[^a-zA-Z0-9_\/.-]/g, "").replace(/\/+$/, "") + "/") : "";
 const _URL_FB_MAESTRA = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
 
 window.PROYECTO = window.PROYECTO || {

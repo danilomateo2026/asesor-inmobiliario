@@ -1,6 +1,6 @@
 var relojOferta = null, ofertaMostrada = false, estadoLoteActivo = "DISPONIBLE", cotizData = { precio: 0, plazo: 12, titulo: "", baseWsp: "", firma: "" };
 const leerJSONStorage = window.leerJSONStorage || function(k, d){ try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch(e){ return d; } };
-function obtenerIdProyAsesor(){ return new URLSearchParams(window.location.search).get("proyecto") || (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID ? PROYECTO_ACTUAL_ID : (Object.keys(PROYECTOS || {})[0] || "default")); }
+function obtenerIdProyAsesor(){ return new URLSearchParams(window.location.search).get("proyecto") || (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID ? PROYECTO_ACTUAL_ID : (Object.keys(typeof PROYECTOS !== "undefined" && PROYECTOS ? PROYECTOS : {})[0] || "default")); }
 if (location.search.indexOf("reset=1") !== -1) { localStorage.removeItem(("arcocasas_bloqueos_" + obtenerIdProyAsesor())); }
 const L = String.fromCharCode(60), R = String.fromCharCode(62);
 
@@ -40,24 +40,24 @@ const esMovil = () => window.innerWidth <= 768;
   }
 
   const esClienteSaas = typeof CLIENTE_SAAS_ACTIVO !== "undefined" && Boolean(CLIENTE_SAAS_ACTIVO);
-  const logoFallback = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="64" height="64"><rect width="64" height="64" rx="14" fill="#1e293b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="800" font-size="22">IN</text></svg>');
+  const logoFallback = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="14" fill="#1e293b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="800" font-size="22">IN</text></svg>');
   const _mpAs = typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : {};
   const _logoMarcaAs = (function(){ try { return localStorage.getItem("arcocasas_marca_logo_b64") || ""; } catch(_){ return ""; } })() || _mpAs.logoAsesor || "logo-gerente.png";
   const hdrLogo = document.getElementById("hdr-logo");
   hdrLogo.onerror = function() { this.onerror = null; this.src = _logoMarcaAs || logoFallback; };
   hdrLogo.src = (CFG.logoEmpresa && CFG.logoEmpresa.startsWith("data:")) ? CFG.logoEmpresa : (_logoMarcaAs || (RUTA_PROYECTO ? RUTA_PROYECTO + (CFG.logoEmpresa || "logo.png") : logoFallback));
-  const _nomTitular = (_mpAs.nombreAsesor && !/nombre del asesor/i.test(_mpAs.nombreAsesor)) ? _mpAs.nombreAsesor : "Danilo Mateo"; document.getElementById("hdr-empresa").innerText = (CFG.nombreEmpresa && CFG.nombreEmpresa !== "Tu Inmobiliaria S.A.C." && !/nombre del asesor/i.test(CFG.nombreEmpresa)) ? CFG.nombreEmpresa : _nomTitular;
+  const _nomTitular = (_mpAs.nombreAsesor && !/nombre del asesor/i.test(_mpAs.nombreAsesor)) ? _mpAs.nombreAsesor : "Tu Inmobiliaria"; document.getElementById("hdr-empresa").innerText = (CFG.nombreEmpresa && CFG.nombreEmpresa !== "Tu Inmobiliaria S.A.C." && !/nombre del asesor/i.test(CFG.nombreEmpresa)) ? CFG.nombreEmpresa : _nomTitular;
   const _esModoCli = new URLSearchParams(window.location.search).get("modo") === "cliente";
   document.getElementById("hdr-proyecto").innerText = (CFG.nombreProyecto || (esClienteSaas ? CLIENTE_SAAS_ACTIVO.toUpperCase() : "Proyecto")) + (_esModoCli ? "" : " — Asesor");
   if (esClienteSaas) {
     try {
-      const sPrev = JSON.parse(localStorage.getItem("arcocasas_sesion_asesor") || "null");
+      const sPrev = JSON.parse(localStorage.getItem("arcocasas_sesion_asesor_" + obtenerIdProyAsesor()) || "null");
       if (sPrev && /danilo\s*mateo/i.test(String(sPrev.nombre || ""))) {
-        localStorage.removeItem("arcocasas_sesion_asesor");
+        localStorage.removeItem("arcocasas_sesion_asesor_" + obtenerIdProyAsesor());
       }
     } catch (e) {}
   }
-  const guardado = localStorage.getItem("arcocasas_sesion_asesor");
+  const guardado = localStorage.getItem("arcocasas_sesion_asesor_" + obtenerIdProyAsesor());
   if (guardado) {
     try {
       const parsed = JSON.parse(guardado);
@@ -95,7 +95,7 @@ function procesarIngresoAsesor() {
   } else {
     if (pinIngresado !== pinPersonalGuardado) { const b = window.SeguridadAuth ? SeguridadAuth.registrarFallo("ase_" + tel) : 0; return alert(b ? "Bloqueado 60s por intentos fallidos." : "PIN personal incorrecto."); } if (window.SeguridadAuth) SeguridadAuth.limpiarFallos("ase_" + tel);
     sesionAsesor = { nombre, tel };
-    localStorage.setItem("arcocasas_sesion_asesor", JSON.stringify(sesionAsesor));
+    localStorage.setItem("arcocasas_sesion_asesor_" + obtenerIdProyAsesor(), JSON.stringify(sesionAsesor));
     cerrarModal("modal-login");
     activarSesionEnUI();
   }
@@ -111,7 +111,7 @@ function procesarCambioPin() {
   if (p1 !== p2) return alert("Los PIN ingresados no coinciden.");
 
   localStorage.setItem("arcocasas_pin_" + sesionAsesor.tel, p1);
-  localStorage.setItem("arcocasas_sesion_asesor", JSON.stringify(sesionAsesor));
+  localStorage.setItem("arcocasas_sesion_asesor_" + obtenerIdProyAsesor(), JSON.stringify(sesionAsesor));
   cerrarModal("modal-cambio-pin");
   activarSesionEnUI();
   setTimeout(() => abrirModalFotoAsesor(true), 250);
@@ -137,7 +137,7 @@ function activarSesionEnUI() {
   const qCli = new URLSearchParams(qProy); qCli.set("modo", "cliente");
   const linkPersonal = `${dirBase}asesor.html?${qCli.toString()}`;
 
-  const qCat = new URLSearchParams({ asesor: sesionAsesor.nombre, tel: telCompleto });
+  const qCat = new URLSearchParams({ asesor: (sesionAsesor && sesionAsesor.nombre) || new URLSearchParams(window.location.search).get("asesor") || "Asesor", tel: telCompleto }); if (proySlug) qCat.set("proyecto", proySlug);
   const linkCatalogo = `${dirBase}catalogo.html?${qCat.toString()}`;
 
   document.getElementById("btn-vista-cliente").href = linkPersonal;
@@ -398,6 +398,7 @@ async function sincronizarEquipoProyectoAsesor(pid) {
   } catch (_) {}
 }
 function calcularComisionAsesorActual() {
+  if (!sesionAsesor) return;
   const pidAct = obtenerIdProyAsesor();
   const equipo = leerJSONStorage("arcocasas_equipo_asesores_" + pidAct, []);
   const ops = leerJSONStorage("arcocasas_operaciones_asesores", []).filter(op => !op.proyectoId || op.proyectoId === pidAct);
@@ -416,7 +417,8 @@ function calcularComisionAsesorActual() {
   misOps.forEach(op => {
     const ex = leerJSONStorage("arcocasas_excel_" + op.proyectoId, []);
     const f = ex.find(r => r.id === op.loteId);
-    const est = String(op.estado || (f && f.estado) || "SEPARADO").toUpperCase();
+    const estVivo = (inventarioLotes[op.loteId] && inventarioLotes[op.loteId].estado) || "";
+    const est = String(estVivo || op.estado || (f && f.estado) || "SEPARADO").toUpperCase();
     if (est === "VENDIDO") {
       vendidas++;
       total += (valCom > 0) ? (perfil.comisionTipo === "soles" ? valCom : Number(op.precioVenta || 0) * (valCom / 100)) : 0;
@@ -435,7 +437,7 @@ function calcularComisionAsesorActual() {
       ? (perfil.comisionTipo === "soles" ? ("S/ " + valCom.toLocaleString("es-PE") + " por lote") : (valCom + "% sobre venta"))
       : "0% (Pendiente asignar % en Panel Gerente)";
     let filas = "";
-    (ops || []).filter(o => String(o.estado || "").toUpperCase() === "VENDIDO").forEach(o => {
+    (misOps || []).filter(o => String((inventarioLotes[o.loteId] && inventarioLotes[o.loteId].estado) || o.estado || "").toUpperCase() === "VENDIDO").forEach(o => {
       const pv = Number(o.precioVenta || 0);
       const gan = (valCom > 0) ? (perfil.comisionTipo === "soles" ? valCom : pv * (valCom / 100)) : 0;
       filas += `<div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(74,222,128,0.22);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -457,10 +459,21 @@ function calcularComisionAsesorActual() {
 }
 async function registrarCierreLoteAsesor(lote, nuevoEstado, cliente, montoSep, precioFinal) {
   const proyKey = obtenerIdProyAsesor();
+  if (typeof NubeInmobiliaria !== "undefined" && NubeInmobiliaria.obtenerConfig().activa) {
+    try {
+      const fbChk = NubeInmobiliaria.obtenerConfig().urlBase.replace(/\/+$/, "");
+      const rChk = await fetch(`${fbChk}/inmobiliaria/${proyKey}/lotes/${encodeURIComponent(lote.id)}.json?t=${Date.now()}`);
+      const dChk = rChk.ok ? await rChk.json() : null;
+      if (dChk && dChk.estado && String(dChk.estado).toUpperCase() !== "DISPONIBLE") {
+        await cargarDatosInventario();
+        return alert("⚠️ Este lote acaba de ser " + String(dChk.estado).toUpperCase() + " por otro asesor.");
+      }
+    } catch (_) {}
+  }
   const estUpper = nuevoEstado.toUpperCase();
   const estCap = estUpper === "VENDIDO" ? "Vendido" : "Separado";
   const bloqueos = leerJSONStorage("arcocasas_bloqueos_" + proyKey, {});
-  bloqueos[lote.id] = { estado: estUpper, cliente: cliente, asesor: sesionAsesor.nombre || "", fecha: Date.now() };
+  bloqueos[lote.id] = { estado: estUpper, cliente: cliente, asesor: (sesionAsesor && sesionAsesor.nombre) || new URLSearchParams(window.location.search).get("asesor") || "Asesor" || "", fecha: Date.now() };
   localStorage.setItem("arcocasas_bloqueos_" + proyKey, JSON.stringify(bloqueos));
   const exAs = leerJSONStorage("arcocasas_excel_" + proyKey, []);
   const rAs = exAs.find(r => r.id === lote.id || r.lote === lote.lote);
@@ -834,7 +847,7 @@ function recalcularExcel() {
   if (modo === "desde_mes_1" || (modo === "mixto" && meses > mSin)) {
     if (filaInt) filaInt.style.display = "table-row";
     pctInt = Math.max(0, parseFloat(inpInt ? inpInt.value : (CFG.tasaTea || 0)) || 0);
-    guardarTasaInteresNube(pctInt);
+    localStorage.setItem("arcocasas_interes_" + obtenerSlugProyectoInt(), String(pctInt));
   } else {
     if (filaInt) filaInt.style.display = "none";
   }
@@ -884,7 +897,7 @@ function configurarEventosCotizador() {
     const hora = ahora.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
     const key = "arcocasas_postores_general";
     const lista = leerJSONStorage(key, []);
-    lista.unshift({ dia: dia, hora: hora, cliente: nombreCli, telefono: telCli, lote: lote ? lote.lote : "-", asesor: sesionAsesor.nombre });
+    lista.unshift({ dia: dia, hora: hora, cliente: nombreCli, telefono: telCli, lote: lote ? lote.lote : "-", asesor: (sesionAsesor && sesionAsesor.nombre) || new URLSearchParams(window.location.search).get("asesor") || "Asesor" });
     localStorage.setItem(key, JSON.stringify(lista));
     renderizarListaPostores();
   };

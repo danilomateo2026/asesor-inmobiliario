@@ -52,7 +52,7 @@ function keyStorage(sufijo) { return "arcocasas_" + proyectoActualId + "_" + suf
     document.getElementById("hdr-proyecto").innerText = "Tu Inmobiliaria";
     cargarTodoGerencia();
   };
-  if (sessionStorage.getItem("arcocasas_gerente_ok") === "1") {
+  if (sessionStorage.getItem("arcocasas_gerente_ok_" + proyectoActualId) === "1") {
     document.getElementById("modal-login-gerente").style.display = "none";
     cargarTodoGerencia();
   }
@@ -62,14 +62,14 @@ document.getElementById("ger-pin-input").addEventListener("keydown", function(e)
 
 function ingresarGerencia() {
   const pinIngresado = document.getElementById("ger-pin-input").value.trim();
-  const pinValido = String(CFG.pinGerente || "225522");
+  const pinValido = String(CFG.pinGerente || CFG.claveGerente || "225522").trim();
   if (pinIngresado !== pinValido) return alert("PIN de Gerencia incorrecto.");
-  sessionStorage.setItem("arcocasas_gerente_ok", "1");
+  sessionStorage.setItem("arcocasas_gerente_ok_" + proyectoActualId, "1");
   document.getElementById("modal-login-gerente").style.display = "none";
   cargarTodoGerencia();
 }
 
-function cerrarSesionGerente() { sessionStorage.removeItem("arcocasas_gerente_ok"); location.reload(); }
+function cerrarSesionGerente() { sessionStorage.removeItem("arcocasas_gerente_ok_" + proyectoActualId); location.reload(); }
 
 function cambiarTab(nombre, btn) {
   document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("activo"); });
@@ -103,7 +103,7 @@ async function cargarInventarioGerencia(forzarRed) {
     const rCfg = await fetch("proyectos/" + proyectoActualId + "/CONFIGURACION.js?t=" + Date.now());
     if (rCfg.ok) {
       const txtCfg = await rCfg.text();
-      const proyObj = (new Function(txtCfg + "\nreturn typeof PROYECTO !== \"undefined\" ? PROYECTO : null;"))();
+      const mJson = txtCfg.match(/window\.PROYECTO\s*=\s*(\{[\s\S]*?\});/); const proyObj = mJson ? JSON.parse(mJson[1]) : null;
       if (proyObj && typeof proyObj === "object") {
         CATALOGO_PROYECTOS[proyectoActualId] = proyObj;
         CFG = proyObj;
@@ -142,11 +142,7 @@ async function cargarInventarioGerencia(forzarRed) {
     try {
       let rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now());
       let cN = rCfgG.ok ? await rCfgG.json() : null;
-      if ((!cN || typeof cN !== "object") && proyectoActualId !== "proyecto-principal") {
-        baseFb = _uFbG + "/inmobiliaria/proyecto-principal";
-        rCfgG = await fetch(baseFb + "/config.json?t=" + Date.now());
-        cN = rCfgG.ok ? await rCfgG.json() : null;
-      }
+      // Evitar mezclar inventario de proyecto-principal si el proyecto actual es nuevo
       if (cN && typeof cN === "object") {
         _cfgNubeGer = cN;
         Object.assign(CFG, cN);
@@ -208,7 +204,7 @@ function aplicarInventarioNubeGer(nube) {
   const bloqueadosLocales = leerJSONStorage("arcocasas_bloqueos_" + proyectoActualId, {});
   lista.forEach(function(it) {
     if (!it.id) return;
-    if (tieneBaseLocal && !inventarioGer[it.id] && !String(it.id).startsWith("LOTE-")) return;
+    if (tieneBaseLocal && !inventarioGer[it.id] && !/^(LOTE[-_]|MZ[-_])/i.test(String(it.id))) return;
     let est = String(it.estado || "DISPONIBLE").trim().toUpperCase();
     if (bloqueadosLocales[it.id] && est === "DISPONIBLE") est = "SEPARADO";
     inventarioGer[it.id] = Object.assign({}, inventarioGer[it.id] || {}, {
@@ -223,6 +219,7 @@ function aplicarInventarioNubeGer(nube) {
     });
   });
   actualizarKPIs();
+  if (typeof renderizarInventario === "function") renderizarInventario();
 }
 
 function actualizarKPIs() {
@@ -307,7 +304,7 @@ function renderizarInventario() {
       if (estDest === "DISPONIBLE" && estAct !== "DISPONIBLE") {
         const pinIngresado = prompt("🔐 SEGURIDAD GERENCIA\nPara pasar el Lote " + item.lote + " (" + estAct + ") a DISPONIBLE, ingresa la Clave de Gerencia:");
         if (pinIngresado === null) { selEst.value = estAct; return; }
-        const pinesOk = new Set(["225522", "9999"]);
+        const pinesOk = new Set([String(CFG.pinGerente || CFG.claveGerente || "225522").trim()]);
         if (typeof CFG === "object" && CFG && CFG.pinGerente) pinesOk.add(String(CFG.pinGerente).trim());
         Object.values(CATALOGO_PROYECTOS || {}).forEach(p => { if (p && p.pinGerente) pinesOk.add(String(p.pinGerente).trim()); });
         if (!pinesOk.has(String(pinIngresado).trim())) {
@@ -625,6 +622,9 @@ async function agregarAsesorEquipo() {
   const comisionValor = parseFloat(document.getElementById("ase-comision-valor") ? document.getElementById("ase-comision-valor").value : "0") || 0;
   if (nombre.length < 3 || tel.length < 9) return alert("Ingresa el nombre y WhatsApp (9 dígitos) del asesor.");
   const equipo = leerJSONStorage(claveEquipoProyectoGer(proyectoActualId), []);
+  const maxAse = Number(CFG.maxAsesores || 10);
+  if (equipo.length >= maxAse) return alert("⚠️ Tu plan permite hasta " + maxAse + " asesores en este proyecto.");
+  if (equipo.some(x => String(x.tel || "").replace(/[^0-9]/g, "").slice(-9) === tel.slice(-9))) return alert("⚠️ Ya existe un asesor registrado con ese WhatsApp.");
   equipo.push({ nombre: nombre, tel: tel, comisionTipo: comisionTipo, comisionValor: comisionValor, proyectoId: proyectoActualId });
   await guardarEquipoProyectoNube(proyectoActualId, equipo);
   document.getElementById("ase-nombre").value = ""; document.getElementById("ase-tel").value = "";
@@ -643,6 +643,9 @@ function obtenerEstadoActualOperacion(op) {
 
 function renderizarEquipoGerencia() {
   const equipo = leerJSONStorage(claveEquipoProyectoGer(proyectoActualId), []);
+  const maxAse = Number(CFG.maxAsesores || 10);
+  if (equipo.length >= maxAse) return alert("⚠️ Tu plan permite hasta " + maxAse + " asesores en este proyecto.");
+  if (equipo.some(x => String(x.tel || "").replace(/[^0-9]/g, "").slice(-9) === tel.slice(-9))) return alert("⚠️ Ya existe un asesor registrado con ese WhatsApp.");
   const todasOps = leerJSONStorage("arcocasas_operaciones_asesores", []);
   const tbody = document.getElementById("tbody-equipo");
   if (!tbody) return;
@@ -662,7 +665,8 @@ function renderizarEquipoGerencia() {
       const opTel = (op.asesorTel || "").replace(/[^0-9]/g, "");
       const mTel = telClean.length >= 9 && opTel.endsWith(telClean.slice(-9));
       const mNom = (op.asesorNombre || "").trim().toLowerCase() === (a.nombre || "").trim().toLowerCase();
-      return mTel || mNom;
+      const mProy = !op.proyectoId || op.proyectoId === proyectoActualId;
+      return mProy && (mTel || mNom);
     });
 
     const valCom = Number(a.comisionValor || 0);
@@ -706,7 +710,7 @@ function renderizarEquipoGerencia() {
     const bC = document.createElement("button"); bC.type = "button"; bC.className = "btn-accion"; bC.style.padding = "6px 9px"; bC.style.fontSize = "0.74rem"; bC.textContent = "📋 Copiar";
     bC.onclick = function() { navigator.clipboard.writeText(linkVenta); alert("✅ Enlace copiado"); };
     const bD = document.createElement("button"); bD.type = "button"; bD.className = "btn-danger-sm"; bD.textContent = "✕";
-    bD.onclick = function() { equipo.splice(idx, 1); guardarEquipoProyectoNube(proyectoActualId, equipo); renderizarEquipoGerencia(); };
+    bD.onclick = function() { if (!confirm("¿Eliminar al asesor " + a.nombre + " del equipo?")) return; equipo.splice(idx, 1); guardarEquipoProyectoNube(proyectoActualId, equipo); renderizarEquipoGerencia(); };
     tdA.style.display = "flex"; tdA.style.alignItems = "center"; tdA.style.gap = "6px"; tdA.style.flexWrap = "nowrap"; tdA.style.whiteSpace = "nowrap";
     [bHist, aW, bC, bD].forEach(el => { el.style.height = "32px"; el.style.display = "inline-flex"; el.style.alignItems = "center"; el.style.justifyContent = "center"; el.style.borderRadius = "8px"; el.style.flexShrink = "0"; el.style.margin = "0"; });
     bD.style.width = "32px"; bD.style.padding = "0";
@@ -722,7 +726,7 @@ function renderizarEquipoGerencia() {
       const filas = opsAsesor.map(function(op) {
         const vend = op._est === "VENDIDO";
         const comTxt = vend ? "<strong style=\"color:#15803d;\">S/ " + op._com.toLocaleString("es-PE", { minimumFractionDigits: 2 }) + "</strong>" : "<span style=\"color:#64748b;font-style:italic;\">Pendiente de cierre</span>";
-        return "<tr style=\"border-bottom:1px solid rgba(148,163,184,0.12);\"><td style=\"padding:6px;\">" + (op.fecha || "-") + "</td><td style=\"padding:6px;font-weight:600;\">" + op.loteNombre + "</td><td style=\"padding:6px;\">" + op.cliente + "</td><td style=\"padding:6px;\">S/ " + Number(op.precioVenta || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 }) + "</td><td style=\"padding:6px;color:" + (vend ? "#15803d" : "#facc15") + ";font-weight:700;\">● " + op._est + "</td><td style=\"padding:6px;\">" + comTxt + "</td></tr>";
+        return "<tr style=\"border-bottom:1px solid rgba(148,163,184,0.12);\"><td style=\"padding:6px;\">" + escHtmlGer(op.fecha || "-") + "</td><td style=\"padding:6px;font-weight:600;\">" + escHtmlGer(op.loteNombre) + "</td><td style=\"padding:6px;\">" + escHtmlGer(op.cliente) + "</td><td style=\"padding:6px;\">S/ " + Number(op.precioVenta || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 }) + "</td><td style=\"padding:6px;color:" + (vend ? "#15803d" : "#facc15") + ";font-weight:700;\">● " + op._est + "</td><td style=\"padding:6px;\">" + comTxt + "</td></tr>";
       }).join("");
       tdH.innerHTML = "<div style=\"background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;\"><div style=\"font-size:0.78rem;font-weight:700;color:#0369a1;margin-bottom:6px;\">📑 Historial de " + escHtmlGer(a.nombre) + "</div><table style=\"width:100%;border-collapse:collapse;font-size:0.78rem;\"><thead><tr style=\"color:#64748b;text-align:left;border-bottom:1px solid #cbd5e1;\"><th style=\"padding:5px;\">Fecha</th><th style=\"padding:5px;\">Inmueble</th><th style=\"padding:5px;\">Cliente</th><th style=\"padding:5px;\">Precio Venta</th><th style=\"padding:5px;\">Estado</th><th style=\"padding:5px;\">Comisión</th></tr></thead><tbody>" + filas + "</tbody></table></div>";
     }
@@ -892,12 +896,12 @@ function badgeTiempoReservaGerente(l) {
 
 window.addEventListener("storage", function(e) {
   if (e.key && (e.key.startsWith("arcocasas_bloqueos_") || e.key.startsWith("arcocasas_excel_") || e.key === "arcocasas_operaciones_asesores")) {
-    if (typeof cargarProyectoGerencia === "function") cargarProyectoGerencia();
+    if (typeof cargarTodoGerencia === "function") cargarTodoGerencia();
     if (typeof renderizarEquipoGerencia === "function") renderizarEquipoGerencia();
   }
 });
 window.addEventListener("focus", function() {
-  if (typeof cargarProyectoGerencia === "function") cargarProyectoGerencia();
+  if (typeof cargarTodoGerencia === "function") cargarTodoGerencia();
   if (typeof renderizarEquipoGerencia === "function") renderizarEquipoGerencia();
 });
 
@@ -1064,7 +1068,7 @@ window.ingresarGerencia = async function() {
     Object.values(CATALOGO_PROYECTOS || {}).forEach(p => { if (p && p.pinGerente) pinesValidos.add(String(p.pinGerente).trim()); });
   }
   if (pinesValidos.has(pin)) {
-    try { sessionStorage.setItem("arcocasas_gerente_ok", "1"); } catch (_) {}
+    try { sessionStorage.setItem("arcocasas_gerente_ok_" + proyectoActualId, "1"); } catch (_) {}
     const mod = document.getElementById("modal-login-gerente");
     if (mod) mod.style.display = "none";
     await sincronizarProyectosRealesGerencia();
