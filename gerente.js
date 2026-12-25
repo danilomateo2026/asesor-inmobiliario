@@ -51,6 +51,7 @@ function keyStorage(sufijo) { return "arcocasas_" + proyectoActualId + "_" + suf
     CFG = CATALOGO_PROYECTOS[proyectoActualId] || BASE_CFG;
     document.getElementById("hdr-proyecto").innerText = "Tu Inmobiliaria";
     cargarTodoGerencia();
+    if (typeof refrescarRegimenDesdeNubeGer === "function") refrescarRegimenDesdeNubeGer();
   };
   if (sessionStorage.getItem("arcocasas_gerente_ok_" + proyectoActualId) === "1") {
     document.getElementById("modal-login-gerente").style.display = "none";
@@ -147,6 +148,9 @@ async function cargarInventarioGerencia(forzarRed) {
       if (cN && typeof cN === "object") {
         _cfgNubeGer = cN;
         Object.assign(CFG, cN);
+        const optAct = document.querySelector("#select-proyecto option[value='" + proyectoActualId + "']");
+        if (optAct && cN.nombreProyecto) optAct.textContent = cN.nombreProyecto;
+        if (typeof refrescarRegimenDesdeNubeGer === "function") refrescarRegimenDesdeNubeGer();
         if (typeof aplicarMarcaGerencia === "function") aplicarMarcaGerencia();
         if (typeof actualizarBadgeRegimen === "function") actualizarBadgeRegimen();
       }
