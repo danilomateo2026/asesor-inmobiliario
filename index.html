@@ -73,6 +73,17 @@
       transform: translateY(-1px);
     }
   </style>
+<style>
+@media (max-width: 768px) {
+  header { flex-wrap: wrap !important; padding: 10px 12px !important; gap: 10px !important; }
+  header .marca { width: 100% !important; flex: none !important; }
+  .nav-btns { width: 100% !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+  .nav-btns > * { width: 100% !important; min-height: 40px !important; justify-content: center !important; }
+  .nav-btns .btn-guardar { grid-column: 1 / -1 !important; font-size: 0.86rem !important; }
+  input, select, textarea { font-size: 16px !important; min-height: 42px; }
+  table input, table select { min-width: 88px; padding: 6px 8px !important; }
+}
+</style>
 </head>
 <body>
   <div id="modal-login-cfg" class="modal-bg">
@@ -94,7 +105,7 @@
         <div class="marca-proy" style="font-size:1.08rem;">Panel de Configuración</div>
       </div>
     </div>
-    <div class="nav-btns" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
+    <div class="nav-btns">
       <button type="button" class="btn-top btn-guardar" onclick="guardarTodoSistema()">💾 Guardar y Sincronizar</button>
       <a class="btn-top" style="border-color:#22c55e;" href="catalogo.html" target="_blank">👥 Cliente</a>
       <a class="btn-top" style="border-color:#38bdf8;" href="catalogo-asesor.html" target="_blank">🧑‍💼 Asesor</a>
