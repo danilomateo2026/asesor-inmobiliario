@@ -648,9 +648,6 @@ function obtenerEstadoActualOperacion(op) {
 
 function renderizarEquipoGerencia() {
   const equipo = leerJSONStorage(claveEquipoProyectoGer(proyectoActualId), []);
-  const maxAse = Number(CFG.maxAsesores || 10);
-  if (equipo.length >= maxAse) return alert("⚠️ Tu plan permite hasta " + maxAse + " asesores en este proyecto.");
-  if (equipo.some(x => String(x.tel || "").replace(/[^0-9]/g, "").slice(-9) === tel.slice(-9))) return alert("⚠️ Ya existe un asesor registrado con ese WhatsApp.");
   const todasOps = leerJSONStorage("arcocasas_operaciones_asesores", []);
   const tbody = document.getElementById("tbody-equipo");
   if (!tbody) return;

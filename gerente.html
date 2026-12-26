@@ -80,6 +80,16 @@
   .panel-sec button { min-height: 40px !important; }
 }
 </style>
+<style id="gerente-executive-ui">
+  body { background: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.2), transparent), #040812 !important; }
+  header { background: rgba(6, 11, 22, 0.94) !important; border-bottom: 1px solid rgba(56, 189, 248, 0.22) !important; }
+  .kpi-card, .panel-sec { background: rgba(13, 22, 39, 0.86) !important; border: 1px solid rgba(148, 163, 184, 0.18) !important; border-radius: 18px !important; box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55) !important; }
+  @media (max-width: 768px) {
+    .nav-btns { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+    #sel-vista-gerente { grid-column: 1 / -1 !important; min-height: 40px !important; font-size: 0.8rem !important; border-radius: 10px !important; }
+    .nav-btns .btn-salir { grid-column: 1 / -1 !important; }
+  }
+</style>
 </head>
 <body>
 
