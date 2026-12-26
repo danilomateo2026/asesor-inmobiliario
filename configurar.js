@@ -5332,6 +5332,8 @@ document.addEventListener("input", function(e) {
         }
       }
     } catch (_) {}
+    const dom_roto_auto = "https://firebaseio.com";
+    if (typeof input === "string" && input.startsWith(dom_roto_auto)) input = input.replace(dom_roto_auto, "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
     return origFetch.call(this, input, init);
   };
 })();
