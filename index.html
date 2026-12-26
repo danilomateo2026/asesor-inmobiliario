@@ -84,6 +84,34 @@
   table input, table select { min-width: 88px; padding: 6px 8px !important; }
 }
 </style>
+
+<style id="proptech-executive-ui">
+  :root { --bg-glass: rgba(13, 22, 39, 0.78); --borde-sutil: rgba(148, 163, 184, 0.16); --acento: #38bdf8; --esmeralda: #10b981; }
+  body { background: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.22), transparent), radial-gradient(ellipse 60% 40% at 90% 10%, rgba(16, 185, 129, 0.14), transparent), #040812 !important; padding-bottom: 92px !important; }
+  header { background: rgba(6, 11, 22, 0.86) !important; backdrop-filter: blur(18px) saturate(160%) !important; border-bottom: 1px solid rgba(56, 189, 248, 0.18) !important; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
+  .marca-logo-box { width: 46px !important; height: 46px !important; border-radius: 12px !important; box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 6px 16px rgba(16, 185, 129, 0.25) !important; }
+  .btn-top { background: rgba(15, 23, 42, 0.85) !important; border: 1px solid rgba(148, 163, 184, 0.24) !important; border-radius: 11px !important; transition: all 0.18s ease !important; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .btn-top:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.55) !important; }
+  .btn-guardar { background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important; border: 1px solid rgba(167, 243, 208, 0.55) !important; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35) !important; font-weight: 900 !important; letter-spacing: 0.01em; }
+  .barra-proy { background: var(--bg-glass) !important; border: 1px solid rgba(56, 189, 248, 0.24) !important; border-radius: 20px !important; box-shadow: 0 16px 40px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255,255,255,0.06) !important; }
+  .barra-proy select { background: #040812 !important; border: 1px solid rgba(56, 189, 248, 0.45) !important; border-radius: 11px !important; padding: 10px 14px !important; }
+  .tabs { background: rgba(8, 14, 28, 0.9); padding: 5px; border-radius: 16px; border: 1px solid var(--borde-sutil); gap: 6px !important; }
+  .tab-btn { background: transparent !important; border: 1px solid transparent !important; border-radius: 12px !important; color: #94a3b8 !important; transition: all 0.2s ease !important; }
+  .tab-btn.activo { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important; color: #fff !important; border-color: rgba(186, 230, 253, 0.45) !important; box-shadow: 0 6px 18px rgba(14, 165, 233, 0.38) !important; }
+  .card { background: var(--bg-glass) !important; border: 1px solid var(--borde-sutil) !important; border-top: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 22px !important; padding: 22px 20px !important; box-shadow: 0 18px 42px rgba(2, 6, 23, 0.65) !important; }
+  .card h3 { font-size: 1.02rem !important; letter-spacing: -0.01em; color: #f8fafc !important; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.12) !important; padding-bottom: 12px !important; margin-bottom: 16px !important; }
+  .campo label { color: #94a3b8 !important; font-size: 0.71rem !important; letter-spacing: 0.06em !important; margin-bottom: 6px !important; }
+  .campo input, .campo select { background: rgba(4, 8, 18, 0.85) !important; border: 1px solid rgba(148, 163, 184, 0.22) !important; border-radius: 12px !important; padding: 11px 14px !important; transition: border-color 0.18s, box-shadow 0.18s !important; }
+  .btn-chk-banco { width: 42px !important; height: 42px !important; border-radius: 12px !important; }
+  @media (max-width: 768px) {
+    header { padding: 10px 14px !important; }
+    .nav-btns { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .nav-btns > * { width: auto !important; flex: 0 0 auto !important; min-height: 36px !important; padding: 6px 11px !important; font-size: 0.74rem !important; }
+    .nav-btns .btn-guardar { position: fixed !important; left: 14px !important; right: 14px !important; bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; z-index: 990 !important; height: 48px !important; font-size: 0.9rem !important; border-radius: 14px !important; justify-content: center !important; box-shadow: 0 10px 28px rgba(5, 150, 105, 0.55), 0 0 0 1px rgba(167, 243, 208, 0.5) !important; }
+    .card { padding: 18px 15px !important; border-radius: 18px !important; }
+  }
+</style>
+
 </head>
 <body>
   <div id="modal-login-cfg" class="modal-bg">
