@@ -2,8 +2,8 @@
 (function(){
   try {
     const u = localStorage.getItem("arcocasas_firebase_url") || "";
-    if (!u || u === "https://firebaseio.com" || u.replace("https://","").startsWith("firebaseio.com")) {
-      localStorage.setItem("arcocasas_firebase_url", "https://firebaseio.com");
+    if (!u || u === "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com" || u.replace("https://","").startsWith("firebaseio.com")) {
+      localStorage.setItem("arcocasas_firebase_url", "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
     }
   } catch(_) {}
 })();
@@ -1305,7 +1305,7 @@ if (window.PROYECTO && window.PROYECTO.esDinamicoNube) {
   idActivo = pidNube;
   window.RUTA_PROYECTO = "proyectos/" + pidNube + "/";
 }
-const fbClean = "https://firebaseio.com";
+const fbClean = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
 Object.keys(listaProyectos).forEach(k => {
   const nomL = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
   if (/centenario|eucapiltos|eucaliptos|arcocasas/.test(nomL) || /centenario|eucapiltos|eucaliptos/.test(k.toLowerCase())) {
@@ -3660,7 +3660,7 @@ async function borrarProyectoActual() {
         if (false) {
         }
       }
-      const fbPurga = "https://firebaseio.com";
+      const fbPurga = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
       Object.keys(listaProyectos).forEach(k => {
         const nomP = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
         const empP = String((listaProyectos[k] && listaProyectos[k].nombreEmpresa) || "").toLowerCase();
@@ -5118,7 +5118,7 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
 
 
 (function limpiarProyectosBasuraUnaVez(){
-  const FB = "https://firebaseio.com";
+  const FB = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
   const esBasura = (k, obj) => {
     const nom = String((obj && obj.nombreProyecto) || k || "").toLowerCase();
     const emp = String((obj && obj.nombreEmpresa) || "").toLowerCase();
@@ -5313,7 +5313,7 @@ document.addEventListener("input", function(e) {
     try {
       const urlStr = (typeof input === "string") ? input : (input && input.url ? input.url : "");
       const method = (init && init.method ? init.method : "GET").toUpperCase();
-      if (urlStr.includes("https://firebaseio.com") && (method === "PUT" || method === "PATCH") && init && typeof init.body === "string") {
+      if (urlStr.includes("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com") && (method === "PUT" || method === "PATCH") && init && typeof init.body === "string") {
         const payload = JSON.parse(init.body);
         if (payload && typeof payload === "object" && !Array.isArray(payload)) {
           // Nunca permitir que un PUT sobre /config.json o /estudio_plano.json borre campos existentes con vacios
