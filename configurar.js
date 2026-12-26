@@ -1,4 +1,14 @@
 
+(function(){
+  try {
+    const u = localStorage.getItem("arcocasas_firebase_url") || "";
+    if (!u || u === "https://firebaseio.com" || u.replace("https://","").startsWith("firebaseio.com")) {
+      localStorage.setItem("arcocasas_firebase_url", "https://firebaseio.com");
+    }
+  } catch(_) {}
+})();
+
+
 let ESTUDIO_MOBILIARIO = [];
 let ESTUDIO_MOB_TIPO_ACTIVO = "";
 let ESTUDIO_MOB_SEL_IDX = -1;
