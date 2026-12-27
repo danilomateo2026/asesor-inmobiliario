@@ -697,11 +697,13 @@ function abrirCotizadorParaLote(id) {
   const selXl = document.getElementById("xl-select-lote");
   if (selXl && id) selXl.value = id;
   document.getElementById("xl-area-med").innerText = (loteFinal.area || "Consultar") + " | " + (loteFinal.medidas || "Consultar");
-  const pListaNum = Number(loteFinal.precioNum || String(loteFinal.precio || "").replace(/[^0-9.]/g, "") || 0);
+  const pBaseLote = Number(loteFinal.precioNum || String(loteFinal.precio || "").replace(/[^0-9.]/g, "") || 0);
+  const esUnicoLote = (keysInv.length === 1 && pBaseLote > 0);
+  const pListaNum = esUnicoLote ? Math.round(pBaseLote * 1.20) : pBaseLote;
   document.getElementById("xl-precio-lista").innerText = formatSoles(pListaNum);
   const elDescXl = document.getElementById("xl-descuento");
   if (elDescXl && !elDescXl.dataset.manual) {
-    const descAuto = (keysInv.length === 1 || CFG.activoBonoDescuento === false) ? 0 : (Number(CFG.bonoDescuentoPromo ?? CFG.bonoDescuento ?? 0) || 0);
+    const descAuto = esUnicoLote ? (pListaNum - pBaseLote) : ((CFG.activoBonoDescuento === false) ? 0 : (Number(CFG.bonoDescuentoPromo ?? CFG.bonoDescuento ?? 0) || 0));
     elDescXl.value = descAuto;
   }
   const sepCfg = Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500);
@@ -831,8 +833,11 @@ function guardarTasaInteresNube(pct) {
 function recalcularExcel() {
   if (!loteActivoId || !inventarioLotes[loteActivoId]) return;
   const lote = inventarioLotes[loteActivoId];
+  const pBaseRec = Number(lote.precioNum) || 0;
+  const esUnicoRec = (Object.keys(inventarioLotes || {}).length === 1 && pBaseRec > 0);
+  const pListaRec = esUnicoRec ? Math.round(pBaseRec * 1.20) : pBaseRec;
   const descuento = Math.max(0, parseFloat(document.getElementById("xl-descuento").value) || 0);
-  const precioFinal = Math.max(0, lote.precioNum - descuento);
+  const precioFinal = Math.max(0, pListaRec - descuento);
   const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
   const elIni = document.getElementById("xl-inicial");
   const elCuotas = document.getElementById("xl-cuotas");
@@ -939,10 +944,10 @@ function configurarEventosCotizador() {
     const inpDescEl = document.getElementById("xl-descuento");
     const descManual = Math.max(0, parseFloat(inpDescEl?.value) || 0);
     const pBaseReal = Number(lote.precioNum) || Number(String(lote.precio || "").replace(/[^0-9.]/g, "")) || 0;
-    const esGanchoUnico = (totalLotesProy === 1 && pBaseReal > 0 && (!inpDescEl?.dataset.manual || descManual === 0));
+    const esGanchoUnico = (totalLotesProy === 1 && pBaseReal > 0);
     const pListaNum = esGanchoUnico ? Math.round(pBaseReal * 1.20) : pBaseReal;
-    const descMostrarNum = esGanchoUnico ? (pListaNum - pBaseReal) : descManual;
-    const pFinalNum = esGanchoUnico ? pBaseReal : Math.max(0, pBaseReal - descManual);
+    const descMostrarNum = descManual;
+    const pFinalNum = Math.max(0, pListaNum - descMostrarNum);
     const pLista = formatSoles(pListaNum), desc = formatSoles(descMostrarNum), pFinal = formatSoles(pFinalNum);
     const sepIn = parseFloat(document.getElementById("xl-separacion").value) || 0;
     const sepRealNum = sepIn > 0 ? sepIn : Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500);
