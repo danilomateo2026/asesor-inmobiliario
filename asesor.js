@@ -125,7 +125,9 @@ document.addEventListener("keydown", (e) => {
 });
 
 function activarSesionEnUI() {
-  document.getElementById("hdr-proyecto").innerText = CFG.nombreProyecto || "Proyecto Inmobiliario"; const elEmpA = document.getElementById("hdr-empresa"); if (elEmpA && sesionAsesor && sesionAsesor.nombre) elEmpA.innerText = sesionAsesor.nombre.toUpperCase();
+  document.getElementById("hdr-proyecto").innerText = CFG.nombreProyecto || "Proyecto Inmobiliario";
+  const titXl = document.querySelector("#panel-excel h3, #xl-titulo-proyecto");
+  if (titXl && CFG.nombreProyecto) titXl.textContent = "📊 COTIZACIÓN — " + CFG.nombreProyecto.toUpperCase(); const elEmpA = document.getElementById("hdr-empresa"); if (elEmpA && sesionAsesor && sesionAsesor.nombre) elEmpA.innerText = sesionAsesor.nombre.toUpperCase();
   const urlObj = new URL(window.location.href);
   const proySlug = urlObj.searchParams.get("proyecto") || "";
   const dirBase = window.location.href.split("?")[0].replace("asesor.html", "");
