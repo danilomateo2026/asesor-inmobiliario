@@ -924,6 +924,8 @@ function configurarEventosCotizador() {
   };
 
   document.getElementById("btn-xl-proforma").onclick = () => {
+    const _mpP = typeof MARCA_PERSONAL !== "undefined" ? MARCA_PERSONAL : {};
+    const _aseP = sesionAsesor || { nombre: _mpP.nombreAsesor || CFG.nombreEmpresa || "Gerencia", tel: String(_mpP.whatsappAsesor || CFG.numeroWhatsapp || "").replace(/\D/g, "") };
     const lote = inventarioLotes[loteActivoId] || { manzana: "A", lote: "01", area: "-", medidas: "-", precioNum: 0 };
     const cliente = document.getElementById("xl-cliente-nombre").value.trim() || "Estimado(a) Cliente";
     const telCli = document.getElementById("xl-cliente-tel").value.trim();
@@ -945,7 +947,7 @@ function configurarEventosCotizador() {
     const letrasLimpio = (typeof numeroALetrasSoles === "function") ? numeroALetrasSoles(pFinalNum) : document.getElementById("xl-cuota-letras").innerText.replace(/\(PAGO ÚNICO\)/gi, "").trim();
     const letrasCuota = document.getElementById("xl-cuota-letras").innerText;
     const unidad = (lote.manzana ? "Mz. " + lote.manzana + " • " : "") + ETIQUETA_UNIDAD + " " + lote.lote;
-    const titular = (CFG.titularCuenta || CFG.nombreEmpresa || sesionAsesor.nombre || "Titular Oficial").trim();
+    const titular = (CFG.titularCuenta || CFG.nombreEmpresa || _aseP.nombre || "Titular Oficial").trim();
     const rucTxt = CFG.rucEmpresa ? " | RUC: " + CFG.rucEmpresa : "";
     const ctas = [
       CFG.activoBCP !== false && CFG.cuentaBCP ? "• BCP: " + CFG.cuentaBCP : "",
@@ -963,7 +965,7 @@ function configurarEventosCotizador() {
       `${L}strong${R}PROFORMA LEGAL DE SEPARACIÓN${L}/strong${R}${L}br${R}`,
       `${L}strong${R}Fecha:${L}/strong${R} ${new Date().toLocaleDateString("es-PE")} | ${L}strong${R}Validez:${L}/strong${R} 48 horas${L}br${R}`,
       `${L}strong${R}Cliente:${L}/strong${R} ${cliente}${telCli ? " (" + telCli + ")" : ""}${L}br${R}`,
-      `${L}strong${R}Asesor:${L}/strong${R} ${sesionAsesor.nombre} (${sesionAsesor.tel})${L}hr${R}`,
+      `${L}strong${R}Asesor:${L}/strong${R} ${_aseP.nombre} (${_aseP.tel})${L}hr${R}`,
       `${L}strong${R}Unidad:${L}/strong${R} ${unidad} | ${L}strong${R}Área:${L}/strong${R} ${lote.area || "-"}${L}br${R}`,
       `${L}strong${R}Medidas:${L}/strong${R} ${lote.medidas || "-"}${L}br${R}`,
       `${L}strong${R}Precio Lista:${L}/strong${R} ${pLista}${descMostrarNum > 0 ? ` | ${L}strong${R}Descuento:${L}/strong${R} -${desc}` : ""}${L}br${R}`,
@@ -971,10 +973,10 @@ function configurarEventosCotizador() {
       gars.length ? `${L}strong${R}Respaldo Legal:${L}/strong${R} ${gars.join(" • ")}${L}hr${R}` : "",
       `${L}strong${R}Cuentas Oficiales (${titular}${rucTxt}):${L}/strong${R}${ctas.length ? L + "br" + R + ctas.join(L + "br" + R) : " Solicitar cuenta oficial al asesor"}`
     ].join("");
-    window.ULTIMA_PROFORMA_PDF = { cliente, telefonoCliente: telCli || "-", asesorNombre: sesionAsesor.nombre, asesorTel: sesionAsesor.tel, unidad, area: lote.area || "-", medidas: lote.medidas || "-", precioLista: pLista, descuento: desc, precioFinal: pFinal, separacion: sep, inicial: esContP ? saldoCont : ini, saldoFinanciar: esContP ? "S/ 0.00" : formatSoles(Math.max(0, pFinalNum - sepRealNum - (parseFloat(document.getElementById("xl-inicial").value) || 0))), meses: esContP ? "1 (Pago Único al Contado)" : meses, cuotaMensual: esContP ? pFinal : cuota, cuotaLetras: esContP ? letrasLimpio : letrasCuota };
+    window.ULTIMA_PROFORMA_PDF = { cliente, telefonoCliente: telCli || "-", asesorNombre: _aseP.nombre, asesorTel: _aseP.tel, unidad, area: lote.area || "-", medidas: lote.medidas || "-", precioLista: pLista, descuento: desc, precioFinal: pFinal, separacion: sep, inicial: esContP ? saldoCont : ini, saldoFinanciar: esContP ? "S/ 0.00" : formatSoles(Math.max(0, pFinalNum - sepRealNum - (parseFloat(document.getElementById("xl-inicial").value) || 0))), meses: esContP ? "1 (Pago Único al Contado)" : meses, cuotaMensual: esContP ? pFinal : cuota, cuotaLetras: esContP ? letrasLimpio : letrasCuota };
     abrirModal("modal-proforma");
-    const telLimpio = telCli.replace(/[^0-9]/g, ""), destino = telLimpio.length >= 9 ? telLimpio : sesionAsesor.tel, nl = String.fromCharCode(10);
-    const textoWsp = ["*PROFORMA LEGAL — " + (CFG.nombreEmpresa || "INMOBILIARIA").toUpperCase() + "*", "📍 *" + (CFG.nombreProyecto || "Proyecto Inmobiliario") + "*", "👤 *Cliente:* " + cliente, "🏡 *" + unidad + "* (" + (lote.area || "-") + ")", "🏷️ *Precio Lista:* " + pLista + (descMostrarNum > 0 ? " | *Descuento:* -" + desc : ""), "💰 *Precio Final:* " + pFinal, esContP ? ("🔒 *Separación:* " + sep + " | *Saldo al contado:* " + saldoCont) : ("🔒 *Separación:* " + sep + " | *Inicial:* " + ini), esContP ? ("💵 *Modalidad:* Pago Único al Contado (" + letrasLimpio + ")") : ("📅 *Plan:* " + meses + " cuotas de *" + cuota + "* (" + letrasCuota + ")"), ctas.length ? ("🏦 *Cuentas (" + titular + rucTxt + "):*" + nl + ctas.join(nl)) : ("🏦 *Titular:* " + titular + " (Solicitar cuenta oficial al asesor)"), "⏳ *Cotización válida por 48 horas.*", "🧑‍💼 *Asesor:* " + sesionAsesor.nombre].join(nl);
+    const telLimpio = telCli.replace(/[^0-9]/g, ""), destino = telLimpio.length >= 9 ? telLimpio : _aseP.tel, nl = String.fromCharCode(10);
+    const textoWsp = ["*PROFORMA LEGAL — " + (CFG.nombreEmpresa || "INMOBILIARIA").toUpperCase() + "*", "📍 *" + (CFG.nombreProyecto || "Proyecto Inmobiliario") + "*", "👤 *Cliente:* " + cliente, "🏡 *" + unidad + "* (" + (lote.area || "-") + ")", "🏷️ *Precio Lista:* " + pLista + (descMostrarNum > 0 ? " | *Descuento:* -" + desc : ""), "💰 *Precio Final:* " + pFinal, esContP ? ("🔒 *Separación:* " + sep + " | *Saldo al contado:* " + saldoCont) : ("🔒 *Separación:* " + sep + " | *Inicial:* " + ini), esContP ? ("💵 *Modalidad:* Pago Único al Contado (" + letrasLimpio + ")") : ("📅 *Plan:* " + meses + " cuotas de *" + cuota + "* (" + letrasCuota + ")"), ctas.length ? ("🏦 *Cuentas (" + titular + rucTxt + "):*" + nl + ctas.join(nl)) : ("🏦 *Titular:* " + titular + " (Solicitar cuenta oficial al asesor)"), "⏳ *Cotización válida por 48 horas.*", "🧑‍💼 *Asesor:* " + _aseP.nombre].join(nl);
     document.getElementById("btn-enviar-proforma-wsp").href = construirUrlWhatsapp(destino, textoWsp);
   };
 
@@ -1034,7 +1036,7 @@ function configurarEventosCotizador() {
   }
   if (false) {
     document.getElementById("panel-excel").style.display = "none";
-    abrirWhatsapp(CFG.numeroWhatsapp, `🚨 *BLOQUEO DE LOTE — SEPARADO*\nProyecto: *${CFG.nombreProyecto}*\n🏡 *Lote:* ${lote.lote} (${lote.area})\n👤 *Cliente:* ${cliente}\n💵 *Separación:* ${separacion}\n🧑‍💼 *Asesor:* ${sesionAsesor.nombre} (${sesionAsesor.tel})`);
+    abrirWhatsapp(CFG.numeroWhatsapp, `🚨 *BLOQUEO DE LOTE — SEPARADO*\nProyecto: *${CFG.nombreProyecto}*\n🏡 *Lote:* ${lote.lote} (${lote.area})\n👤 *Cliente:* ${cliente}\n💵 *Separación:* ${separacion}\n🧑‍💼 *Asesor:* ${_aseP.nombre} (${_aseP.tel})`);
   };
 }
 
