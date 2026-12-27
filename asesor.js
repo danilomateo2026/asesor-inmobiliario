@@ -723,7 +723,7 @@ function abrirCotizadorParaLote(id) {
       clearTimeout(relojOferta);
       const tEl = document.getElementById("tarjeta"); if (tEl) { tEl.style.display = "none"; tEl.classList.remove("sheet-expandida"); }
       document.body.classList.remove("tarjeta-abierta");
-      document.querySelectorAll(".lote.seleccionado").forEach(x => x.classList.remove("seleccionado"));
+      document.querySelectorAll(".lote.seleccionado").forEach(x => x.classList.remove("seleccionado")); if (document.activeElement) document.activeElement.blur();
     }
   };
   window.actualizarBadgeUrgenciaLote = function(d) {
@@ -865,7 +865,7 @@ function recalcularExcel() {
 }
 
 function configurarEventosCotizador() {
-  document.getElementById("cerrar-excel").onclick = function() { document.getElementById("panel-excel").style.display = "none"; document.querySelectorAll(".lote.seleccionado").forEach(x => x.classList.remove("seleccionado")); const hOld = document.getElementById("halo-lote-activo"); if (hOld) hOld.remove(); };
+  document.getElementById("cerrar-excel").onclick = function() { document.getElementById("panel-excel").style.display = "none"; document.querySelectorAll(".lote.seleccionado").forEach(x => x.classList.remove("seleccionado")); if (document.activeElement) document.activeElement.blur(); const hOld = document.getElementById("halo-lote-activo"); if (hOld) hOld.remove(); };
   document.getElementById("xl-select-lote").onchange = function(e) { abrirCotizadorParaLote(e.target.value); };
   const slugIni = obtenerSlugProyectoInt();
   const savedInt = localStorage.getItem("arcocasas_interes_" + slugIni);

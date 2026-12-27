@@ -182,6 +182,13 @@
     #panel-excel input, #panel-excel select { background: rgba(4, 8, 18, 0.92) !important; border: 1px solid rgba(56, 189, 248, 0.32) !important; color: #fff !important; border-radius: 10px !important; }
   }
 </style>
+<style id="fix-touch-hover-lotes">
+  @media (hover: none), (pointer: coarse) {
+    .lote.disp:hover:not(.seleccionado) { fill-opacity: 0.44 !important; stroke: var(--col-disp, #4ade80) !important; stroke-width: 2.5px !important; filter: none !important; }
+    .lote.sep:hover:not(.seleccionado)  { fill-opacity: 0.48 !important; stroke: var(--col-sep, #facc15) !important; stroke-width: 2.5px !important; filter: none !important; }
+    .lote.vend:hover:not(.seleccionado) { fill-opacity: 0.44 !important; stroke: var(--col-vend, #fb7185) !important; stroke-width: 2.5px !important; filter: none !important; }
+  }
+</style>
 </head>
 <body>
   <header>
