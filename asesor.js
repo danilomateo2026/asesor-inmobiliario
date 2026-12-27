@@ -963,7 +963,16 @@ function configurarEventosCotizador() {
       ? `${L}strong${R}Modalidad:${L}/strong${R} Pago Único al Contado${L}br${R}${L}strong${R}Separación (Reserva):${L}/strong${R} ${sep} | ${L}strong${R}Saldo a cancelar:${L}/strong${R} ${saldoCont}${L}br${R}${L}strong${R}Total a pagar:${L}/strong${R} ${L}strong${R}${pFinal}${L}/strong${R} (${letrasLimpio})${L}hr${R}`
       : `${L}strong${R}Separación:${L}/strong${R} ${sep}${pctIntP > 0 ? " (+" + pctIntP + "% TEA)" : " (Sin interés)"} | ${L}strong${R}Inicial:${L}/strong${R} ${ini}${L}br${R}${L}strong${R}Plan:${L}/strong${R} ${meses} cuotas de ${L}strong${R}${cuota}${L}/strong${R} (${letrasCuota})${L}hr${R}`;
     const ctasHtml = ctas.length
-      ? ctas.map(c => `<div style="padding:6px 9px;background:#fff;border:1px solid #cbd5e1;border-radius:7px;margin-top:5px;font-size:0.75rem;color:#0f172a;">${c.replace(/^•\s*/, "🏦 ")}</div>`).join("")
+      ? ctas.map(c => {
+        const sinBala = c.replace(/^•\s*/, "");
+        const idxDosPts = sinBala.indexOf(":");
+        const banco = idxDosPts > -1 ? sinBala.slice(0, idxDosPts).trim() : "Cuenta";
+        const resto = idxDosPts > -1 ? sinBala.slice(idxDosPts + 1).trim() : sinBala;
+        const partes = resto.split(/\s*\/\s*/).map(p => p.trim()).filter(Boolean);
+        const icono = /yape|plin/i.test(banco) ? "📱" : "🏦";
+        const lineasHtml = partes.map(p => `<div style="font-family:monospace;font-size:0.74rem;color:#334155;margin-top:2px;">${p}</div>`).join("");
+        return `<div style="padding:7px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;margin-top:6px;"><div style="font-size:0.76rem;font-weight:800;color:#0f172a;">${icono} ${banco}</div>${lineasHtml}</div>`;
+      }).join("")
       : `<div style="font-size:0.76rem;color:#475569;margin-top:4px;">Solicitar cuenta oficial al asesor</div>`;
     const garsHtml = gars.length
       ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${gars.map(g => `<span style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:3px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;">✓ ${g}</span>`).join("")}</div>`
