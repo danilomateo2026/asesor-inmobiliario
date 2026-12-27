@@ -962,19 +962,68 @@ function configurarEventosCotizador() {
     const pagoHtml = esContP
       ? `${L}strong${R}Modalidad:${L}/strong${R} Pago Único al Contado${L}br${R}${L}strong${R}Separación (Reserva):${L}/strong${R} ${sep} | ${L}strong${R}Saldo a cancelar:${L}/strong${R} ${saldoCont}${L}br${R}${L}strong${R}Total a pagar:${L}/strong${R} ${L}strong${R}${pFinal}${L}/strong${R} (${letrasLimpio})${L}hr${R}`
       : `${L}strong${R}Separación:${L}/strong${R} ${sep}${pctIntP > 0 ? " (+" + pctIntP + "% TEA)" : " (Sin interés)"} | ${L}strong${R}Inicial:${L}/strong${R} ${ini}${L}br${R}${L}strong${R}Plan:${L}/strong${R} ${meses} cuotas de ${L}strong${R}${cuota}${L}/strong${R} (${letrasCuota})${L}hr${R}`;
-    document.getElementById("contenido-proforma").innerHTML = [
-      `${L}strong${R}${(CFG.nombreEmpresa || "INMOBILIARIA").toUpperCase()}${L}/strong${R}${L}br${R}${L}em${R}${CFG.nombreProyecto || "Proyecto Inmobiliario"}${L}/em${R}${L}br${R}${L}br${R}`,
-      `${L}strong${R}PROFORMA LEGAL DE SEPARACIÓN${L}/strong${R}${L}br${R}`,
-      `${L}strong${R}Fecha:${L}/strong${R} ${new Date().toLocaleDateString("es-PE")} | ${L}strong${R}Validez:${L}/strong${R} 48 horas${L}br${R}`,
-      `${L}strong${R}Cliente:${L}/strong${R} ${cliente}${telCli ? " (" + telCli + ")" : ""}${L}br${R}`,
-      `${L}strong${R}Asesor:${L}/strong${R} ${_aseP.nombre} (${_aseP.tel})${L}hr${R}`,
-      `${L}strong${R}Unidad:${L}/strong${R} ${unidad} | ${L}strong${R}Área:${L}/strong${R} ${lote.area || "-"}${L}br${R}`,
-      `${L}strong${R}Medidas:${L}/strong${R} ${lote.medidas || "-"}${L}br${R}`,
-      `${L}strong${R}Precio Lista:${L}/strong${R} ${pLista}${descMostrarNum > 0 ? ` | ${L}strong${R}Descuento:${L}/strong${R} -${desc}` : ""}${L}br${R}`,
-      `${L}strong${R}Precio Final:${L}/strong${R} ${pFinal}${L}br${R}`, pagoHtml,
-      gars.length ? `${L}strong${R}Respaldo Legal:${L}/strong${R} ${gars.join(" • ")}${L}hr${R}` : "",
-      `${L}strong${R}Cuentas Oficiales (${titular}${rucTxt}):${L}/strong${R}${ctas.length ? L + "br" + R + ctas.join(L + "br" + R) : " Solicitar cuenta oficial al asesor"}`
-    ].join("");
+    const ctasHtml = ctas.length
+      ? ctas.map(c => `<div style="padding:6px 9px;background:#fff;border:1px solid #cbd5e1;border-radius:7px;margin-top:5px;font-size:0.75rem;color:#0f172a;">${c.replace(/^•\s*/, "🏦 ")}</div>`).join("")
+      : `<div style="font-size:0.76rem;color:#475569;margin-top:4px;">Solicitar cuenta oficial al asesor</div>`;
+    const garsHtml = gars.length
+      ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">${gars.map(g => `<span style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:3px 8px;border-radius:999px;font-size:0.7rem;font-weight:800;">✓ ${g}</span>`).join("")}</div>`
+      : "";
+    const liqHtml = esContP
+      ? `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.78rem;"><span>Separación (Reserva):</span><strong>${sep}</strong></div>
+         <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.78rem;"><span>Saldo a Cancelar (Contado):</span><strong>${saldoCont}</strong></div>
+         <div style="margin-top:6px;padding:8px 10px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+           <span style="font-size:0.76rem;font-weight:800;color:#065f46;">TOTAL CONTADO</span>
+           <span style="font-size:1.05rem;font-weight:900;color:#047857;">${pFinal}</span>
+         </div>
+         <div style="font-size:0.68rem;color:#475569;margin-top:4px;font-style:italic;">Son: ${letrasLimpio}</div>`
+      : `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.78rem;"><span>Separación${pctIntP > 0 ? " (+" + pctIntP + "% TEA)" : " (Sin interés)"}:</span><strong>${sep}</strong></div>
+         <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.78rem;"><span>Cuota Inicial:</span><strong>${ini}</strong></div>
+         <div style="margin-top:6px;padding:8px 10px;background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+           <span style="font-size:0.76rem;font-weight:800;color:#1e40af;">${meses} CUOTAS DE</span>
+           <span style="font-size:1.05rem;font-weight:900;color:#1d4ed8;">${cuota}</span>
+         </div>
+         <div style="font-size:0.68rem;color:#475569;margin-top:4px;font-style:italic;">${letrasCuota}</div>`;
+
+    document.getElementById("contenido-proforma").innerHTML = `
+      <div style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:12px 14px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:0.66rem;letter-spacing:0.08em;color:#38bdf8;font-weight:800;">${(CFG.nombreEmpresa || "INMOBILIARIA").toUpperCase()}</div>
+          <div style="font-size:0.95rem;font-weight:900;">${CFG.nombreProyecto || "Proyecto Inmobiliario"}</div>
+        </div>
+        <div style="text-align:right;font-size:0.68rem;line-height:1.35;">
+          <span style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(110,231,183,0.4);padding:2px 7px;border-radius:999px;font-weight:800;">VÁLIDA 48H</span><br/>
+          <span style="color:#cbd5e1;">${new Date().toLocaleDateString("es-PE")}</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:0.64rem;font-weight:800;color:#64748b;text-transform:uppercase;">Cliente / Prospecto</div>
+          <div style="font-size:0.8rem;font-weight:800;color:#0f172a;">${cliente}</div>
+          ${telCli ? `<div style="font-size:0.72rem;color:#475569;">📱 ${telCli}</div>` : ""}
+        </div>
+        <div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:0.64rem;font-weight:800;color:#64748b;text-transform:uppercase;">Asesor Ejecutivo</div>
+          <div style="font-size:0.8rem;font-weight:800;color:#0f172a;">${_aseP.nombre}</div>
+          <div style="font-size:0.72rem;color:#475569;">📱 ${_aseP.tel || "-"}</div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:9px 11px;margin-bottom:10px;">
+        <div style="font-size:0.66rem;font-weight:800;color:#0284c7;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">📐 Ficha Técnica del Inmueble</div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:#0f172a;"><span><strong>${unidad}</strong></span><span>Área: <strong>${lote.area || "-"}</strong></span></div>
+        <div style="font-size:0.74rem;color:#475569;margin-top:2px;">Medidas: ${lote.medidas || "-"}</div>
+      </div>
+      <div style="background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:10px 11px;margin-bottom:10px;">
+        <div style="font-size:0.66rem;font-weight:800;color:#0284c7;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">💰 Liquidación Financiera</div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#64748b;"><span>Precio de Lista:</span><span style="${descMostrarNum > 0 ? "text-decoration:line-through;" : "font-weight:700;color:#0f172a;"}">${pLista}</span></div>
+        ${descMostrarNum > 0 ? `<div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#059669;font-weight:800;padding:3px 0;"><span>Descuento Promocional:</span><span>-${desc}</span></div>` : ""}
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:#0f172a;font-weight:900;border-top:1px dashed #cbd5e1;margin-top:4px;padding-top:5px;"><span>Precio Final:</span><span>${pFinal}</span></div>
+        <div style="margin-top:6px;border-top:1px solid #e2e8f0;padding-top:5px;">${liqHtml}</div>
+      </div>
+      ${garsHtml ? `<div style="margin-bottom:10px;"><div style="font-size:0.66rem;font-weight:800;color:#475569;text-transform:uppercase;">🛡️ Respaldo Legal</div>${garsHtml}</div>` : ""}
+      <div>
+        <div style="font-size:0.66rem;font-weight:800;color:#475569;text-transform:uppercase;">🏦 Cuentas Oficiales (${titular}${rucTxt})</div>
+        ${ctasHtml}
+      </div>`;
     window.ULTIMA_PROFORMA_PDF = { cliente, telefonoCliente: telCli || "-", asesorNombre: _aseP.nombre, asesorTel: _aseP.tel, unidad, area: lote.area || "-", medidas: lote.medidas || "-", precioLista: pLista, descuento: desc, precioFinal: pFinal, separacion: sep, inicial: esContP ? saldoCont : ini, saldoFinanciar: esContP ? "S/ 0.00" : formatSoles(Math.max(0, pFinalNum - sepRealNum - (parseFloat(document.getElementById("xl-inicial").value) || 0))), meses: esContP ? "1 (Pago Único al Contado)" : meses, cuotaMensual: esContP ? pFinal : cuota, cuotaLetras: esContP ? letrasLimpio : letrasCuota };
     abrirModal("modal-proforma");
     const telLimpio = telCli.replace(/[^0-9]/g, ""), destino = telLimpio.length >= 9 ? telLimpio : _aseP.tel, nl = String.fromCharCode(10);
