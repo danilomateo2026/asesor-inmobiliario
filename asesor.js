@@ -699,6 +699,11 @@ function abrirCotizadorParaLote(id) {
   document.getElementById("xl-area-med").innerText = (loteFinal.area || "Consultar") + " | " + (loteFinal.medidas || "Consultar");
   const pListaNum = Number(loteFinal.precioNum || String(loteFinal.precio || "").replace(/[^0-9.]/g, "") || 0);
   document.getElementById("xl-precio-lista").innerText = formatSoles(pListaNum);
+  const elDescXl = document.getElementById("xl-descuento");
+  if (elDescXl && !elDescXl.dataset.manual) {
+    const descAuto = (keysInv.length === 1 || CFG.activoBonoDescuento === false) ? 0 : (Number(CFG.bonoDescuentoPromo ?? CFG.bonoDescuento ?? 0) || 0);
+    elDescXl.value = descAuto;
+  }
   const sepCfg = Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500);
   const elSep = document.getElementById("xl-separacion");
   if (elSep && (!elSep.dataset.editado || Number(elSep.value) <= 0)) elSep.value = sepCfg;
