@@ -698,12 +698,13 @@ function abrirCotizadorParaLote(id) {
   if (selXl && id) selXl.value = id;
   document.getElementById("xl-area-med").innerText = (loteFinal.area || "Consultar") + " | " + (loteFinal.medidas || "Consultar");
   const pBaseLote = Number(loteFinal.precioNum || String(loteFinal.precio || "").replace(/[^0-9.]/g, "") || 0);
-  const esUnicoLote = (keysInv.length === 1 && pBaseLote > 0);
-  const pListaNum = esUnicoLote ? Math.round(pBaseLote * 1.20) : pBaseLote;
+  const pctGer = Number(loteFinal.pctPromo || 0);
+  const pListaNum = (pctGer > 0 && pBaseLote > 0) ? Math.round(pBaseLote * (1 + pctGer / 100)) : pBaseLote;
   document.getElementById("xl-precio-lista").innerText = formatSoles(pListaNum);
   const elDescXl = document.getElementById("xl-descuento");
-  if (elDescXl && !elDescXl.dataset.manual) {
-    const descAuto = esUnicoLote ? (pListaNum - pBaseLote) : ((CFG.activoBonoDescuento === false) ? 0 : (Number(CFG.bonoDescuentoPromo ?? CFG.bonoDescuento ?? 0) || 0));
+  if (elDescXl) {
+    delete elDescXl.dataset.manual;
+    const descAuto = (pctGer > 0 && pBaseLote > 0) ? (pListaNum - pBaseLote) : 0;
     elDescXl.value = descAuto;
   }
   const sepCfg = Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500);
@@ -804,7 +805,19 @@ function abrirCotizadorParaLote(id) {
     const boxAs = document.getElementById("t-asesor-box"), nomAs = document.getElementById("t-asesor-nombre");
     if (boxAs && nomAs) { nomAs.innerText = asesorNom; boxAs.style.display = asesorNom ? "inline-block" : "none"; }
     const titulo = (d.manzana ? "Mz. " + d.manzana + " - " : "") + "Lote " + (d.lote || id || "");
-    setT("t-titulo", titulo); setT("t-estado", estadoLoteActivo); setT("t-area", d.area || "-"); setT("t-med", d.medidas || "-"); setT("t-precio", d.precio || "-");
+    setT("t-titulo", titulo); setT("t-estado", estadoLoteActivo); setT("t-area", d.area || "-"); setT("t-med", d.medidas || "-");
+    const pBaseCli = Number(d.precioNum || String(d.precio || "").replace(/[^0-9.]/g, "") || 0);
+    const pctGerCli = Number(d.pctPromo || 0);
+    const elPreCli = document.getElementById("t-precio");
+    if (elPreCli) {
+      if (pctGerCli > 0 && pBaseCli > 0) {
+        const pListaCli = Math.round(pBaseCli * (1 + pctGerCli / 100));
+        const ahorroCli = pListaCli - pBaseCli;
+        elPreCli.innerHTML = `<span style="text-decoration:line-through;color:#94a3b8;font-size:0.82rem;font-weight:700;margin-right:6px;">${formatSoles(pListaCli)}</span><span style="color:#4ade80;font-weight:900;">${formatSoles(pBaseCli)}</span><div style="font-size:0.68rem;color:#fbbf24;font-weight:800;margin-top:2px;">🔥 -${pctGerCli}% DCTO (Ahorras ${formatSoles(ahorroCli)})</div>`;
+      } else {
+        elPreCli.innerText = d.precio || "-";
+      }
+    }
     const badge = document.getElementById("t-estado");
     if (badge) { badge.style.background = estadoLoteActivo === "DISPONIBLE" ? "#86efac" : (estadoLoteActivo === "SEPARADO" ? "#fde047" : "#fda4af"); badge.style.color = estadoLoteActivo === "DISPONIBLE" ? "#064e3b" : "#713f12"; }
     const elMaps = document.getElementById("t-maps"), urlM = CFG.linkGoogleMaps || CFG.googleMaps || "";
@@ -834,8 +847,8 @@ function recalcularExcel() {
   if (!loteActivoId || !inventarioLotes[loteActivoId]) return;
   const lote = inventarioLotes[loteActivoId];
   const pBaseRec = Number(lote.precioNum) || 0;
-  const esUnicoRec = (Object.keys(inventarioLotes || {}).length === 1 && pBaseRec > 0);
-  const pListaRec = esUnicoRec ? Math.round(pBaseRec * 1.20) : pBaseRec;
+  const pctGerRec = Number(lote.pctPromo || 0);
+  const pListaRec = (pctGerRec > 0 && pBaseRec > 0) ? Math.round(pBaseRec * (1 + pctGerRec / 100)) : pBaseRec;
   const descuento = Math.max(0, parseFloat(document.getElementById("xl-descuento").value) || 0);
   const precioFinal = Math.max(0, pListaRec - descuento);
   const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
@@ -944,8 +957,8 @@ function configurarEventosCotizador() {
     const inpDescEl = document.getElementById("xl-descuento");
     const descManual = Math.max(0, parseFloat(inpDescEl?.value) || 0);
     const pBaseReal = Number(lote.precioNum) || Number(String(lote.precio || "").replace(/[^0-9.]/g, "")) || 0;
-    const esGanchoUnico = (totalLotesProy === 1 && pBaseReal > 0);
-    const pListaNum = esGanchoUnico ? Math.round(pBaseReal * 1.20) : pBaseReal;
+    const pctGerProf = Number(lote.pctPromo || 0);
+    const pListaNum = (pctGerProf > 0 && pBaseReal > 0) ? Math.round(pBaseReal * (1 + pctGerProf / 100)) : pBaseReal;
     const descMostrarNum = descManual;
     const pFinalNum = Math.max(0, pListaNum - descMostrarNum);
     const pLista = formatSoles(pListaNum), desc = formatSoles(descMostrarNum), pFinal = formatSoles(pFinalNum);

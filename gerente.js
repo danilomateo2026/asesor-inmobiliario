@@ -282,7 +282,37 @@ function renderizarInventario() {
     tr.appendChild(crearCelda("Lote " + item.lote, true));
     tr.appendChild(crearCelda(item.area, false));
     tr.appendChild(crearCelda(item.medidas, false));
-    tr.appendChild(crearCelda(precioStr, true, "#0369a1"));
+    tr.appendChild(crearCelda(precioStr, true, "#38bdf8"));
+
+    const tdPromo = document.createElement("td");
+    tdPromo.style.cssText = "min-width:175px;";
+    const selPromo = document.createElement("select");
+    selPromo.style.cssText = "width:100%;padding:5px 8px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);font-size:0.75rem;font-weight:800;background:#0f172a;color:#38bdf8;cursor:pointer;";
+    [0, 10, 15, 20, 25, 30, 35, 40, 45, 50].forEach(pct => {
+      const opt = document.createElement("option");
+      opt.value = pct;
+      opt.textContent = pct === 0 ? "0% (Sin descuento ancla)" : ("+" + pct + "% Lista -> -" + pct + "% Promo");
+      if (Number(item.pctPromo || 0) === pct) opt.selected = true;
+      selPromo.appendChild(opt);
+    });
+    const infoPromo = document.createElement("div");
+    infoPromo.style.cssText = "font-size:0.68rem;margin-top:4px;line-height:1.3;color:#94a3b8;";
+    const pintarResumenPromo = () => {
+      const pReal = Number(item.precioNum) || 0;
+      const pct = Number(selPromo.value) || 0;
+      if (pReal <= 0 || pct <= 0) {
+        infoPromo.innerHTML = 'Lista: <strong style="color:#e2e8f0;">' + precioStr + '</strong> · Sin ancla';
+      } else {
+        const pLista = Math.round(pReal * (1 + pct / 100));
+        const desc = pLista - pReal;
+        infoPromo.innerHTML = 'Lista: <span style="text-decoration:line-through;color:#cbd5e1;">' + formatSoles(pLista) + '</span> · Desc: <strong style="color:#fbbf24;">-' + formatSoles(desc) + '</strong><br/>Promo: <strong style="color:#34d399;">' + formatSoles(pReal) + '</strong>';
+      }
+    };
+    pintarResumenPromo();
+    selPromo.onchange = pintarResumenPromo;
+    tdPromo.appendChild(selPromo);
+    tdPromo.appendChild(infoPromo);
+    tr.appendChild(tdPromo);
 
     const tdEst = document.createElement("td");
     const sp = document.createElement("span");
@@ -295,7 +325,7 @@ function renderizarInventario() {
     tdAcc.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:nowrap;";
 
     const selEst = document.createElement("select");
-    selEst.style.cssText = "padding:5px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.76rem;font-weight:800;background:#fff;color:#0f172a;cursor:pointer;";
+    selEst.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.4);font-size:0.76rem;font-weight:800;background:#0f172a;color:#f8fafc;cursor:pointer;";
     ["DISPONIBLE", "SEPARADO", "VENDIDO"].forEach(st => {
       const opt = document.createElement("option");
       opt.value = st; opt.textContent = st;
@@ -317,7 +347,7 @@ function renderizarInventario() {
           selEst.value = estAct;
           return;
         }
-      } else if (!confirm("¿Guardar estado " + estDest + " para el Lote " + item.lote + " y sincronizar en Asesor y Cliente?")) {
+      } else if (!confirm("¿Guardar cambios del Lote " + item.lote + " (Estado: " + estDest + " | Promo: " + (Number(selPromo.value)||0) + "%) y sincronizar en Asesor y Cliente?")) {
         selEst.value = estAct;
         return;
       }
@@ -329,10 +359,12 @@ function renderizarInventario() {
 
       const ex = leerJSONStorage("arcocasas_excel_" + proyectoActualId, []);
       const rEx = ex.find(r => r.id === item.id || String(r.lote) === String(item.lote));
-      if (rEx) { rEx.estado = estDest; localStorage.setItem("arcocasas_excel_" + proyectoActualId, JSON.stringify(ex)); }
+      const pctPromoSel = Number(selPromo.value) || 0;
+      if (rEx) { rEx.estado = estDest; rEx.pctPromo = pctPromoSel; localStorage.setItem("arcocasas_excel_" + proyectoActualId, JSON.stringify(ex)); }
 
       if (inventarioGer[item.id]) {
         inventarioGer[item.id].estado = estDest;
+        inventarioGer[item.id].pctPromo = pctPromoSel;
         inventarioGer[item.id].bloqueoLocal = (estDest === "SEPARADO");
       }
 
@@ -348,7 +380,7 @@ function renderizarInventario() {
         const rLote = await fetch(`${fbBase}/inmobiliaria/${pidFb}/lotes/${encodeURIComponent(item.id)}.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: item.id, lote: item.lote, manzana: item.manzana || "A", area: item.area || "-", medidas: item.medidas || "-", precio: Number(item.precioNum) || Number(String(item.precio || "").replace(/[^0-9.]/g, "")) || 0, estado: estTitle })
+          body: JSON.stringify({ id: item.id, lote: item.lote, manzana: item.manzana || "A", area: item.area || "-", medidas: item.medidas || "-", precio: Number(item.precioNum) || Number(String(item.precio || "").replace(/[^0-9.]/g, "")) || 0, estado: estTitle, pctPromo: pctPromoSel })
         });
         if (rLote.ok) okNube = true;
         const rEst = await fetch(`${fbBase}/inmobiliaria/${pidFb}/estudio_plano.json?t=${Date.now()}`);
@@ -356,11 +388,11 @@ function renderizarInventario() {
         if (estData && estData.poligonos) {
           if (Array.isArray(estData.poligonos)) {
             estData.poligonos.forEach(p => {
-              if (p && (String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest;
+              if (p && (String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest; p.pctPromo = pctPromoSel;
             });
           } else if (typeof estData.poligonos === "object") {
             Object.entries(estData.poligonos).forEach(([k, p]) => {
-              if (p && (String(k).toUpperCase() === String(item.id).toUpperCase() || String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest;
+              if (p && (String(k).toUpperCase() === String(item.id).toUpperCase() || String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest; p.pctPromo = pctPromoSel;
             });
           }
           await fetch(`${fbBase}/inmobiliaria/${pidFb}/estudio_plano.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ poligonos: estData.poligonos }) });
@@ -369,7 +401,7 @@ function renderizarInventario() {
         const invArr = rCfg.ok ? await rCfg.json() : null;
         if (Array.isArray(invArr)) {
           invArr.forEach(p => {
-            if (p && (String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest;
+            if (p && (String(p.id).toUpperCase() === String(item.id).toUpperCase() || String(p.lote) === String(item.lote))) p.estado = estDest; p.pctPromo = pctPromoSel;
           });
           await fetch(`${fbBase}/inmobiliaria/${pidFb}/config.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ inventarioLotes: invArr }) });
         }
