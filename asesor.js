@@ -317,6 +317,8 @@ function aplicarCalibracionAsesor() {
       if (srcMvCheck) { imgMov.style.display = "block"; imgMov.src = srcMvCheck; imgMov.onerror = () => { if (srcPc && imgMov.src !== srcPc) imgMov.src = srcPc; else imgMov.style.display = "none"; }; }
       else { imgMov.style.display = "none"; }
     }
+    const sEl = caja.querySelector("svg");
+    if (sEl) { sEl.removeAttribute("width"); sEl.removeAttribute("height"); sEl.setAttribute("preserveAspectRatio", "xMidYMid meet"); sEl.style.width = "100%"; sEl.style.height = "100%"; sEl.style.display = "block"; }
     caja.style.transform = calMov || "translate(0px, 0px) rotate(0deg) scale(1)";
   } else {
     if (lienzo) { lienzo.style.width = "1376px"; lienzo.style.height = "768px"; }

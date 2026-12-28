@@ -163,7 +163,7 @@
 </style>
 <style id="fix-touch-hover-lotes">
   @media (hover: none), (pointer: coarse) {
-    .lote.disp:hover:not(.seleccionado) { fill-opacity: 0.44 !important; stroke: var(--col-disp, #4ade80) !important; stroke-width: 2.5px !important; filter: none !important; }
+    .lote.disp:hover:not(.seleccionado), .lote.disp:active:not(.seleccionado) { fill-opacity: 0.68 !important; stroke: #fef08a !important; stroke-width: 3.5px !important; filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.85)) brightness(1.18) !important; }
     .lote.sep:hover:not(.seleccionado)  { fill-opacity: 0.48 !important; stroke: var(--col-sep, #facc15) !important; stroke-width: 2.5px !important; filter: none !important; }
     .lote.vend:hover:not(.seleccionado) { fill-opacity: 0.44 !important; stroke: var(--col-vend, #fb7185) !important; stroke-width: 2.5px !important; filter: none !important; }
   }
