@@ -266,6 +266,15 @@ function crearCelda(texto, negrita, color) {
   return td;
 }
 
+function enviarFichaLoteWsp(lote, area, medidas, precioNum, pctPromo) {
+  const LF = String.fromCharCode(10), pReal = Number(precioNum) || 0, pct = Number(pctPromo) || 0;
+  const pLista = pct > 0 ? Math.round(pReal * (1 + pct / 100)) : pReal;
+  const ahorro = pLista - pReal;
+  const urlPlano = "https://github.io" + encodeURIComponent(proyectoActualId || "proyecto-principal") + "&modo=cliente";
+  const msg = ["🏡 *FICHA COMERCIAL — " + CFG.nombreProyecto + "*", "📍 *Inmueble:* Lote " + lote + " | *Área:* " + area + " | *Medidas:* " + medidas, pReal > 0 ? ("💰 *Inversión:* " + formatSoles(pReal) + (ahorro > 0 ? " (Antes " + formatSoles(pLista) + " — Ahorro " + formatSoles(ahorro) + ")" : "")) : "💰 *Inversión:* Consultar", "🗺️ *Ver ubicación exacta en plano:* " + urlPlano].join(LF);
+  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+}
+
 function renderizarInventario() {
   const inpSepG = document.getElementById("ger-monto-separacion");
   const selDiasG=document.getElementById("ger-dias-vencimiento");if(selDiasG&&document.activeElement!==selDiasG&&typeof CFG==="object"&&CFG&&CFG.diasVencimientoReserva)selDiasG.value=String(CFG.diasVencimientoReserva);const inpBanG=document.getElementById("ger-banner-urgencia");if(inpBanG&&document.activeElement!==inpBanG&&typeof CFG==="object"&&CFG&&typeof CFG.mensajeUrgencia==="string")inpBanG.value=CFG.mensajeUrgencia;if (inpSepG && document.activeElement !== inpSepG && typeof CFG === "object" && CFG) { const mS = Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500); if (!isNaN(mS)) inpSepG.value = mS; }
@@ -273,25 +282,26 @@ function renderizarInventario() {
   if (!tbody) return;
   const txt = (document.getElementById("filtro-lote-txt").value || "").toLowerCase().trim();
   const estFiltro = document.getElementById("filtro-lote-est").value;
-  tbody.innerHTML = "";
-
+  tbody.innerHTML = ""; let _cntF = 0, _totF = 0;
+  let _cntFilt = 0, _valFilt = 0;
   Object.values(inventarioGer).forEach(function(item) {
     if (txt && !String(item.lote).toLowerCase().includes(txt) && !String(item.id).toLowerCase().includes(txt)) return;
     if (estFiltro !== "TODOS" && item.estado !== estFiltro) return;
+    _cntFilt++; _valFilt += (Number(item.precioNum) || 0);
 
-    const tr = document.createElement("tr");
+    _cntF++; _totF += (Number(item.precioNum) || 0); const tr = document.createElement("tr");
     const clasePill = item.estado === "DISPONIBLE" ? "pill-disp" : (item.estado === "SEPARADO" ? "pill-sep" : "pill-vend");
     const precioStr = item.precioNum > 0 ? formatSoles(item.precioNum) : "Histórico / Consultar";
 
     tr.appendChild(crearCelda("Lote " + item.lote, true));
     tr.appendChild(crearCelda(item.area, false));
     tr.appendChild(crearCelda(item.medidas, false));
-    tr.appendChild(crearCelda(precioStr, true, "#38bdf8"));
+    tr.appendChild(crearCelda(precioStr, true, "#0B1F3A"));
 
     const tdPromo = document.createElement("td");
     tdPromo.style.cssText = "min-width:175px;";
     const selPromo = document.createElement("select");
-    selPromo.style.cssText = "width:100%;padding:5px 8px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);font-size:0.75rem;font-weight:800;background:#0f172a;color:#38bdf8;cursor:pointer;";
+    selPromo.style.cssText = "width:100%;padding:5px 8px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);font-size:0.75rem;font-weight:800;background:#FFFFFF;color:#0B1F3A;border:1.5px solid #CBD5E1;cursor:pointer;";
     [0, 10, 15, 20, 25, 30, 35, 40, 45, 50].forEach(pct => {
       const opt = document.createElement("option");
       opt.value = pct;
@@ -305,11 +315,11 @@ function renderizarInventario() {
       const pReal = Number(item.precioNum) || 0;
       const pct = Number(selPromo.value) || 0;
       if (pReal <= 0 || pct <= 0) {
-        infoPromo.innerHTML = 'Lista: <strong style="color:#e2e8f0;">' + precioStr + '</strong> · Sin ancla';
+        infoPromo.innerHTML = 'Lista: <strong style="color:#0B1F3A;">' + precioStr + '</strong> · Sin ancla';
       } else {
         const pLista = Math.round(pReal * (1 + pct / 100));
         const desc = pLista - pReal;
-        infoPromo.innerHTML = 'Lista: <span style="text-decoration:line-through;color:#cbd5e1;">' + formatSoles(pLista) + '</span> · Desc: <strong style="color:#fbbf24;">-' + formatSoles(desc) + '</strong><br/>Promo: <strong style="color:#34d399;">' + formatSoles(pReal) + '</strong>';
+        infoPromo.innerHTML = 'Lista: <span style="text-decoration:line-through;color:#64748B;">' + formatSoles(pLista) + '</span> · Desc: <strong style="color:#B91C1C;">-' + formatSoles(desc) + '</strong><br/>Promo: <strong style="color:#047857;">' + formatSoles(pReal) + '</strong>';
       }
     };
     pintarResumenPromo();
@@ -329,7 +339,7 @@ function renderizarInventario() {
     tdAcc.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:nowrap;";
 
     const selEst = document.createElement("select");
-    selEst.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.4);font-size:0.76rem;font-weight:800;background:#0f172a;color:#f8fafc;cursor:pointer;";
+    selEst.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.4);font-size:0.76rem;font-weight:800;background:#FFFFFF;color:#0B1F3A;border:1.5px solid #CBD5E1;cursor:pointer;";
     ["DISPONIBLE", "SEPARADO", "VENDIDO"].forEach(st => {
       const opt = document.createElement("option");
       opt.value = st; opt.textContent = st;
@@ -424,7 +434,7 @@ function renderizarInventario() {
     btnGuardar.textContent = "💾 Guardar";
     btnGuardar.onclick = () => aplicarCambioEstadoGerencia(selEst.value);
 
-    tdAcc.appendChild(selEst);
+    const bF = document.createElement("button"); bF.type = "button"; bF.textContent = "📲 Ficha"; bF.title = "Enviar Ficha por WhatsApp"; bF.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid #059669;background:#ECFDF5;color:#047857;font-size:0.74rem;font-weight:800;cursor:pointer;"; bF.onclick = () => enviarFichaLoteWsp(item.lote, item.area, item.medidas, item.precioNum, selPromo.value); tdAcc.appendChild(bF); tdAcc.appendChild(selEst);
     tdAcc.appendChild(btnGuardar);
 
     if (String(item.estado || "").toUpperCase() !== "DISPONIBLE") {
@@ -437,8 +447,11 @@ function renderizarInventario() {
       tdAcc.appendChild(btnDesbloq);
     }
     tr.appendChild(tdAcc);
+    const bWspL = document.createElement("button"); bWspL.type = "button"; bWspL.textContent = "📲 Ficha"; bWspL.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid #16a34a;background:#059669;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;"; bWspL.onclick = () => { const u = location.origin + location.pathname.replace("gerente.html", "asesor.html?modo=cliente&proyecto=" + encodeURIComponent(proyectoActualId || "proyecto-principal")); const m = "🏡 *Lote " + item.lote + "* — *" + CFG.nombreProyecto + "*\n📐 Área: " + item.area + " | Medidas: " + item.medidas + "\n💰 Inversión: *" + precioStr + "*\n🗺️ Ver lote en plano: " + u; window.open("https://wa.me" + encodeURIComponent(m), "_blank"); }; tdAcc.appendChild(bWspL);
     tbody.appendChild(tr);
   });
+  const elResF = document.getElementById("resumen-filtro-lotes");
+  if (elResF) elResF.innerHTML = "<span>📊 Mostrando <strong>" + _cntFilt + "</strong> lote(s)</span><span>💰 Capital en filtro: <strong style=\"color:#047857;\">" + formatSoles(_valFilt) + "</strong></span>";
 }
 
 function obtenerCobranzas() { return JSON.parse(localStorage.getItem(keyStorage("cobranzas")) || "[]"); }
@@ -897,7 +910,7 @@ function badgeTiempoReservaGerente(l) {
   }
   const hrs = Math.floor(diff / 3600000);
   const mins = Math.floor((diff % 3600000) / 60000);
-  return '<div style="margin-top:4px;font-size:0.7rem;font-weight:800;color:#fbbf24;">⏳ Quedan ' + hrs + 'h ' + mins + 'm</div>';
+  return '<div style="margin-top:4px;font-size:0.7rem;font-weight:800;color:#B91C1C;">⏳ Quedan ' + hrs + 'h ' + mins + 'm</div>';
 }
 
 window.addEventListener("storage", function(e) {
