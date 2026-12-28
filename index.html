@@ -86,6 +86,20 @@
   </style>
 <link rel="preconnect" href="https://googleapis.com"><link rel="preconnect" href="https://gstatic.com" crossorigin><link href="https://googleapis.com" rel="stylesheet">
 <style id="private-wealth-config-theme">
+  .nav-accesos-4 { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 768px) { .nav-accesos-4 { grid-column: 1 / -1 !important; grid-row: 3 / 4 !important; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; } .nav-accesos-4 > a, .nav-accesos-4 > div > button { width: 100% !important; padding: 8px 4px !important; font-size: 0.72rem !important; justify-content: center !important; white-space: nowrap !important; } }
+
+  @media (max-width: 768px) {
+    header { display: grid !important; grid-template-columns: 1fr auto !important; align-items: center !important; gap: 10px !important; padding: 12px !important; }
+    header .marca { grid-column: 1 / 2 !important; width: auto !important; }
+    .marca-logo-box { width: 44px !important; height: 44px !important; }
+    .nav-btns { display: contents !important; }
+    .nav-btns .btn-salir { grid-column: 2 / 3 !important; grid-row: 1 / 2 !important; width: auto !important; padding: 8px 12px !important; font-size: 0.76rem !important; }
+    .nav-btns .btn-guardar { grid-column: 1 / -1 !important; grid-row: 2 / 3 !important; width: 100% !important; padding: 11px !important; font-size: 0.88rem !important; }
+    .nav-btns > a, .nav-btns > div { grid-row: 3 / 4 !important; }
+    header::after { display: none !important; }
+  }
+
   @media (min-width: 769px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; } .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; } }
 
   * { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important; }
@@ -173,7 +187,7 @@
     </div>
     <div class="nav-btns" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
       <button type="button" class="btn-top btn-guardar" onclick="guardarTodoSistema()">💾 Guardar y Sincronizar</button>
-      <a class="btn-top" style="border-color:#22c55e;" href="catalogo.html" target="_blank">👥 Cliente</a>
+      <div class=\"nav-accesos-4\"><a class="btn-top" style="border-color:#22c55e;" href="catalogo.html" target="_blank">👥 Cliente</a>
       <a class="btn-top" style="border-color:#38bdf8;" href="catalogo-asesor.html" target="_blank">🧑‍💼 Asesor</a>
       <a class="btn-top" style="border-color:#a855f7;" href="gerente.html" target="_blank">📊 Gerente</a>
       <div style="position:relative;">
@@ -184,7 +198,7 @@
           <button type="button" class="btn-top" style="width:100%;justify-content:flex-start;border-color:#0ea5e9;" onclick="if(typeof exportarPaqueteMarcaBlanca==='function')exportarPaqueteMarcaBlanca();">📤 Exportar Paquete (.json)</button>
           <button type="button" class="btn-top" style="width:100%;justify-content:flex-start;border-color:#6366f1;" onclick="const inp=document.getElementById('inp-importar-paquete-wl');if(inp)inp.click();">📥 Importar Paquete (.json)</button>
         </div>
-      </div>
+      </div></div>
       <button type="button" class="btn-top btn-salir" onclick="salirConfig()">Salir</button>
     </div>
   </header>
@@ -354,7 +368,7 @@
     </div>
     </div>
     <div id="sec-avanzada" class="seccion">
-      <div class="card">
+      <div class="card" id="card-logo-avanzada-legacy" style="display:none !important;">
         <h3>Logotipo Corporativo y Vista Previa</h3>
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Carga el logotipo oficial del proyecto (con cualquier nombre de archivo) y ajusta su encuadre para encabezados y proformas.</p>
         <div class="grid-2">
