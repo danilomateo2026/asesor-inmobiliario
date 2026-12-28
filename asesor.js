@@ -238,15 +238,13 @@ async function iniciarMapaYDatos() {
     caja.innerHTML = svgText;
     const svgEl = caja.querySelector("svg");
     if (svgEl) {
-      if (!svgEl.getAttribute("viewBox")) {
-        svgEl.setAttribute("viewBox", "0 0 " + (parseFloat(svgEl.getAttribute("width")) || 800) + " " + (parseFloat(svgEl.getAttribute("height")) || 600));
-      }
       svgEl.removeAttribute("width");
       svgEl.removeAttribute("height");
       svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
       svgEl.style.width = "100%";
       svgEl.style.height = "100%";
     }
+    if (typeof aplicarCalibracionAsesor === "function") aplicarCalibracionAsesor();
   } catch (e) { console.error("Error SVG:", e); }
 
   cargarDatosInventario();
@@ -2377,6 +2375,7 @@ window.actualizarCintilloGarantias = function() {
 document.addEventListener("DOMContentLoaded", () => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); });
 setTimeout(() => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); }, 900);
 setTimeout(() => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); }, 2200);
+window.addEventListener("resize", () => { if (typeof window.actualizarCintilloGarantias === "function") window.actualizarCintilloGarantias(); });
 
 
 window._GALERIA_CLIENT_FOTOS = [];
