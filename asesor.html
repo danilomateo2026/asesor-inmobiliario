@@ -317,8 +317,9 @@
   <main id="visor">
     <div id="panzoom-area">
       <div id="lienzo-rigido">
-        <img id="img-terreno-pc" src="" alt="PC">
-        <img id="img-terreno-movil" src="" alt="Movil">
+        <img id="img-terreno-blur" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);filter:blur(24px) saturate(1.15) brightness(0.92);pointer-events:none;z-index:0;" /><script>(function(){const pc=document.getElementById("img-terreno-pc"),mv=document.getElementById("img-terreno-movil"),b=document.getElementById("img-terreno-blur");if(pc&&mv&&b){const s=()=>{const m=window.innerWidth<=860;const act=(m&&mv.getAttribute("src"))?mv:pc;if(act&&act.getAttribute("src"))b.src=act.getAttribute("src");};s();window.addEventListener("resize",s);new MutationObserver(s).observe(pc,{attributes:true,attributeFilter:["src"]});new MutationObserver(s).observe(mv,{attributes:true,attributeFilter:["src"]});}})();</script>
+        <img id="img-terreno-pc" src="" alt="PC" style="z-index:1;">
+        <img id="img-terreno-movil" src="" alt="Movil" style="z-index:1;">
         <div id="caja-mapa"></div>
       </div>
     </div>
