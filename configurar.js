@@ -5320,6 +5320,7 @@ document.addEventListener("input", function(e) {
           if (urlStr.includes("/config.json") || urlStr.includes("/estudio_plano.json")) {
             Object.keys(payload).forEach(k => {
               if (payload[k] === "" || payload[k] === null || payload[k] === undefined) delete payload[k];
+              if (urlStr.includes("/config.json") && ["montoSeparacion","montoSeparacionPromo","activoSeparacionPromo","bonoDescuento","bonoDescuentoPromo","activoBonoDescuento","modoInteres","soloContado","mesesSinInteres","tasaTea","interesMas12"].includes(k)) delete payload[k];
               if (Array.isArray(payload[k]) && payload[k].length === 0 && (k === "inventarioLotes" || k === "poligonos" || k === "galeriaFotos")) delete payload[k];
             });
             init = Object.assign({}, init, { method: "PATCH", body: JSON.stringify(payload) });
