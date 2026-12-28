@@ -3907,7 +3907,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const target = document.querySelector("form") || document.querySelector(".contenedor") || document.body;
   const box = document.createElement("div");
   box.id = "barra-paquete-saas";
-  box.style.cssText = "background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #38bdf8;border-radius:16px;padding:14px 18px;margin:14px auto;max-width:1100px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#f8fafc;box-shadow:0 8px 20px rgba(0,0,0,0.28);";
+  box.style.cssText = "display:none !important;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #38bdf8;border-radius:16px;padding:14px 18px;margin:14px auto;max-width:1100px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:#f8fafc;box-shadow:0 8px 20px rgba(0,0,0,0.28);";
   box.innerHTML = `
     <div>
       <div style="font-size:0.72rem;font-weight:900;color:#38bdf8;letter-spacing:0.05em;">📦 CLONACIÓN Y RESPALDO MARCA BLANCA</div>
@@ -3979,7 +3979,7 @@ function cargarQrYapeInput(input) {
     const d = leerDatosPagoCfg();
     const box = document.createElement("div");
     box.id = "panel-pagos-saas";
-    box.style.cssText = "background:#0f172a;border:1.5px solid #10b981;border-radius:16px;padding:14px 16px;margin:10px auto;width:calc(100% - 24px);max-width:1100px;box-sizing:border-box;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;";
+    box.style.cssText = "display:none !important;background:#0f172a;border:1.5px solid #10b981;border-radius:16px;padding:14px 16px;margin:10px auto;width:calc(100% - 24px);max-width:1100px;box-sizing:border-box;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;";
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <div>
