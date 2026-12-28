@@ -73,39 +73,59 @@
       transform: translateY(-1px);
     }
   </style>
-<style>
-@media (max-width: 768px) {
-  header { flex-wrap: wrap !important; padding: 10px 12px !important; gap: 10px !important; }
-  header .marca { width: 100% !important; flex: none !important; }
-  .nav-btns { width: 100% !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
-  .nav-btns > * { width: 100% !important; min-height: 40px !important; justify-content: center !important; }
-  .nav-btns .btn-guardar { grid-column: 1 / -1 !important; font-size: 0.86rem !important; }
-  input, select, textarea { font-size: 16px !important; min-height: 42px; }
-  table input, table select { min-width: 88px; padding: 6px 8px !important; }
-}
-</style>
-
-<style id="proptech-executive-ui">
-  :root { --bg-glass: rgba(13, 22, 39, 0.86); --borde-sutil: rgba(148, 163, 184, 0.2); }
-  body { background: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.22), transparent), radial-gradient(ellipse 60% 40% at 90% 10%, rgba(16, 185, 129, 0.14), transparent), #040812 !important; padding-bottom: 86px !important; }
-  header { background: rgba(6, 11, 22, 0.94) !important; border-bottom: 1px solid rgba(56, 189, 248, 0.24) !important; }
-  .btn-top { background: rgba(15, 23, 42, 0.92) !important; border: 1px solid rgba(148, 163, 184, 0.28) !important; border-radius: 10px !important; color: #f1f5f9 !important; }
-  .btn-guardar { background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important; border: 1px solid rgba(167, 243, 208, 0.65) !important; color: #fff !important; font-weight: 900 !important; }
-  .btn-salir { background: linear-gradient(135deg, #be123c 0%, #e11d48 100%) !important; border-color: rgba(253, 164, 175, 0.55) !important; color: #fff !important; }
-  .barra-proy, .card { background: var(--bg-glass) !important; border: 1px solid var(--borde-sutil) !important; border-radius: 18px !important; box-shadow: 0 14px 36px rgba(2, 6, 23, 0.6) !important; }
-  .tabs { background: rgba(8, 14, 28, 0.94); padding: 5px; border-radius: 14px; border: 1px solid var(--borde-sutil); }
-  .tab-btn { background: transparent !important; border-color: transparent !important; border-radius: 10px !important; }
-  .tab-btn.activo { background: linear-gradient(135deg, #0284c7, #0ea5e9) !important; color: #fff !important; }
-  .campo input, .campo select { background: rgba(4, 8, 18, 0.9) !important; border: 1px solid rgba(148, 163, 184, 0.25) !important; border-radius: 11px !important; }
+<link rel="preconnect" href="https://googleapis.com"><link rel="preconnect" href="https://gstatic.com" crossorigin><link href="https://googleapis.com" rel="stylesheet">
+<style id="private-wealth-config-theme">
+  * { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important; }
+  html, body { max-width: 100%; overflow-x: hidden; background: linear-gradient(180deg, #F8F5EE 0%, #EDE5D6 100%) !important; color: #0F172A !important; }
+  header { background: linear-gradient(135deg, #08162B 0%, #0B1F3A 60%, #102A4C 100%) !important; border-bottom: 2px solid #D4AF37 !important; box-shadow: 0 8px 24px rgba(11, 31, 58, 0.25) !important; }
+  .marca-logo-box { border: 2px solid #D4AF37 !important; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35) !important; background: #FFFFFF !important; }
+  .marca-emp { color: #E6C766 !important; letter-spacing: 0.08em !important; }
+  .marca-proy { color: #FFFFFF !important; letter-spacing: -0.01em !important; }
+  header .btn-top { background: rgba(255, 255, 255, 0.09) !important; border: 1px solid rgba(212, 175, 55, 0.45) !important; color: #F8FAFC !important; border-radius: 10px !important; transition: all 0.2s ease !important; }
+  header .btn-top:hover { background: rgba(212, 175, 55, 0.22) !important; border-color: #D4AF37 !important; transform: translateY(-1px); }
+  .btn-guardar { background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important; border: 1px solid #6EE7B7 !important; color: #FFFFFF !important; font-weight: 800 !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important; }
+  .btn-salir { background: linear-gradient(135deg, #9F1239 0%, #E11D48 100%) !important; border: 1px solid #FDA4AF !important; color: #FFFFFF !important; }
+  .barra-proy { background: #FFFFFF !important; border: 1.5px solid rgba(212, 175, 55, 0.6) !important; border-radius: 16px !important; box-shadow: 0 8px 24px rgba(11, 31, 58, 0.08) !important; }
+  .barra-proy span:first-child { color: #475569 !important; }
+  .barra-proy select { background: #F8FAFC !important; color: #0B1F3A !important; border: 1.5px solid #0B1F3A !important; border-radius: 9px !important; }
+  .barra-proy .btn-top[onclick*="crearNuevo"] { background: #F1F5F9 !important; color: #0B1F3A !important; border: 1px solid #CBD5E1 !important; }
+  .barra-proy .btn-top[onclick*="borrarProyecto"] { background: #FFF1F2 !important; color: #BE123C !important; border: 1px solid #FDA4AF !important; }
+  #estado-guardado { color: #047857 !important; background: #ECFDF5 !important; padding: 6px 12px; border-radius: 999px; border: 1px solid #A7F3D0; }
+  .tab-btn { background: #FFFFFF !important; color: #475569 !important; border: 1.5px solid #CBD5E1 !important; border-radius: 13px !important; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04) !important; transition: all 0.2s !important; }
+  .tab-btn.activo { background: linear-gradient(135deg, #0B1F3A 0%, #16335B 100%) !important; color: #FDE68A !important; border: 1.5px solid #D4AF37 !important; box-shadow: 0 8px 20px rgba(11, 31, 58, 0.22) !important; }
+  .card { background: #FFFFFF !important; border: 1px solid rgba(11, 31, 58, 0.12) !important; border-top: 3px solid #D4AF37 !important; border-radius: 18px !important; box-shadow: 0 12px 30px rgba(11, 31, 58, 0.07) !important; color: #1E293B !important; }
+  .card h3 { color: #0B1F3A !important; border-bottom: 1.5px solid #F1F5F9 !important; font-size: 1.04rem !important; letter-spacing: -0.01em !important; }
+  .card p, .card small { color: #475569 !important; }
+  .grid-2, .grid-3 { align-items: start !important; }
+  .campo { justify-content: flex-start !important; }
+  .campo label { color: #475569 !important; font-weight: 700 !important; letter-spacing: 0.04em !important; }
+  .campo input, .campo select, .campo textarea, input[type="text"], input[type="number"], input[type="password"], select, textarea { background: #F8FAFC !important; color: #0F172A !important; border: 1.5px solid #CBD5E1 !important; border-radius: 10px !important; }
+  .campo input:focus, .campo select:focus, input:focus, select:focus { background: #FFFFFF !important; border-color: #0B1F3A !important; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25) !important; }
+  .nota-ayuda { background: #F8FAFC !important; border: 1px solid #CBD5E1 !important; border-left: 4px solid #D4AF37 !important; color: #334155 !important; }
+  .preview-box { background: #F8FAFC !important; border: 1.5px dashed #94A3B8 !important; color: #0F172A !important; }
+  #menu-respaldos-cfg { background: #FFFFFF !important; border: 1.5px solid #D4AF37 !important; box-shadow: 0 16px 36px rgba(11, 31, 58, 0.22) !important; }
+  #menu-respaldos-cfg .btn-top { background: #F8FAFC !important; color: #0B1F3A !important; border: 1px solid #CBD5E1 !important; }
+  #menu-respaldos-cfg .btn-top:hover { background: #FEF9C3 !important; border-color: #D4AF37 !important; }
+  table { background: #FFFFFF !important; color: #0F172A !important; border-radius: 12px; overflow: hidden; }
+  th { background: #0B1F3A !important; color: #FDE68A !important; }
+  td { border-bottom: 1px solid #E2E8F0 !important; color: #0F172A !important; }
+  .modal-bg { background: rgba(8, 22, 43, 0.85) !important; }
+  .modal-box { background: #FFFFFF !important; border: 2px solid #D4AF37 !important; color: #0F172A !important; }
+  .modal-box > div:first-child { border-color: #D4AF37 !important; box-shadow: 0 10px 24px rgba(212, 175, 55, 0.28) !important; }
+  .modal-box h2 { color: #0B1F3A !important; }
+  .modal-box p { color: #475569 !important; }
+  #cfg-pin-input { background: #F8FAFC !important; color: #0B1F3A !important; border: 1.5px solid #CBD5E1 !important; }
   @media (max-width: 768px) {
-    header { padding: 10px 12px !important; gap: 8px !important; overflow: visible !important; }
-    .nav-btns { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
-    .nav-btns > a, .nav-btns > div, .nav-btns > .btn-salir { display: inline-flex !important; width: 100% !important; min-height: 36px !important; padding: 6px 8px !important; font-size: 0.74rem !important; justify-content: center !important; align-items: center !important; }
-    .nav-btns > div > button { width: 100% !important; min-height: 36px !important; padding: 6px 8px !important; font-size: 0.74rem !important; justify-content: center !important; }
-    .nav-btns .btn-guardar { position: fixed !important; left: 14px !important; right: 14px !important; bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; z-index: 9999 !important; width: auto !important; height: 48px !important; border-radius: 14px !important; justify-content: center !important; font-size: 0.92rem !important; box-shadow: 0 10px 28px rgba(5, 150, 105, 0.65) !important; }
+    header { flex-wrap: wrap !important; padding: 12px !important; }
+    header .marca { width: 100% !important; flex: none !important; }
+    .nav-btns { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: 100% !important; gap: 7px !important; }
+    .nav-btns > * { width: 100% !important; }
+    .nav-btns .btn-guardar { grid-column: 1 / -1 !important; }
+    .nav-btns > div > button { width: 100% !important; justify-content: center !important; }
+    .barra-proy > div, .barra-proy select { width: 100% !important; }
+    .tab-btn { min-width: 100% !important; }
   }
 </style>
-
 </head>
 <body>
   <div id="modal-login-cfg" class="modal-bg">
@@ -127,7 +147,7 @@
         <div class="marca-proy" style="font-size:1.08rem;">Panel de Configuración</div>
       </div>
     </div>
-    <div class="nav-btns">
+    <div class="nav-btns" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
       <button type="button" class="btn-top btn-guardar" onclick="guardarTodoSistema()">💾 Guardar y Sincronizar</button>
       <a class="btn-top" style="border-color:#22c55e;" href="catalogo.html" target="_blank">👥 Cliente</a>
       <a class="btn-top" style="border-color:#38bdf8;" href="catalogo-asesor.html" target="_blank">🧑‍💼 Asesor</a>
@@ -211,7 +231,7 @@
         <h3>🏢 Perfil Corporativo, Marca y Portada del Portafolio</h3>
         <p style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Sección única de identidad: lo que configures aquí actualiza automáticamente la portada del Cliente, Asesor, Gerencia y Proformas PDF.</p>
         <div id="preview-perfil-wl" style="display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#0f172a,#1e293b); border:1px solid rgba(56,189,248,0.35); border-radius:14px; padding:12px 16px; margin-bottom:14px;">
-          <img id="wl-logo-preview" src="logo-gerente.png" onerror="this.style.opacity='0.35'" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; background:#fff; flex-shrink:0;" />
+          <img id="wl-logo-preview" src="logo.png" onerror="this.style.opacity='0.35'" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; background:#fff; flex-shrink:0;" />
           <div style="min-width:0; flex:1;">
             <span id="wl-prev-slogan" style="display:inline-block; font-size:0.68rem; font-weight:800; color:#38bdf8; background:rgba(56,189,248,0.14); padding:2px 9px; border-radius:99px; margin-bottom:4px;">✨ Construye hoy tu mejor inversión.</span>
             <div id="wl-prev-nombre" style="font-size:1.05rem; font-weight:900; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tu Inmobiliaria</div>
@@ -268,26 +288,38 @@
         </div>
       </div>
       <div class="card">
-        <h3>Documentos Legales del Proyecto</h3>
-        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Carga los documentos legales oficiales del proyecto. Las reglas comerciales (Separación, Descuentos y Régimen de Interés) se gestionan desde el <strong>Panel del Gerente</strong>.</p>
+        <h3>Documentos Legales y Reglas Comerciales</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Define el precio base, plazo de financiamiento, régimen de intereses (o pago al contado) y enlaces de documentos legales.</p>
         <div class="grid-2">
           <div class="campo"><label>Partida Registral SUNARP</label><input type="text" id="cfg-doc-sunarp" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-sunarp')" /></div>
           <div class="campo"><label>Habilitacion Urbana</label><input type="text" id="cfg-doc-hab" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-hab')" /></div>
           <div class="campo"><label>Plano Perimetrico</label><input type="text" id="cfg-doc-plano" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-plano')" /></div>
           <div class="campo"><label>Contrato de Separacion</label><input type="text" id="cfg-doc-contrato" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-contrato')" /></div>
-        </div>
-        <div style="margin-top:14px;padding:10px 14px;background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.35);border-radius:11px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <span style="font-size:0.78rem;color:#e9d5ff;">💳 <strong>Separación, Descuentos (10%-50%) y Régimen de Interés</strong> ahora viven centralizados en Gerencia.</span>
-          <a href="gerente.html" target="_blank" class="btn-top" style="border-color:#c084fc;color:#f3e8ff;font-size:0.75rem;">📊 Abrir Panel Gerencia →</a>
-        </div>
-        <div style="display:none;" aria-hidden="true">
-          <input type="number" id="cfg-promo-sep" value="500" /><button type="button" id="chk-promo-sep"></button>
-          <input type="number" id="cfg-promo-desc" value="0" /><button type="button" id="chk-promo-desc"></button>
-          <input type="number" id="cfg-tiempo-fin" value="24" /><button type="button" id="chk-tiempo-fin"></button>
-          <select id="cfg-modo-interes"><option value="sin_interes">sin_interes</option><option value="mixto">mixto</option><option value="desde_mes_1">desde_mes_1</option><option value="solo_contado">solo_contado</option></select>
-          <div id="wrap-meses-sin-interes"><input type="number" id="cfg-meses-sin-interes" value="12" /></div>
-          <div id="wrap-tasa-tea"><span id="lbl-tasa-tea"></span><input type="number" id="cfg-tasa-tea" value="10" /></div>
-          <div id="wrap-aviso-contado"></div>
+          <div class="campo"><label>Monto Separacion Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-sep" value="500" /><button type="button" class="btn-chk-banco" id="chk-promo-sep" title="Activar o desactivar" onclick="toggleReglaCfg('promo-sep')">✓</button></div></div>
+          <div class="campo"><label>Bono Descuento Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-desc" value="5000" /><button type="button" class="btn-chk-banco" id="chk-promo-desc" title="Activar o desactivar" onclick="toggleReglaCfg('promo-desc')">✓</button></div></div>
+          <div class="campo"><label>Tiempo de Financiamiento (Meses)</label><div class="input-con-check"><input type="number" id="cfg-tiempo-fin" value="24" /><button type="button" class="btn-chk-banco" id="chk-tiempo-fin" title="Activar o desactivar" onclick="toggleReglaCfg('tiempo-fin')">✓</button></div></div>
+          <div class="campo">
+            <label>Régimen de Pago e Interés</label>
+            <select id="cfg-modo-interes" onchange="actualizarCamposInteresCfg()">
+              <option value="sin_interes">🟢 Sin Interés (0% en todas las cuotas)</option>
+              <option value="mixto">🟡 Sin Interés hasta 12 cuotas, luego con Interés (%)</option>
+              <option value="desde_mes_1">🟠 Con Interés (%) desde la Cuota 1</option>
+              <option value="solo_contado">💵 Solo Pago al Contado (Sin cuotas mensuales)</option>
+            </select>
+          </div>
+          <div class="campo" id="wrap-meses-sin-interes" style="display:none;">
+            <label>Cuotas Sin Interés (Meses)</label>
+            <input type="number" id="cfg-meses-sin-interes" value="12" min="1" max="120" oninput="actualizarCamposInteresCfg()" />
+          </div>
+          <div class="campo" id="wrap-tasa-tea" style="display:none;">
+            <label id="lbl-tasa-tea">Porcentaje de Interés (%) desde Mes 13</label>
+            <input type="number" id="cfg-tasa-tea" value="10" min="0" max="100" step="0.5" />
+          </div>
+          <div class="campo" id="wrap-aviso-contado" style="display:none; grid-column: 1 / -1;">
+            <div style="background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.5); color:#fde047; padding:10px 12px; border-radius:10px; font-size:0.78rem; font-weight:800;">
+              💵 MODO SOLO CONTADO ACTIVO: El cotizador del Asesor y el Portal del Cliente bloquearán las cuotas mensuales y mostrarán venta exclusiva al contado.
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -311,7 +343,7 @@
         <h3>👤 Marca Personal del Asesor (Vitrina y Portadas)</h3>
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Personaliza los datos comerciales del asesor titular para las vitrinas de venta y enlaces compartidos.</p>
         <div id="demo-marca-asesor-box" style="display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:12px 16px;margin-bottom:14px;">
-          <img id="demo-marca-asesor-img" src="logo-gerente.png" onerror="this.style.opacity='0.35'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;background:#fff;flex-shrink:0;" />
+          <img id="demo-marca-asesor-img" src="logo.png" onerror="this.style.opacity='0.35'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;background:#fff;flex-shrink:0;" />
           <div style="min-width:0;flex:1;">
             <span id="demo-marca-asesor-slogan" style="display:inline-block;font-size:0.68rem;font-weight:800;color:#38bdf8;background:rgba(56,189,248,0.14);padding:2px 9px;border-radius:99px;margin-bottom:4px;">✨ Construye hoy tu mejor inversión.</span>
             <div id="demo-marca-asesor-nom" style="font-size:1.05rem;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Asesor Titular</div>
@@ -387,7 +419,7 @@
           </div>
           <div class="cal-stage">
             <div id="cal-wrapper"><div id="cal-lienzo">
-              <img id="cal-img-fondo" src="proyectos/proyecto-principal/terreno.jpg" />
+              <img id="cal-img-fondo" src="terreno.jpg" />
               <div id="cal-img-svg"></div>
             </div></div>
           </div>
