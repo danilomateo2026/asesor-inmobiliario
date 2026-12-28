@@ -447,7 +447,6 @@ function renderizarInventario() {
       tdAcc.appendChild(btnDesbloq);
     }
     tr.appendChild(tdAcc);
-    const bWspL = document.createElement("button"); bWspL.type = "button"; bWspL.textContent = "📲 Ficha"; bWspL.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid #16a34a;background:#059669;color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;"; bWspL.onclick = () => { const u = location.origin + location.pathname.replace("gerente.html", "asesor.html?modo=cliente&proyecto=" + encodeURIComponent(proyectoActualId || "proyecto-principal")); const m = "🏡 *Lote " + item.lote + "* — *" + CFG.nombreProyecto + "*\n📐 Área: " + item.area + " | Medidas: " + item.medidas + "\n💰 Inversión: *" + precioStr + "*\n🗺️ Ver lote en plano: " + u; window.open("https://wa.me" + encodeURIComponent(m), "_blank"); }; tdAcc.appendChild(bWspL);
     tbody.appendChild(tr);
   });
   const elResF = document.getElementById("resumen-filtro-lotes");
