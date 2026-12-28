@@ -710,15 +710,24 @@ function abrirCotizadorParaLote(id) {
   const pctGer = Number(loteFinal.pctPromo || 0);
   const pListaNum = (pctGer > 0 && pBaseLote > 0) ? Math.round(pBaseLote * (1 + pctGer / 100)) : pBaseLote;
   document.getElementById("xl-precio-lista").innerText = formatSoles(pListaNum);
+  const esRolGerente = new URLSearchParams(window.location.search).get("rol") === "gerente";
   const elDescXl = document.getElementById("xl-descuento");
   if (elDescXl) {
     delete elDescXl.dataset.manual;
     const descAuto = (pctGer > 0 && pBaseLote > 0) ? (pListaNum - pBaseLote) : 0;
     elDescXl.value = descAuto;
+    elDescXl.readOnly = !esRolGerente;
+    elDescXl.style.opacity = esRolGerente ? "1" : "0.78";
+    elDescXl.title = esRolGerente ? "Editable por Gerencia" : "🔒 Controlado por Gerencia";
   }
   const sepCfg = Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500);
   const elSep = document.getElementById("xl-separacion");
-  if (elSep && (!elSep.dataset.editado || Number(elSep.value) <= 0)) elSep.value = sepCfg;
+  if (elSep) {
+    if (!esRolGerente || !elSep.dataset.editado || Number(elSep.value) <= 0) elSep.value = sepCfg;
+    elSep.readOnly = !esRolGerente;
+    elSep.style.opacity = esRolGerente ? "1" : "0.78";
+    elSep.title = esRolGerente ? "Editable por Gerencia" : "🔒 Monto fijado por Gerencia";
+  }
   const esContado = (CFG.modoInteres === "solo_contado" || CFG.soloContado === true);
   const elCuotas = document.getElementById("xl-cuotas");
   if (elCuotas) { if (esContado) { elCuotas.value = 1; elCuotas.disabled = true; } else { elCuotas.disabled = false; } }
