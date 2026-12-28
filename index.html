@@ -86,6 +86,12 @@
   </style>
 <link rel="preconnect" href="https://googleapis.com"><link rel="preconnect" href="https://gstatic.com" crossorigin><link href="https://googleapis.com" rel="stylesheet">
 <style id="private-wealth-config-theme">
+  .cal-stage { position: relative !important; overflow: hidden !important; background: #0f172a !important; }
+  #cal-stage-blur { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(26px) saturate(1.2) brightness(0.85); pointer-events: none; z-index: 0; }
+  #cal-wrapper { position: relative; z-index: 2 !important; }
+  #cal-img-fondo { z-index: 1 !important; }
+  #cal-img-svg { z-index: 5 !important; }
+
   html, body { overflow-x: clip !important; }
   header.cfg-exec-header { position: sticky !important; top: 0 !important; z-index: 1200 !important; }
 
@@ -489,10 +495,9 @@
               <label style="font-size:0.75rem; font-weight:800;">Escala: <input type="number" id="cal-num-s" step="0.01" style="width:76px; padding:6px; border-radius:6px; background:#1e293b; color:#fff; border:1px solid #38bdf8;" oninput="actualizarTransformCal()" /></label>
             </div>
           </div>
-          <div class="cal-stage">
+          <div class="cal-stage"><img id="cal-stage-blur" alt="" />
             <div id="cal-wrapper"><div id="cal-lienzo">
-              <img id="cal-img-fondo-blur" src="terreno.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);filter:blur(24px) saturate(1.15) brightness(0.92);pointer-events:none;z-index:0;" /><script>(function(){const f=document.getElementById("cal-img-fondo"),b=document.getElementById("cal-img-fondo-blur");if(f&&b){const s=()=>{if(f.src)b.src=f.src;};s();new MutationObserver(s).observe(f,{attributes:true,attributeFilter:["src"]});}})();</script>
-              <img id="cal-img-fondo" src="terreno.jpg" style="z-index:1;" />
+              <img id="cal-img-fondo" src="terreno.jpg" />
               <div id="cal-img-svg"></div>
             </div></div>
           </div>
@@ -616,5 +621,6 @@
     </div>
   </div>
   <script>document.write('<script src="configurar.js?v=373' + Date.now() + '"><\/script>');</script>
+<script>setInterval(()=>{const f=document.getElementById("cal-img-fondo"),b=document.getElementById("cal-stage-blur");if(f&&b&&f.src&&b.src!==f.src)b.src=f.src;},400);</script>
 </body>
 </html>

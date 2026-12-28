@@ -314,12 +314,11 @@
   <span id="badge-3" style="display:none;align-items:center;gap:5px;background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.4);color:#fef08a;padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:800;"></span>
 </div>
 
-  <main id="visor">
+  <main id="visor"><img id="visor-bg-blur" alt="" style="position:fixed;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(28px) saturate(1.2) brightness(0.85);pointer-events:none;z-index:0;" />
     <div id="panzoom-area">
       <div id="lienzo-rigido">
-        <img id="img-terreno-blur" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15);filter:blur(24px) saturate(1.15) brightness(0.92);pointer-events:none;z-index:0;" /><script>(function(){const pc=document.getElementById("img-terreno-pc"),mv=document.getElementById("img-terreno-movil"),b=document.getElementById("img-terreno-blur");if(pc&&mv&&b){const s=()=>{const m=window.innerWidth<=860;const act=(m&&mv.getAttribute("src"))?mv:pc;if(act&&act.getAttribute("src"))b.src=act.getAttribute("src");};s();window.addEventListener("resize",s);new MutationObserver(s).observe(pc,{attributes:true,attributeFilter:["src"]});new MutationObserver(s).observe(mv,{attributes:true,attributeFilter:["src"]});}})();</script>
-        <img id="img-terreno-pc" src="" alt="PC" style="z-index:1;">
-        <img id="img-terreno-movil" src="" alt="Movil" style="z-index:1;">
+        <img id="img-terreno-pc" src="" alt="PC">
+        <img id="img-terreno-movil" src="" alt="Movil">
         <div id="caja-mapa"></div>
       </div>
     </div>
@@ -503,5 +502,6 @@
   document.addEventListener("touchcancel", limpiar, { passive: true });
 })();
 </script>
+<script>setInterval(()=>{const pc=document.getElementById("img-terreno-pc"),mv=document.getElementById("img-terreno-movil"),b=document.getElementById("visor-bg-blur");if(b){const s=(window.innerWidth<=860&&mv&&mv.getAttribute("src"))?mv.src:(pc?pc.src:"");if(s&&b.src!==s)b.src=s;}},400);</script>
 </body>
 </html>
