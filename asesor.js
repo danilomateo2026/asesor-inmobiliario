@@ -280,6 +280,7 @@ async function hidratarEstudioPlanoAsesor(pidAs) {
             area: p.area || "Consultar",
             medidas: p.medidas || "Consultar",
             precioNum: pNum,
+            pctPromo: Number(p.pctPromo || 0),
             precio: pNum > 0 ? ("S/ " + pNum.toLocaleString("es-PE")) : "Consultar",
             estado: String(p.estado || "DISPONIBLE").toUpperCase()
           };
@@ -334,6 +335,7 @@ function sincronizarListaLotes(lista) {
       lote: String(it.lote || it.id),
       area: it.area || "-",
       precioNum: precioNum,
+      pctPromo: Number(it.pctPromo || 0),
       precioTexto: precioNum > 0 ? "S/ " + precioNum.toLocaleString("es-PE") : "Disponible",
       estado: est,
       medidas: it.medidas || "Consultar"

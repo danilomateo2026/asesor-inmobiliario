@@ -131,6 +131,7 @@ async function cargarInventarioGerencia(forzarRed) {
     inventarioGer[it.id] = {
       id: it.id, manzana: it.manzana || "A", lote: it.lote || it.id, area: it.area || "-",
       precioNum: Number(it.precio) || 0,
+      pctPromo: Number(it.pctPromo || (inventarioGer[it.id] && inventarioGer[it.id].pctPromo) || 0),
       estado: est, bloqueoLocal: bloqueoLocal,
       medidas: it.medidas || "Consultar"
     };
@@ -218,6 +219,7 @@ function aplicarInventarioNubeGer(nube) {
       lote: it.lote || (inventarioGer[it.id] && inventarioGer[it.id].lote) || it.id,
       area: it.area || (inventarioGer[it.id] && inventarioGer[it.id].area) || "-",
       precioNum: Number(it.precio) || 0,
+      pctPromo: Number(it.pctPromo || (inventarioGer[it.id] && inventarioGer[it.id].pctPromo) || 0),
       estado: est,
       bloqueoLocal: est === "SEPARADO",
       medidas: it.medidas || (inventarioGer[it.id] && inventarioGer[it.id].medidas) || "Consultar"
