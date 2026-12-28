@@ -66,21 +66,33 @@
     .banner-inner h3 { font-size: 1.15rem; font-weight: 900; color: #fff; margin-bottom: 4px; }
     .banner-inner p { font-size: 0.85rem; color: #94a3b8; }
     @media (max-width: 640px) {
-      header { padding: 10px 14px; flex-wrap: nowrap; gap: 8px; }
+      header { padding: 10px 12px; flex-wrap: nowrap; gap: 8px; }
       .perfil { gap: 9px; min-width: 0; flex: 1; }
+      .perfil > div:last-child { min-width: 0; flex: 1; }
       .perfil-foto { width: 42px; height: 42px; border-radius: 11px; }
-      .perfil-tit { font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .perfil-sub { font-size: 0.62rem; letter-spacing: 0.04em; line-height: 1.15; }
+      .perfil-tit { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .perfil-sub { font-size: 0.61rem; letter-spacing: 0.03em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .hdr-acciones { flex-shrink: 0; }
-      .btn-portal { padding: 7px 10px; font-size: 0.72rem; border-radius: 9px; white-space: nowrap; }
-      .hero { padding: 18px 14px 10px; }
+      .btn-portal { padding: 8px 10px; font-size: 0.71rem; border-radius: 9px; white-space: nowrap; }
+      .hero { padding: 16px 14px 8px; }
       .pill-top { font-size: 0.66rem; padding: 5px 11px; margin-bottom: 10px; }
-      .hero h1 { font-size: 1.48rem; line-height: 1.18; margin-bottom: 8px; }
+      .hero h1 { font-size: 1.44rem; line-height: 1.18; margin-bottom: 8px; }
       .hero p { font-size: 0.84rem; margin-bottom: 14px; line-height: 1.42; }
-      .stats-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+      .stats-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
       .stat-pill { flex-direction: column; justify-content: center; text-align: center; padding: 8px 4px; gap: 3px; border-radius: 11px; }
       .stat-num { font-size: 1.05rem; }
       .stat-lbl { font-size: 0.64rem; text-align: center; line-height: 1.15; }
+      .filtros-cat { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 4px 14px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .filtros-cat::-webkit-scrollbar { display: none; }
+      .chip-cat { flex-shrink: 0; padding: 8px 14px; font-size: 0.78rem; }
+      .grid-proyectos { grid-template-columns: 1fr; margin-top: 10px; padding: 0 14px; gap: 16px; }
+      .card-portada { height: 185px; }
+      .card-tit { font-size: 1.12rem; }
+      .card-body { padding: 14px 15px 16px; gap: 12px; }
+      .card-btns { grid-template-columns: 1fr; gap: 8px; }
+      .banner-cierre { margin-top: 24px; padding: 0 14px; }
+      .banner-inner { padding: 18px 16px; gap: 14px; }
+      .banner-cierre .btn-wsp-card { width: 100%; justify-content: center; }
     }
     @media (max-width: 480px) {
       header { padding: 10px 12px; }
@@ -95,7 +107,6 @@
       #modal-login-cat-asesor > div { max-height: 92vh; overflow-y: auto; padding: 20px 16px; }
     }
   </style>
-  <script src="MARCA_ASESOR.js?v=1"></script>
 </head>
 <body>
   <div class="bg-glow"></div>
@@ -125,16 +136,16 @@
       <p id="sub-mod-cat-ase" style="font-size:0.83rem;color:#94a3b8;margin-bottom:14px;text-align:center;">Ingresa tus datos y tu PIN inicial (2026) o tu PIN personal.</p>
       <div id="box-step1-cat-ase" style="text-align:left;">
         <label style="display:block;font-size:0.72rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;margin-bottom:4px;">1. Nombre y Apellido del Asesor</label>
-        <input type="text" id="cat-ase-nom" name="ase_nom_nuevo" autocomplete="off" placeholder="Ej: Carlos Mendoza" style="width:100%;padding:11px;margin-bottom:11px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.9rem;font-weight:700;" />
+        <input type="text" id="cat-ase-nom" name="ase_nom_nuevo" autocomplete="off" placeholder="Ej: Carlos Mendoza" style="width:100%;padding:11px;margin-bottom:11px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:16px;font-weight:700;" />
         <label style="display:block;font-size:0.72rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;margin-bottom:4px;">2. Tu Celular WhatsApp (9 dígitos)</label>
-        <input type="tel" id="cat-ase-tel" name="ase_tel_nuevo" autocomplete="off" maxlength="9" inputmode="numeric" placeholder="Ej: 987654321" style="width:100%;padding:11px;margin-bottom:11px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.9rem;font-weight:700;" />
+        <input type="tel" id="cat-ase-tel" name="ase_tel_nuevo" autocomplete="off" maxlength="9" inputmode="numeric" placeholder="Ej: 987654321" style="width:100%;padding:11px;margin-bottom:11px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:16px;font-weight:700;" />
         <label style="display:block;font-size:0.72rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;margin-bottom:4px;">3. PIN de Acceso</label>
-        <input type="password" id="cat-ase-pin" name="ase_pin_nuevo" autocomplete="new-password" maxlength="8" inputmode="numeric" placeholder="Ej: 2026 (1ra vez) o tu PIN personal" onkeydown="if(event.key==='Enter')validarLoginCatAsesor()" style="width:100%;padding:11px;margin-bottom:14px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.9rem;text-align:center;font-weight:700;" />
+        <input type="password" id="cat-ase-pin" name="ase_pin_nuevo" autocomplete="new-password" maxlength="8" inputmode="numeric" placeholder="Ej: 2026 (1ra vez) o tu PIN personal" onkeydown="if(event.key==='Enter')validarLoginCatAsesor()" style="width:100%;padding:11px;margin-bottom:14px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:16px;text-align:center;font-weight:700;" />
         <button type="button" onclick="validarLoginCatAsesor()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0369a1,#0284c7,#38bdf8);color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;">Ingresar al Catálogo</button>
       </div>
       <div id="box-step2-cat-ase" style="display:none;">
-        <input type="password" id="cat-ase-newpin1" maxlength="8" placeholder="Nuevo PIN Personal (4-8 dígitos)" style="width:100%;padding:11px;margin-bottom:10px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.95rem;text-align:center;font-weight:700;" />
-        <input type="password" id="cat-ase-newpin2" maxlength="8" placeholder="Confirma tu Nuevo PIN" style="width:100%;padding:11px;margin-bottom:14px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:0.95rem;text-align:center;font-weight:700;" />
+        <input type="password" id="cat-ase-newpin1" maxlength="8" placeholder="Nuevo PIN Personal (4-8 dígitos)" style="width:100%;padding:11px;margin-bottom:10px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:16px;text-align:center;font-weight:700;" />
+        <input type="password" id="cat-ase-newpin2" maxlength="8" placeholder="Confirma tu Nuevo PIN" style="width:100%;padding:11px;margin-bottom:14px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:16px;text-align:center;font-weight:700;" />
         <button type="button" onclick="guardarNuevoPinCatAsesor()" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;">Guardar PIN y Continuar</button>
       </div>
     </div>
@@ -226,7 +237,7 @@
         <h3>¿Buscas un metraje especial o financiamiento directo?</h3>
         <p>Agenda una visita guiada al proyecto o solicita tu proforma personalizada sin compromiso.</p>
       </div>
-      <a id="btn-wsp-general" class="btn-wsp-card" href="#" style="padding:13px 20px; font-size:0.9rem;">💬 Hablar con un Asesor Ahora</a>
+      <a id="btn-wsp-general" class="btn-wsp-card" href="#" style="padding:13px 20px; font-size:16px;">💬 Hablar con un Asesor Ahora</a>
     </div>
   </section>
   <script>

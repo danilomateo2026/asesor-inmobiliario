@@ -1001,23 +1001,6 @@ async function guardarMarcaBlanca() {
 }
 
 
-// === SINCRONIZACION REAL FIREBASE + PIN MAESTRO + REGIMEN ===
-function syncRegimenGerencia() {
-  const badge = document.getElementById("ger-regimen-comercial");
-  if (!badge || !CFG) return;
-  const pidReg = resolverIdProyectoEquipo(typeof proyectoActualId !== "undefined" ? proyectoActualId : "");
-  const cfgProy = Object.assign({}, CFG, (typeof CATALOGO_PROYECTOS !== "undefined" && CATALOGO_PROYECTOS[pidReg]) || {}, leerJSONStorage("arcocasas_config_" + pidReg, {}));
-  const estC = Object.assign({}, (CFG && CFG.estilos) || {}, cfgProy.estilos || {});
-  const modoI = cfgProy.modoInteres || estC.modoInteres || "";
-  const esCont = (modoI === "solo_contado" || cfgProy.soloContado === true || estC.soloContado === true || Number(CFG.tiempoFinanciamiento) === 0);
-  const tea = parseFloat(cfgProy.tasaTea ?? estC.tasaTea) || 0;
-  const mSin = parseInt(cfgProy.mesesSinInteres ?? estC.mesesSinInteres, 10) || 0;
-  if (esCont) badge.textContent = "💵 Régimen: Solo Pago al Contado";
-  else if (cfgProy.modoInteres === "mixto" || (tea > 0 && mSin > 0)) badge.textContent = `🟡 Sin interés ${mSin || 12} cuotas · +${tea}% desde cuota ${(mSin || 12) + 1}`;
-  else if (cfgProy.modoInteres === "desde_mes_1" || tea > 0) badge.textContent = `🟠 Con ${tea}% interés desde cuota 1`;
-  else badge.textContent = `🟢 Régimen: Sin Interés (0%) · Hasta ${CFG.tiempoFinanciamiento || 24} meses`;
-}
-
 async function sincronizarProyectosRealesGerencia() {
   const sel = document.getElementById("select-proyecto");
   if (!sel) return;
@@ -1083,7 +1066,6 @@ async function sincronizarProyectosRealesGerencia() {
   if (mpG.nombreAsesor) {
     const elP = document.getElementById("hdr-proyecto"); if (elP) elP.innerText = mpG.nombreAsesor;
   }
-  syncRegimenGerencia();
   if (Array.isArray(CFG.inventarioLotes) && CFG.inventarioLotes.length) { inventarioGer = {}; aplicarInventarioNubeGer(CFG.inventarioLotes); }
   if (sessionStorage.getItem("arcocasas_gerente_ok") === "1" && typeof cargarTodoGerencia === "function") {
     cargarTodoGerencia();
@@ -1126,8 +1108,7 @@ window.addEventListener("DOMContentLoaded", () => {
       proyectoActualId = sel.value;
       inventarioGer = {};
       CFG = CATALOGO_PROYECTOS[proyectoActualId] || BASE_CFG;
-      syncRegimenGerencia();
-      await sincronizarProyectosRealesGerencia();
+          await sincronizarProyectosRealesGerencia();
       if (typeof cargarTodoGerencia === "function") cargarTodoGerencia();
     });
   }
