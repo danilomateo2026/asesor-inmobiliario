@@ -480,7 +480,7 @@
       const textoUrgencia = agotado ? ("🏆 ¡100% " + tipo.toUpperCase() + "S VENDIDOS!") : ("🔥 " + disp.length + " " + (disp.length === 1 ? tipoLower + " disponible" : tipoLower + "s disponibles"));
       const estiloUrgencia = agotado ? ' style="background:linear-gradient(135deg,#be123c,#e11d48);color:#fff;border-color:#fda4af;"' : '';
       const textoAvance = agotado ? ("100% vendido (" + lotes.length + " de " + lotes.length + ")") : (pctReal + "% vendido (" + colocados + " de " + lotes.length + ")");
-      const _gal0 = (Array.isArray(cfg.galeriaFotos) && cfg.galeriaFotos[0]) ? cfg.galeriaFotos[0] : ""; const _locBg = localStorage.getItem("arcocasas_fondo_pc_" + item.id) || localStorage.getItem("arcocasas_fondo_movil_" + item.id) || ""; const _cand = [cfg.imagenTerreno, _gal0, _locBg, cfg.fondoPc, cfg.fondoMovil, (cfg.estilos && cfg.estilos.archivoTerrenoPc)].find(v => v && (String(v).startsWith("data:image") || String(v).startsWith("http"))); const imgRaw = _cand || "terreno.jpg";
+      const _gal0 = (Array.isArray(cfg.galeriaFotos) && cfg.galeriaFotos[0]) ? cfg.galeriaFotos[0] : ""; const _locBg = localStorage.getItem("arcocasas_fondo_pc_" + item.id) || localStorage.getItem("arcocasas_fondo_movil_" + item.id) || ""; const _cand = [_gal0, cfg.imagenTerreno, _locBg, cfg.fondoPc, cfg.fondoMovil, (cfg.estilos && cfg.estilos.archivoTerrenoPc)].find(v => v && (String(v).startsWith("data:image") || String(v).startsWith("http"))); const imgRaw = _cand || "terreno.jpg";
       const imgSrc = (imgRaw && (imgRaw.startsWith("data:") || imgRaw.startsWith("http"))) ? imgRaw : (imgRaw ? (ruta + imgRaw) : "logo-gerente.png");
       return {
         dispCount: disp.length,
