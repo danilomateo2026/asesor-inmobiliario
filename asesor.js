@@ -2210,9 +2210,21 @@ function renderizarGarantiasHeader() { const box = document.getElementById("hdr-
         if (bCont) {
           if (estadoLoteActivo === "DISPONIBLE" && esSoloContado) {
             if (_pReal > 0) {
-              const pFinalC = Math.max(0, _pReal - bono);
-              const pTachado = Math.round(pFinalC * 1.20);
-              setTxt("contado-precio-tachado", "S/ " + pTachado.toLocaleString("es-PE")); setTxt("contado-ahorro-tag", "Ahorras S/ " + Math.max(0, pTachado - pFinalC).toLocaleString("es-PE"));
+              const pctGerC = Number(d.pctPromo || (inventarioLotes[id] && inventarioLotes[id].pctPromo) || 0);
+              const pFinalC = _pReal;
+              const pTachado = pctGerC > 0 ? Math.round(pFinalC * (1 + pctGerC / 100)) : pFinalC;
+              const badgeAhorra = Array.from(bCont.querySelectorAll("span,div")).find(el => el.children.length === 0 && /AHORRA/i.test(el.textContent));
+              if (badgeAhorra) { badgeAhorra.textContent = pctGerC > 0 ? ("AHORRA " + pctGerC + "%") : "PRECIO DIRECTO"; }
+              const elTach = document.getElementById("contado-precio-tachado");
+              if (elTach) {
+                elTach.textContent = "S/ " + pTachado.toLocaleString("es-PE");
+                elTach.style.textDecoration = pctGerC > 0 ? "line-through" : "none";
+              }
+              const elAhorroTag = document.getElementById("contado-ahorro-tag");
+              if (elAhorroTag) {
+                elAhorroTag.style.display = pctGerC > 0 ? "inline-block" : "none";
+                elAhorroTag.textContent = "Ahorras S/ " + Math.max(0, pTachado - pFinalC).toLocaleString("es-PE");
+              }
               setTxt("contado-precio-final", "Hoy al contado: S/ " + pFinalC.toLocaleString("es-PE"));
             } else {
               setTxt("contado-precio-tachado", "Precio lista: Consultar");
