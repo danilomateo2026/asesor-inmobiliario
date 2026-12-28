@@ -101,7 +101,13 @@
     .lote.disp:hover, .lote.disp.seleccionado { fill-opacity: 0.78 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
     .lote.sep:hover, .lote.sep.seleccionado   { fill-opacity: 0.80 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
     .lote.vend:hover, .lote.vend.seleccionado { fill-opacity: 0.78 !important; stroke: #ffffff !important; stroke-width: 5px !important; paint-order: stroke fill !important; filter: brightness(1.18) drop-shadow(0 0 4px #ffffff) !important; }
-  </style>
+  @keyframes pulsoRadarCatalogo {
+  0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.72), 0 0 10px rgba(56, 189, 248, 0.35); }
+  70% { box-shadow: 0 0 0 9px rgba(212, 175, 55, 0), 0 0 14px rgba(56, 189, 248, 0.15); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0), 0 0 0 rgba(56, 189, 248, 0); }
+}
+.btn-catalogo-radar { animation: pulsoRadarCatalogo 2.2s infinite ease-out !important; border-color: #D4AF37 !important; color: #FDE68A !important; }
+</style>
   <script src="MARCA_ASESOR.js?v=221"></script>
   <script>
     (function() {
@@ -277,7 +283,7 @@
       <span class="badge-estado" id="badge-comision-asesor" title="Clic para ver detalle" style="cursor:pointer;border-color:rgba(74,222,128,0.45);background:rgba(22,163,74,0.16);color:#86efac;">💰 Comisión: <strong id="cnt-comision">S/ 0.00</strong></span>
     </div>
     <div class="acciones-header">
-      <a class="btn-nav" href="catalogo-asesor.html" style="background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:#7dd3fc; text-decoration:none;">← Catálogo</a>
+      <a class="btn-nav btn-catalogo-radar" href="catalogo-asesor.html" style="background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:#7dd3fc; text-decoration:none;">← Catálogo</a>
       <button type="button" class="btn-nav" id="btn-mi-enlace">🔗 Mi Enlace</button>
       <a class="btn-nav btn-nav-cliente" id="btn-vista-cliente" href="index.html" target="_self">👁️ Vista Cliente</a>
       <button type="button" class="btn-nav btn-nav-salir" onclick="localStorage.removeItem('arcocasas_sesion_asesor'); location.reload();">Salir</button>
