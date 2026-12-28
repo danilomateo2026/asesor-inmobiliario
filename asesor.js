@@ -272,15 +272,16 @@ async function hidratarEstudioPlanoAsesor(pidAs) {
         window._lotesEstudioPlano = ep.poligonos;
         ep.poligonos.forEach((p, idxP) => {
           const pid = p.id || ("LOTE-" + (p.manzana || "A") + "-" + (p.lote || (idxP + 1)));
-          const pNum = Number(p.precio) || 0;
+          const prevL = inventarioLotes[pid] || {};
+          const pNum = Number(prevL.precioNum || p.precio) || 0;
           inventarioLotes[pid] = {
             id: pid,
-            manzana: p.manzana || "A",
-            lote: String(p.lote || (idxP + 1)),
-            area: p.area || "Consultar",
-            medidas: p.medidas || "Consultar",
+            manzana: prevL.manzana || p.manzana || "A",
+            lote: String(prevL.lote || p.lote || (idxP + 1)),
+            area: prevL.area || p.area || "Consultar",
+            medidas: prevL.medidas || p.medidas || "Consultar",
             precioNum: pNum,
-            pctPromo: Number(p.pctPromo || 0),
+            pctPromo: Number(prevL.pctPromo || p.pctPromo || 0),
             precio: pNum > 0 ? ("S/ " + pNum.toLocaleString("es-PE")) : "Consultar",
             estado: String(p.estado || "DISPONIBLE").toUpperCase()
           };

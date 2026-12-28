@@ -29,7 +29,7 @@
     #panzoom-area { cursor: grab; touch-action: none; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     #lienzo-rigido { position: relative; width: 1376px; height: 768px; flex-shrink: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.85); }
     #img-terreno-pc { width: 100%; height: 100%; object-fit: cover; display: block; }
-    #img-terreno-movil { width: 100%; height: 100%; object-fit: cover; display: none; }
+    #img-terreno-movil { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; }
     #caja-mapa { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 1376px; height: 768px; transform-origin: center center; transform: translate(0px, 0px) rotate(0deg) scale(1); }
     #caja-mapa svg { width: 100%; height: 100%; max-width: none; max-height: none; overflow: visible; }
     #Capa_Fondo path, #Capa_Fondo line, #Capa_Fondo rect, #Capa_Fondo polyline, #Capa_Fondo polygon { stroke: #ffffff; stroke-width: 2.5px; opacity: 0.92; }
@@ -162,10 +162,12 @@
   .btn-primario { background: linear-gradient(135deg, #0284c7, #0ea5e9) !important; border-radius: 13px !important; box-shadow: 0 8px 22px rgba(14, 165, 233, 0.4) !important; font-weight: 800 !important; }
 </style>
 <style id="fix-touch-hover-lotes">
+  @media (hover: hover) and (pointer: fine) {
+    .lote.disp:hover:not(.seleccionado) { fill-opacity: 0.72 !important; stroke: #fef08a !important; stroke-width: 3.5px !important; filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.85)) brightness(1.18) !important; }
+  }
   @media (hover: none), (pointer: coarse) {
-    .lote.disp:hover:not(.seleccionado), .lote.disp:active:not(.seleccionado) { fill-opacity: 0.68 !important; stroke: #fef08a !important; stroke-width: 3.5px !important; filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.85)) brightness(1.18) !important; }
-    .lote.sep:hover:not(.seleccionado)  { fill-opacity: 0.48 !important; stroke: var(--col-sep, #facc15) !important; stroke-width: 2.5px !important; filter: none !important; }
-    .lote.vend:hover:not(.seleccionado) { fill-opacity: 0.44 !important; stroke: var(--col-vend, #fb7185) !important; stroke-width: 2.5px !important; filter: none !important; }
+    .lote:hover:not(.seleccionado) { filter: none !important; }
+    .lote.disp:active:not(.seleccionado) { fill-opacity: 0.72 !important; stroke: #fef08a !important; stroke-width: 3.5px !important; filter: drop-shadow(0 0 10px rgba(74, 222, 128, 0.85)) brightness(1.18) !important; }
   }
 </style>
 
@@ -256,6 +258,7 @@
     #panel-excel .celda-val { width: 56% !important; font-size: 0.8rem !important; }
     #panel-excel .input-excel, #panel-excel .select-excel { width: 100% !important; max-width: 100% !important; font-size: 14px !important; box-sizing: border-box !important; }
   }
+.lote.disp.hover-tactil:not(.seleccionado) { fill-opacity: 0.75 !important; stroke: #fef08a !important; stroke-width: 3.5px !important; filter: drop-shadow(0 0 12px rgba(74, 222, 128, 0.9)) brightness(1.22) !important; }
 </style>
 </head>
 <body>
@@ -457,5 +460,22 @@
     <div id="gal-miniaturas" style="display:flex;gap:8px;overflow-x:auto;padding-top:10px;"></div>
   </div>
 </div>
+<script id="touch-brillo-lotes">
+(function(){
+  let ultimoHover = null;
+  const limpiar = () => { if (ultimoHover) { ultimoHover.classList.remove("hover-tactil"); ultimoHover = null; } };
+  const marcar = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    const poly = el && el.closest ? el.closest(".lote.disp") : null;
+    if (poly === ultimoHover) return;
+    limpiar();
+    if (poly && !poly.classList.contains("seleccionado")) { poly.classList.add("hover-tactil"); ultimoHover = poly; }
+  };
+  document.addEventListener("touchmove", e => { if (e.touches && e.touches[0]) marcar(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  document.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") marcar(e.clientX, e.clientY); }, { passive: true });
+  document.addEventListener("touchend", limpiar, { passive: true });
+  document.addEventListener("touchcancel", limpiar, { passive: true });
+})();
+</script>
 </body>
 </html>
