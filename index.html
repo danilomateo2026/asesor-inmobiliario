@@ -299,14 +299,14 @@
         </div>
       </div>
       <div class="card">
-        <h3>Documentos Legales y Reglas Comerciales</h3>
-        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Define el precio base, plazo de financiamiento, régimen de intereses (o pago al contado) y enlaces de documentos legales.</p>
+        <h3>Documentos Legales del Proyecto</h3>
+        <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Sube o pega los enlaces oficiales de respaldo legal del proyecto (las promociones, cuotas y régimen de pago se administran exclusivamente desde el Panel de Gerencia).</p>
         <div class="grid-2">
           <div class="campo"><label>Partida Registral SUNARP</label><input type="text" id="cfg-doc-sunarp" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-sunarp')" /></div>
           <div class="campo"><label>Habilitacion Urbana</label><input type="text" id="cfg-doc-hab" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-hab')" /></div>
           <div class="campo"><label>Plano Perimetrico</label><input type="text" id="cfg-doc-plano" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-plano')" /></div>
           <div class="campo"><label>Contrato de Separacion</label><input type="text" id="cfg-doc-contrato" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-contrato')" /></div>
-          <div class="campo"><label>Monto Separacion Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-sep" value="500" /><button type="button" class="btn-chk-banco" id="chk-promo-sep" title="Activar o desactivar" onclick="toggleReglaCfg('promo-sep')">✓</button></div></div>
+          <div id=\"cfg-reglas-comerciales-legacy\" style=\"display:none !important;\"><div class="campo"><label>Monto Separacion Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-sep" value="500" /><button type="button" class="btn-chk-banco" id="chk-promo-sep" title="Activar o desactivar" onclick="toggleReglaCfg('promo-sep')">✓</button></div></div>
           <div class="campo"><label>Bono Descuento Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-desc" value="5000" /><button type="button" class="btn-chk-banco" id="chk-promo-desc" title="Activar o desactivar" onclick="toggleReglaCfg('promo-desc')">✓</button></div></div>
           <div class="campo"><label>Tiempo de Financiamiento (Meses)</label><div class="input-con-check"><input type="number" id="cfg-tiempo-fin" value="24" /><button type="button" class="btn-chk-banco" id="chk-tiempo-fin" title="Activar o desactivar" onclick="toggleReglaCfg('tiempo-fin')">✓</button></div></div>
           <div class="campo">
