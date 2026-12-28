@@ -100,19 +100,21 @@
 
 <link rel="preconnect" href="https://googleapis.com"><link rel="preconnect" href="https://gstatic.com" crossorigin><link href="https://googleapis.com" rel="stylesheet">
 <style id="private-wealth-config-theme">
+  @media (max-width: 768px) {
+    header { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 12px !important; }
+    header .marca { flex: 1 1 68% !important; min-width: 0 !important; }
+    .marca-logo-box { width: 44px !important; height: 44px !important; }
+    .nav-btns { display: flex !important; flex-wrap: wrap !important; width: 100% !important; gap: 8px !important; }
+    .nav-btns .btn-guardar { order: 1 !important; flex: 1 1 100% !important; width: 100% !important; justify-content: center !important; padding: 11px !important; }
+    .nav-accesos-4 { order: 2 !important; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; }
+    .nav-accesos-4 > a, .nav-accesos-4 > div > button { width: 100% !important; padding: 8px 4px !important; font-size: 0.72rem !important; justify-content: center !important; }
+    .nav-btns .btn-salir { order: 3 !important; flex: 1 1 100% !important; width: 100% !important; justify-content: center !important; padding: 9px !important; }
+  }
+
   .nav-accesos-4 { display: flex; align-items: center; gap: 8px; }
   @media (max-width: 768px) { .nav-accesos-4 { grid-column: 1 / -1 !important; grid-row: 3 / 4 !important; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; } .nav-accesos-4 > a, .nav-accesos-4 > div > button { width: 100% !important; padding: 8px 4px !important; font-size: 0.72rem !important; justify-content: center !important; white-space: nowrap !important; } }
 
-  @media (max-width: 768px) {
-    header { display: grid !important; grid-template-columns: 1fr auto !important; align-items: center !important; gap: 10px !important; padding: 12px !important; }
-    header .marca { grid-column: 1 / 2 !important; width: auto !important; }
-    .marca-logo-box { width: 44px !important; height: 44px !important; }
-    .nav-btns { display: contents !important; }
-    .nav-btns .btn-salir { grid-column: 2 / 3 !important; grid-row: 1 / 2 !important; width: auto !important; padding: 8px 12px !important; font-size: 0.76rem !important; }
-    .nav-btns .btn-guardar { grid-column: 1 / -1 !important; grid-row: 2 / 3 !important; width: 100% !important; padding: 11px !important; font-size: 0.88rem !important; }
-    .nav-btns > a, .nav-btns > div { grid-row: 3 / 4 !important; }
-    header::after { display: none !important; }
-  }
+  
 
   @media (min-width: 769px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; } .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; } }
 
