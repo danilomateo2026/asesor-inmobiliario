@@ -287,7 +287,7 @@
       const textoAvance = agotado
         ? ("100% vendido (" + lotes.length + " de " + lotes.length + ")")
         : (pctVendido + "% vendido (" + colocados + " de " + lotes.length + ")");
-      const _gRaw = (Array.isArray(cfg.galeriaFotos) && cfg.galeriaFotos[0]) ? cfg.galeriaFotos[0] : ""; const _gal0 = (typeof _gRaw === "object" && _gRaw) ? (_gRaw.url || _gRaw.src || _gRaw.data || _gRaw.imagen || "") : _gRaw; const _locBg = localStorage.getItem("arcocasas_fondo_pc_" + item.id) || localStorage.getItem("arcocasas_fondo_movil_" + item.id) || ""; const _cand = [_gal0, cfg.imagenTerreno, _locBg, cfg.fondoPc, cfg.fondoMovil, (cfg.estilos && cfg.estilos.archivoTerrenoPc)].find(v => v && (String(v).startsWith("data:image") || String(v).startsWith("http"))); const imgRaw = _cand || "terreno.jpg";
+      const _gArr = Array.isArray(cfg.galeriaFotos) ? cfg.galeriaFotos : (cfg.galeriaFotos && typeof cfg.galeriaFotos === "object" ? Object.values(cfg.galeriaFotos) : []); const _gRaw = _gArr[0] || ""; const _gal0 = (typeof _gRaw === "object" && _gRaw) ? (_gRaw.url || _gRaw.src || _gRaw.data || _gRaw.imagen || "") : _gRaw; const _locBg = localStorage.getItem("arcocasas_fondo_pc_" + item.id) || localStorage.getItem("arcocasas_fondo_movil_" + item.id) || ""; const _cand = [_gal0, cfg.imagenTerreno, _locBg, cfg.fondoPc, cfg.fondoMovil, (cfg.estilos && cfg.estilos.archivoTerrenoPc)].find(v => v && (String(v).startsWith("data:image") || String(v).startsWith("http"))); const imgRaw = _cand || "terreno.jpg";
       const imgSrc = (imgRaw && (imgRaw.startsWith("data:") || imgRaw.startsWith("http"))) ? imgRaw : (imgRaw ? (ruta + imgRaw) : "fondo-portada.jpg");
       return {
         dispCount: disp.length,
