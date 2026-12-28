@@ -226,6 +226,11 @@
 <div id="tab-inventario" class="panel-sec">
 <div class="sec-hdr">
 <h2>🏡 Control Maestro de Lotes</h2>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.35);padding:5px 10px;border-radius:11px;">
+          <span style="font-size:0.74rem;font-weight:800;color:#7dd3fc;white-space:nowrap;">🔒 Separación S/:</span>
+          <input type="number" id="ger-monto-separacion" min="0" step="50" value="500" style="width:82px;padding:4px 8px;border-radius:7px;border:1px solid #38bdf8;background:#040812;color:#fff;font-size:0.82rem;font-weight:900;text-align:center;" />
+          <button type="button" class="btn-accion" onclick="guardarSeparacionGerencia()" style="padding:5px 10px;font-size:0.74rem;background:linear-gradient(135deg,#059669,#10b981);border-color:#6ee7b7;white-space:nowrap;">💾 Aplicar</button>
+        </div>
 <div style="display:flex; gap:8px; flex-wrap:wrap;">
 <input type="text" id="filtro-lote-txt" placeholder="Buscar lote..." oninput="renderizarInventario()" style="padding:7px 10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.8rem;" />
 <select id="filtro-lote-est" onchange="renderizarInventario()" style="padding:7px 10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.8rem;">

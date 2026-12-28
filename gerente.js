@@ -267,6 +267,8 @@ function crearCelda(texto, negrita, color) {
 }
 
 function renderizarInventario() {
+  const inpSepG = document.getElementById("ger-monto-separacion");
+  if (inpSepG && document.activeElement !== inpSepG && typeof CFG === "object" && CFG) { const mS = Number(CFG.montoSeparacionPromo ?? CFG.montoSeparacion ?? 500); if (!isNaN(mS)) inpSepG.value = mS; }
   const tbody = document.getElementById("tbody-inventario");
   if (!tbody) return;
   const txt = (document.getElementById("filtro-lote-txt").value || "").toLowerCase().trim();
@@ -1206,3 +1208,29 @@ async function refrescarRegimenDesdeNubeGer() {
 document.addEventListener("DOMContentLoaded", refrescarRegimenDesdeNubeGer);
 setTimeout(refrescarRegimenDesdeNubeGer, 600);
 setTimeout(refrescarRegimenDesdeNubeGer, 1800);
+
+
+async function guardarSeparacionGerencia() {
+  const inp = document.getElementById("ger-monto-separacion");
+  if (!inp) return;
+  const monto = Math.max(0, Number(inp.value) || 0);
+  const pidFb = proyectoActualId || "proyecto-principal";
+  const fbBase = (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://firebaseio.com";
+  if (typeof CFG === "object" && CFG) {
+    CFG.montoSeparacion = monto;
+    CFG.montoSeparacionPromo = monto;
+    CFG.activoSeparacionPromo = monto > 0;
+  }
+  try {
+    const r = await fetch(`${fbBase}/inmobiliaria/${pidFb}/config.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ montoSeparacion: monto, montoSeparacionPromo: monto, activoSeparacionPromo: monto > 0 })
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    alert("✅ Monto de separación actualizado a S/ " + monto.toLocaleString("es-PE") + " en Gerencia, Asesor, Proforma y Cliente.");
+  } catch (e) {
+    alert("⚠️ No se pudo sincronizar con la nube: " + (e.message || e));
+  }
+}
+window.guardarSeparacionGerencia = guardarSeparacionGerencia;
