@@ -359,7 +359,7 @@
       let fbCat = ((typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || (typeof PROYECTO !== "undefined" && PROYECTO && PROYECTO.urlFirebase) || localStorage.getItem("arcocasas_firebase_url") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").trim().replace(/\/+$/, "");
       if (!fbCat || fbCat === "") fbCat = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
       try {
-        const rMp = await fetchConTimeout(fbCat + "/inmobiliaria/marca_personal.json?t=" + Date.now(), 6500).then(r => r.ok ? r.json() : null).catch(() => null);
+        const rMp = await fetchConTimeout(fbCat + "/inmobiliaria/marca_personal.json?t=" + Date.now(), 2800).then(r => r.ok ? r.json() : null).catch(() => null);
         if (rMp && typeof rMp === "object") {
           if (rMp.nombreAsesor) { MP.nombreAsesor = rMp.nombreAsesor; const elPn = document.getElementById("perfil-nombre"); if (elPn && !asesorParam) elPn.innerText = rMp.nombreAsesor; }
           if (rMp.subtituloAsesor) { MP.subtituloAsesor = rMp.subtituloAsesor; const elPs = document.getElementById("perfil-sub"); if (elPs && !asesorParam) elPs.innerText = rMp.subtituloAsesor; }
@@ -381,11 +381,11 @@
         const baseC = item._localCfg ? Object.assign({}, item._localCfg) : {};
         if (fbCat && fbCat.includes("firebaseio.com")) try {
           const [rc, rp] = await Promise.all([
-            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 6500).then(r => r.ok ? r.json() : null).catch(() => null),
-            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano.json?t=${Date.now()}`, 6500).then(r => r.ok ? r.json() : null).catch(() => null)
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 2800).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano/fondoPc.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
-          if (rp && typeof rp === "object") { const fp = rp.fondoPc || rp.fondoMovil || ""; if (fp) baseC.imagenTerreno = fp; if (Array.isArray(rp.poligonos) && rp.poligonos.length) baseC._poligonosPlano = rp.poligonos; }
+          if (rp && typeof rp === "object") { if (typeof rp === "string" && rp) baseC.imagenTerreno = rp; }
           if (!baseC.imagenTerreno && Array.isArray(baseC.galeriaFotos) && baseC.galeriaFotos[0]) baseC.imagenTerreno = baseC.galeriaFotos[0];
         } catch (_) {}
         return baseC;
