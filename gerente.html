@@ -184,6 +184,37 @@
     #tbody-recordatorios td:nth-child(1), #tbody-recordatorios td:nth-child(5), #tbody-recordatorios td:nth-child(6) { grid-column: 1 / -1 !important; }
   }
 </style>
+<style id="gerente-private-wealth-ui">
+  body { background: linear-gradient(180deg, #F8F5EE 0%, #F3EDE0 55%, #EDE5D6 100%) !important; color: #0B1F3A !important; }
+  header { background: linear-gradient(135deg, #0B1F3A 0%, #13315C 100%) !important; border-bottom: 2px solid #D4AF37 !important; box-shadow: 0 10px 28px rgba(11, 31, 58, 0.22) !important; }
+  header h1, .marca h1 { color: #FFFFFF !important; }
+  header .sub, .marca span { color: #FDE68A !important; }
+  .btn-top { background: rgba(255,255,255,0.10) !important; color: #FFFFFF !important; border: 1px solid rgba(212,175,55,0.45) !important; }
+  .btn-top.btn-salir { background: linear-gradient(135deg, #B91C1C, #DC2626) !important; border-color: #FCA5A5 !important; }
+  #caja-selector-proyecto, .panel-sec, .modal-box { background: #FFFFFF !important; color: #0B1F3A !important; border: 1.5px solid #E2D9C8 !important; box-shadow: 0 14px 34px rgba(11, 31, 58, 0.09) !important; }
+  #caja-selector-proyecto select, .panel-sec input, .panel-sec select, .modal-box input, .modal-box select { background: #FAF7F0 !important; color: #0B1F3A !important; border: 1.5px solid #DCD2C0 !important; }
+  #pill-regimen-gerente { background: #FAF7F0 !important; border: 1px solid #D4AF37 !important; color: #0B1F3A !important; }
+  .grid-kpis { gap: 12px !important; }
+  .kpi-card { background: linear-gradient(#FFFFFF, #FFFFFF) padding-box, linear-gradient(135deg, #D4AF37 0%, #FDE68A 45%, #0B1F3A 100%) border-box !important; border: 1.5px solid transparent !important; border-radius: 16px !important; padding: 15px 16px !important; height: auto !important; min-height: 0 !important; overflow: visible !important; box-shadow: 0 12px 26px rgba(11, 31, 58, 0.08) !important; }
+  .kpi-tit { color: #475569 !important; font-weight: 800 !important; letter-spacing: 0.03em !important; }
+  .kpi-num { font-variant-numeric: tabular-nums !important; line-height: 1.15 !important; margin: 4px 0 !important; }
+  .kpi-num.c-disp { color: #047857 !important; }
+  .kpi-num.c-sep { color: #B45309 !important; }
+  .kpi-num.c-vend { color: #BE123C !important; }
+  .kpi-sub { color: #334155 !important; font-weight: 700 !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; }
+  .tab-btn { background: #FFFFFF !important; color: #0B1F3A !important; border: 1.5px solid #DCD2C0 !important; }
+  .tab-btn.activo { background: linear-gradient(135deg, #0B1F3A, #163A6B) !important; color: #FDE68A !important; border-color: #D4AF37 !important; }
+  table th { background: #0B1F3A !important; color: #FDE68A !important; }
+  table td { color: #0B1F3A !important; border-bottom: 1px solid #EDE5D6 !important; }
+  @media (max-width: 768px) {
+    .grid-kpis { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .kpi-card { padding: 12px 11px !important; }
+    .kpi-tit { font-size: 0.66rem !important; }
+    .kpi-num { font-size: 1.25rem !important; }
+    .kpi-sub { font-size: 0.72rem !important; }
+    #tbody-inventario tr, #tbody-equipo tr, #tbody-postores tr, #tbody-recordatorios tr { background: #FAF7F0 !important; border: 1.5px solid #DFD4C0 !important; border-radius: 14px !important; color: #0B1F3A !important; }
+  }
+</style>
 </head>
 <body>
 
