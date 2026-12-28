@@ -170,35 +170,46 @@
 </style>
 
 <style id="psicologia-color-inmobiliaria">
-  /* Cabecera Azul Marino Patrimonial (Seguridad y Respaldo) */
   header {
     background: linear-gradient(135deg, #0b2239 0%, #13385c 100%) !important;
     border-bottom: 1.5px solid rgba(217, 119, 6, 0.45) !important;
   }
-  /* Tarjeta Flotante Cliente: Blanco Marfil Luminoso (Claridad y Calidez Residencial) */
   #tarjeta {
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    background: #f8fafc !important;
     color: #0f2942 !important;
-    border: 1.5px solid rgba(15, 41, 66, 0.18) !important;
-    box-shadow: 0 20px 50px rgba(11, 34, 57, 0.38) !important;
+    border: 1.5px solid rgba(15, 41, 66, 0.2) !important;
+    box-shadow: 0 22px 55px rgba(11, 34, 57, 0.42) !important;
   }
-  #tarjeta #t-titulo { color: #0f2942 !important; }
+  #tarjeta #t-titulo { color: #0b2239 !important; }
   #tarjeta #t-empresa { color: #0284c7 !important; }
-  #tarjeta #t-proyecto { color: #0f2942 !important; }
-  #tarjeta [style*="background:rgba(15,23,42"],
-  #tarjeta [style*="background: rgba(15, 23, 42"],
-  #tarjeta [style*="background:#0f172a"],
-  #tarjeta [style*="background: #0f172a"],
-  #tarjeta [style*="background:rgba(30,41,59"],
-  #tarjeta [style*="background: rgba(30, 41, 59"] {
-    background: #f1f5f9 !important;
+  #tarjeta #t-proyecto { color: #0b2239 !important; }
+  #tarjeta #t-asesor-box, #tarjeta #t-asesor-box * {
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+    border-color: #93c5fd !important;
+  }
+  #tarjeta .grid-2 > div, #tarjeta [style*="grid-template-columns"] > div {
+    background: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
     color: #0f2942 !important;
   }
-  #tarjeta #t-area, #tarjeta #t-med { color: #0f2942 !important; }
+  #tarjeta #t-area, #tarjeta #t-med { color: #0b2239 !important; }
   #tarjeta #t-precio { color: #047857 !important; }
-  #tarjeta #t-asesor-box { background: #eff6ff !important; color: #1e3a8a !important; border: 1px solid #bfdbfe !important; }
-  #tarjeta #btn-cerrar-tarjeta, #tarjeta #btn-cerrar-movil { background: #e2e8f0 !important; color: #0f2942 !important; }
+  #tarjeta #btn-cerrar-tarjeta, #tarjeta #btn-cerrar-movil {
+    background: #0f2942 !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  #tarjeta a[id^="t-"]:not(#t-wsp):not(#t-wsp-promo),
+  #tarjeta button:not(#btn-cerrar-tarjeta):not(#btn-cerrar-movil) {
+    background: #0f2942 !important;
+    color: #ffffff !important;
+    border: 1px solid #1e3a8a !important;
+  }
+  #tarjeta a[id^="t-"]:not(#t-wsp):not(#t-wsp-promo) *,
+  #tarjeta button:not(#btn-cerrar-tarjeta):not(#btn-cerrar-movil) * {
+    color: #ffffff !important;
+  }
 </style>
 </head>
 <body>
