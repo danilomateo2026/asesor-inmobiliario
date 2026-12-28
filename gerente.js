@@ -434,7 +434,7 @@ function renderizarInventario() {
     btnGuardar.textContent = "💾 Guardar";
     btnGuardar.onclick = () => aplicarCambioEstadoGerencia(selEst.value);
 
-    const bF = document.createElement("button"); bF.type = "button"; bF.textContent = "📲 Ficha"; bF.title = "Enviar Ficha por WhatsApp"; bF.style.cssText = "padding:6px 9px;border-radius:8px;border:1px solid #059669;background:#ECFDF5;color:#047857;font-size:0.74rem;font-weight:800;cursor:pointer;"; bF.onclick = () => enviarFichaLoteWsp(item.lote, item.area, item.medidas, item.precioNum, selPromo.value); tdAcc.appendChild(bF); tdAcc.appendChild(selEst);
+    tdAcc.appendChild(selEst);
     tdAcc.appendChild(btnGuardar);
 
     if (String(item.estado || "").toUpperCase() !== "DISPONIBLE") {
