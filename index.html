@@ -306,7 +306,7 @@
           <div class="campo"><label>Habilitacion Urbana</label><input type="text" id="cfg-doc-hab" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-hab')" /></div>
           <div class="campo"><label>Plano Perimetrico</label><input type="text" id="cfg-doc-plano" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-plano')" /></div>
           <div class="campo"><label>Contrato de Separacion</label><input type="text" id="cfg-doc-contrato" /><input type="file" accept=".pdf,image/*" style="margin-top:6px; font-size:0.74rem;" onchange="asignarRutaDocumento(this, 'cfg-doc-contrato')" /></div>
-          <div id=\"cfg-reglas-comerciales-legacy\" style=\"display:none !important;\"><div class="campo"><label>Monto Separacion Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-sep" value="500" /><button type="button" class="btn-chk-banco" id="chk-promo-sep" title="Activar o desactivar" onclick="toggleReglaCfg('promo-sep')">✓</button></div></div>
+          <div id=\"cfg-reglas-comerciales-legacy\" style=\"display:none !important;\"><div id="cfg-reglas-comerciales-legacy" style="display:none !important;"><div class="campo"><label>Monto Separacion Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-sep" value="500" /><button type="button" class="btn-chk-banco" id="chk-promo-sep" title="Activar o desactivar" onclick="toggleReglaCfg('promo-sep')">✓</button></div></div>
           <div class="campo"><label>Bono Descuento Promocional (S/)</label><div class="input-con-check"><input type="number" id="cfg-promo-desc" value="5000" /><button type="button" class="btn-chk-banco" id="chk-promo-desc" title="Activar o desactivar" onclick="toggleReglaCfg('promo-desc')">✓</button></div></div>
           <div class="campo"><label>Tiempo de Financiamiento (Meses)</label><div class="input-con-check"><input type="number" id="cfg-tiempo-fin" value="24" /><button type="button" class="btn-chk-banco" id="chk-tiempo-fin" title="Activar o desactivar" onclick="toggleReglaCfg('tiempo-fin')">✓</button></div></div>
           <div class="campo">
@@ -331,7 +331,7 @@
               💵 MODO SOLO CONTADO ACTIVO: El cotizador del Asesor y el Portal del Cliente bloquearán las cuotas mensuales y mostrarán venta exclusiva al contado.
             </div>
           </div>
-        </div>
+        </div></div>
       </div>
     </div>
     <div id="sec-avanzada" class="seccion">
