@@ -3,7 +3,113 @@
 <head>
   <script src="seguridad-xss.js?v=2"></script>
   <meta charset="UTF-8" />
-  <link rel="icon" href="logo-gerente.png" type="image/png" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="logo-gerente.png" type="image/png" /><link rel="preconnect" href="https://googleapis.com"><link href="https://googleapis.com" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portafolio Inmobiliario Oficial</title>
+  <script src="nube.js?v=227"></script>
+  <script src="MARCA_ASESOR.js?v=330"></script>
+  <script>document.write('<script src="PROYECTOS_INDEX.js?t=' + Date.now() + '"><\/script>');</script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #040812; background-image: radial-gradient(circle at 18% 12%, rgba(2, 132, 199, 0.24) 0%, transparent 42%), radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.16) 0%, transparent 44%), radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.12) 0%, transparent 50%), linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px; color: #f8fafc; min-height: 100vh; overflow-x: hidden; }
+    .bg-glow { position: fixed; top: -140px; left: 50%; transform: translateX(-50%); width: 1050px; height: 540px; background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.26) 0%, rgba(16, 185, 129, 0.12) 48%, transparent 74%); filter: blur(18px); pointer-events: none; z-index: 0; }
+    header { position: sticky; top: 0; z-index: 100; background: rgba(7, 13, 25, 0.88); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(56, 189, 248, 0.22); padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .perfil { display: flex; align-items: center; gap: 13px; }
+    .perfil-foto { width: 54px; height: 54px; border-radius: 14px; background: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(56, 189, 248, 0.65); box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25); flex-shrink: 0; }
+    .perfil-foto img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.45); }
+    .perfil-tit { font-size: 1.08rem; font-weight: 900; color: #fff; }
+    .perfil-sub { font-size: 0.72rem; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.07em; }
+    .hdr-acciones { display: flex; align-items: center; gap: 8px; }
+    .btn-portal { background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(125,211,252,0.28); padding: 8px 13px; border-radius: 10px; font-size: 0.76rem; font-weight: 800; text-decoration: none; transition: all 0.2s; }
+    .btn-portal:hover { background: #0284c7; color: #fff; border-color: #7dd3fc; }
+    .hero { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 36px 18px 18px; text-align: center; }
+    .pill-top { display: inline-flex; align-items: center; gap: 7px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.38); color: #7dd3fc; padding: 6px 15px; border-radius: 99px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(1.65rem, 3.6vw, 2.65rem); font-weight: 900; line-height: 1.15; color: #fff; margin-bottom: 12px; letter-spacing: -0.01em; }
+    .hero h1 span { background: linear-gradient(90deg, #38bdf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 0.98rem; color: #94a3b8; max-width: 650px; margin: 0 auto 20px; line-height: 1.5; }
+    .stats-hero { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat-pill { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 10px 18px; display: flex; align-items: center; gap: 10px; }
+    .stat-num { font-size: 1.15rem; font-weight: 900; color: #4ade80; }
+    .stat-lbl { font-size: 0.76rem; color: #cbd5e1; font-weight: 700; text-align: left; line-height: 1.2; }
+    .badge-colega { display: none; margin: 12px auto 0; background: linear-gradient(135deg, rgba(6,78,59,0.9), rgba(4,120,87,0.85)); border: 1px solid #34d399; color: #ecfdf5; padding: 8px 16px; border-radius: 99px; font-size: 0.82rem; font-weight: 800; width: fit-content; box-shadow: 0 6px 20px rgba(16,185,129,0.25); }
+    .filtros-cat { position: relative; z-index: 1; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px auto 6px; padding: 0 16px; }
+    .chip-cat { background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); padding: 8px 16px; border-radius: 99px; font-size: 0.8rem; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+    .chip-cat.activo { background: linear-gradient(135deg, #0369a1, #0284c7); color: #fff; border-color: #7dd3fc; box-shadow: 0 4px 14px rgba(2,132,199,0.4); }
+    .grid-proyectos { position: relative; z-index: 1; max-width: 1160px; margin: 24px auto 0; padding: 0 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(345px, 1fr)); gap: 22px; }
+    .card-proy { background: linear-gradient(160deg, #0f172a 0%, #131f35 100%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 22px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.55); display: flex; flex-direction: column; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+    .card-proy:hover { transform: translateY(-6px); border-color: #38bdf8; box-shadow: 0 24px 48px rgba(2,132,199,0.28); }
+    .card-portada { position: relative; height: 215px; background: #0b1221; overflow: hidden; }
+    .card-portada img.bg-terreno { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+    .card-proy:hover .card-portada img.bg-terreno { transform: scale(1.06); }
+    .card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(15,23,42,0.98) 6%, rgba(15,23,42,0.2) 60%, rgba(15,23,42,0.45) 100%); }
+    .tag-tipo { position: absolute; top: 13px; left: 13px; background: rgba(11, 18, 33, 0.9); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.5); padding: 5px 11px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tag-urgencia { position: absolute; top: 13px; right: 13px; background: linear-gradient(135deg, #b45309, #d97706); color: #fff; border: 1px solid rgba(253, 224, 71, 0.6); padding: 5px 11px; border-radius: 99px; font-size: 0.72rem; font-weight: 900; box-shadow: 0 4px 12px rgba(217,119,6,0.4); }
+    .portada-bottom { position: absolute; bottom: 12px; left: 14px; right: 14px; display: flex; align-items: center; gap: 11px; }
+    .logo-inmob { width: 48px; height: 48px; border-radius: 13px; background: #fff; padding: 3px; object-fit: contain; box-shadow: 0 4px 12px rgba(0,0,0,0.5); flex-shrink: 0; }
+    .card-emp { font-size: 0.7rem; font-weight: 800; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-tit { font-size: 1.22rem; font-weight: 900; color: #fff; line-height: 1.2; }
+    .card-body { padding: 16px 18px 20px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 14px; }
+    .chips-beneficios { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-ben { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); color: #bae6fd; font-size: 0.71rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; }
+    .progreso-box { background: rgba(11, 18, 33, 0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 12px; }
+    .progreso-hdr { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; margin-bottom: 6px; }
+    .progreso-bar { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .progreso-fill { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); border-radius: 99px; }
+    .card-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(74, 222, 128, 0.22); border-radius: 13px; padding: 11px 13px; }
+    .meta-lbl { font-size: 0.69rem; color: #94a3b8; font-weight: 700; display: block; margin-bottom: 2px; }
+    .meta-val { font-size: 1.05rem; font-weight: 900; color: #4ade80; }
+    .card-btns { display: grid; grid-template-columns: 1fr auto; gap: 9px; }
+    .btn-ver-plano { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%); color: #fff; text-decoration: none; padding: 12px 14px; border-radius: 12px; font-weight: 900; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border: 1px solid rgba(186, 230, 253, 0.55); box-shadow: 0 6px 18px rgba(14, 165, 233, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); text-shadow: 0 1px 2px rgba(0,0,0,0.35); transition: transform 0.15s, filter 0.2s; }
+    .btn-ver-plano:hover { filter: brightness(1.1); }
+    .btn-wsp-card { background: linear-gradient(135deg, #16a34a 0%, #22c55e 65%, #4ade80 100%); color: #fff; text-decoration: none; padding: 12px 14px; border-radius: 12px; font-weight: 900; font-size: 0.84rem; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; border: 1px solid rgba(187, 247, 208, 0.55); box-shadow: 0 6px 18px rgba(34, 197, 94, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35); text-shadow: 0 1px 2px rgba(0,0,0,0.35); transition: transform 0.15s, filter 0.2s; }
+    .banner-cierre { position: relative; z-index: 1; max-width: 1124px; margin: 38px auto 0; padding: 0 18px; }
+    .banner-inner { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 22px; padding: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+    .banner-inner h3 { font-size: 1.15rem; font-weight: 900; color: #fff; margin-bottom: 4px; }
+    .banner-inner p { font-size: 0.85rem; color: #94a3b8; }
+    @media (max-width: 640px) {
+      header { padding: 10px 12px; flex-wrap: nowrap; gap: 8px; }
+      .perfil { gap: 9px; min-width: 0; flex: 1; }
+      .perfil > div:last-child { min-width: 0; flex: 1; }
+      .perfil-foto { width: 42px; height: 42px; border-radius: 11px; }
+      .perfil-tit { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .perfil-sub { font-size: 0.61rem; letter-spacing: 0.03em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hdr-acciones { flex-shrink: 0; }
+      .btn-portal { padding: 8px 10px; font-size: 0.71rem; border-radius: 9px; white-space: nowrap; }
+      .hero { padding: 16px 14px 8px; }
+      .pill-top { font-size: 0.66rem; padding: 5px 11px; margin-bottom: 10px; }
+      .hero h1 { font-size: 1.44rem; line-height: 1.18; margin-bottom: 8px; }
+      .hero p { font-size: 0.84rem; margin-bottom: 14px; line-height: 1.42; }
+      .stats-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+      .stat-pill { flex-direction: column; justify-content: center; text-align: center; padding: 8px 4px; gap: 3px; border-radius: 11px; }
+      .stat-num { font-size: 1.05rem; }
+      .stat-lbl { font-size: 0.64rem; text-align: center; line-height: 1.15; }
+      .filtros-cat { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 4px 14px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .filtros-cat::-webkit-scrollbar { display: none; }
+      .chip-cat { flex-shrink: 0; padding: 8px 14px; font-size: 0.78rem; }
+      .grid-proyectos { grid-template-columns: 1fr; margin-top: 10px; padding: 0 14px; gap: 16px; }
+      .card-portada { height: 185px; }
+      .card-tit { font-size: 1.12rem; }
+      .card-body { padding: 14px 15px 16px; gap: 12px; }
+      .card-btns { grid-template-columns: 1fr; gap: 8px; }
+      .banner-cierre { margin-top: 24px; padding: 0 14px; }
+      .banner-inner { padding: 18px 16px; gap: 14px; }
+      .banner-cierre .btn-wsp-card { width: 100%; justify-content: center; }
+    }
+    @media (max-width: 480px) {
+      header { padding: 10px 12px; }
+      .perfil-foto { width: 44px; height: 44px; }
+      .perfil-tit { font-size: 0.95rem; }
+      .hero { padding: 20px 12px 10px; }
+      .hero h1 { font-size: 1.38rem; }
+      .hero-stats { gap: 8px; }
+      .stat-box { padding: 8px 10px; min-width: 96px; }
+      .grid-proyectos { grid-template-columns: 1fr; padding: 10px 12px 28px; gap: 14px; }
+      .card-btns { grid-template-columns: 1fr; gap: 8px; }
+      #modal-login-cat-asesor > div { max-height: 92vh; overflow-y: auto; padding: 20px 16px; }
+    }
+  </style>
+<link href="https://googleapis.com" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Portafolio Inmobiliario Oficial</title>
   <script src="nube.js?v=227"></script>
   <script src="MARCA_ASESOR.js?v=330"></script>
@@ -142,6 +248,9 @@
   .btn-ver-plano { background: linear-gradient(135deg, #0B1F3A 0%, #163A6B 100%) !important; border: 1px solid #D4AF37 !important; color: #FFFFFF !important; box-shadow: 0 8px 20px rgba(11, 31, 58, 0.28) !important; }
   .btn-wsp-card { background: linear-gradient(135deg, #047857 0%, #059669 100%) !important; border: 1px solid #34D399 !important; box-shadow: 0 8px 20px rgba(4, 120, 87, 0.28) !important; }
   .banner-inner { background: linear-gradient(145deg, #0B1F3A 0%, #13315C 100%) !important; border: 1.5px solid #D4AF37 !important; box-shadow: 0 18px 40px rgba(11, 31, 58, 0.22) !important; }
+  * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important; }
+  .card-meta > div:last-child .meta-val { color: #B45309 !important; }
+  .progreso-hdr span:last-child { color: #047857 !important; }
   @media (max-width: 768px) {
     .filtros-cat { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; overflow: visible !important; flex-wrap: wrap !important; }
     .chip-cat { width: 100% !important; text-align: center !important; justify-content: center !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; padding: 9px 10px !important; font-size: 0.76rem !important; }
