@@ -355,6 +355,26 @@
 <h2>🔔 Gestión de Cuotas Mensuales y Recordatorios Preventivos</h2>
 <span style="font-size:0.78rem; color:#94a3b8;">Avisos automáticos 7 días y 2 días antes del vencimiento</span>
 </div>
+<div id="radar-urgencia-cobranzas" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:14px;">
+  <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:12px;padding:10px 12px;">
+    <div style="font-size:0.7rem;font-weight:800;color:#991B1B;">🔴 VENCEN HOY</div>
+    <div id="rad-hoy-cnt" style="font-size:1.15rem;font-weight:900;color:#DC2626;margin:2px 0;">0 clientes · S/ 0.00</div>
+    <div style="font-size:0.7rem;color:#7F1D1D;font-weight:600;">Gestión de cierre inmediato</div>
+  </div>
+  <div style="background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:12px;padding:10px 12px;">
+    <div style="font-size:0.7rem;font-weight:800;color:#92400E;">🟠 PRÓXIMOS 2 DÍAS</div>
+    <div id="rad-2d-cnt" style="font-size:1.15rem;font-weight:900;color:#D97706;margin:2px 0;">0 clientes · S/ 0.00</div>
+    <div style="font-size:0.7rem;color:#78350F;font-weight:600;">Aviso prioritario + cuentas</div>
+  </div>
+  <div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:10px 12px;">
+    <div style="font-size:0.7rem;font-weight:800;color:#166534;">🟡 PRÓXIMOS 7 DÍAS</div>
+    <div id="rad-7d-cnt" style="font-size:1.15rem;font-weight:900;color:#047857;margin:2px 0;">0 clientes · S/ 0.00</div>
+    <div style="font-size:0.7rem;color:#14532D;font-weight:600;">Recordatorio preventivo amable</div>
+  </div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+  <button type="button" id="btn-filtro-urgentes-cob" onclick="window._soloUrgentesCob=!window._soloUrgentesCob;renderizarCobranzas();" style="padding:7px 12px;border-radius:9px;border:1.5px solid #D4AF37;background:#0B1F3A;color:#FDE68A;font-size:0.76rem;font-weight:800;cursor:pointer;">⚡ Filtrar Solo Urgentes (≤ 7d)</button>
+</div>
 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center;"><select id="sel-postor-autocompletar" onchange="autocompletarDesdePostor(this.value)" style="flex:1; min-width:240px; padding:9px 11px; border-radius:9px; border:1px solid #38bdf8; background:#0b1221; color:#38bdf8; font-weight:800; font-size:0.82rem;"><option value="">📥 Importar cliente desde Postores del Asesor...</option></select></div>
       <div class="form-grid">
 <input type="text" id="cob-nombre" placeholder="Nombre del Comprador" />

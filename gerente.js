@@ -497,91 +497,59 @@ function calcularProximoVencimiento(diaPago) {
 }
 
 function construirMensajeRecordatorio(cliente, tipo, fechaTexto) {
-  const LF = String.fromCharCode(10);
-  const montoStr = formatSoles(cliente.monto);
-  const numCuota = cliente.pagadas + 1;
-  if (tipo === "7d") {
-    return [
-      "Hola *" + cliente.nombre + "*, ¡esperamos que estés teniendo una excelente semana! 😊",
-      "",
-      "Te saludamos con mucho cariño de *" + CFG.nombreEmpresa + "*. Queremos recordarte de manera preventiva que dentro de *7 días* (el *" + fechaTexto + "*) vence la cuota N° *" + numCuota + "/" + cliente.totalCuotas + "* de tu *" + cliente.lote + "* en nuestro *" + CFG.nombreProyecto + "* por el monto de *" + montoStr + "*.",
-      "",
-      "Agradecemos muchísimo tu confianza y puntualidad para seguir haciendo realidad tu patrimonio con nosotros. ¡Que tengas un gran día! 🌟"
-    ].join(LF);
-  }
-  return [
-    "Hola *" + cliente.nombre + "*, ¿cómo estás? 🌟",
-    "",
-    "Te escribimos con mucho aprecio de *" + CFG.nombreEmpresa + "* para recordarte amablemente que en solo *2 días* (el *" + fechaTexto + "*) vence tu cuota mensual N° *" + numCuota + "/" + cliente.totalCuotas + "* por *" + montoStr + "* correspondiente a tu *" + cliente.lote + "* (*" + CFG.nombreProyecto + "*).",
-    "",
-    "Para tu comodidad, te compartimos nuestras cuentas oficiales a nombre de *" + CFG.titularCuenta + "*:",
-    "🏦 " + CFG.cuentaBCP,
-    "🏦 " + CFG.cuentaInterbank,
-    "🏦 " + CFG.cuentaCajaHuancayo,
-    "📲 " + CFG.numeroYapePlin,
-    "",
-    "¡Muchas gracias por ser parte de nuestra familia! Quedamos atentos a tu comprobante. 🤝"
-  ].join(LF);
+  const LF = String.fromCharCode(10), montoStr = formatSoles(cliente.monto), numCuota = Math.min(cliente.pagadas + 1, cliente.totalCuotas);
+  if (tipo === "7d") return ["Hola *" + cliente.nombre + "* 😊, de *" + CFG.nombreEmpresa + "* te recordamos que en *7 días* (*" + fechaTexto + "*) vence la cuota N° *" + numCuota + "/" + cliente.totalCuotas + "* de tu *" + cliente.lote + "* (*" + CFG.nombreProyecto + "*) por *" + montoStr + "*."].join(LF);
+  if (tipo === "hoy") return ["Hola *" + cliente.nombre + "* 🤝, *HOY (" + fechaTexto + ")* vence tu cuota N° *" + numCuota + "/" + cliente.totalCuotas + "* por *" + montoStr + "* (*" + cliente.lote + "* - *" + CFG.nombreProyecto + "*).", "Cuentas *" + CFG.titularCuenta + "*: 🏦 " + CFG.cuentaBCP + " | 📲 " + CFG.numeroYapePlin, "Envíanos tu comprobante para emitir tu constancia digital hoy. ✅"].join(LF);
+  return ["Hola *" + cliente.nombre + "* 🌟, en *2 días* (*" + fechaTexto + "*) vence tu cuota N° *" + numCuota + "/" + cliente.totalCuotas + "* por *" + montoStr + "* de tu *" + cliente.lote + "* (*" + CFG.nombreProyecto + "*).", "Cuentas *" + CFG.titularCuenta + "*: 🏦 " + CFG.cuentaBCP + " | 📲 " + CFG.numeroYapePlin].join(LF);
 }
-
-
+function construirConstanciaAbono(cliente, cuotaNum) {
+  const LF = String.fromCharCode(10), pend = Math.max(0, cliente.totalCuotas - cuotaNum);
+  return ["✅ *CONSTANCIA DIGITAL DE PAGO RECIBIDO*", "🏢 *" + CFG.nombreEmpresa + "* — *" + CFG.nombreProyecto + "*", "👤 *Cliente:* " + cliente.nombre + " | *Inmueble:* " + cliente.lote, "🧾 *Cuota Pagada:* N° " + cuotaNum + "/" + cliente.totalCuotas + " (" + formatSoles(cliente.monto) + ")", "📊 *Cuotas Pendientes:* " + pend + " — ¡Gracias por tu puntualidad! 🌟"].join(LF);
+}
+function construirMensajeReferidoVIP(cliente) {
+  const LF = String.fromCharCode(10), pct = Math.round((cliente.pagadas / Math.max(1, cliente.totalCuotas)) * 100);
+  return ["👑 *PROGRAMA DE REFERIDOS VIP — " + CFG.nombreEmpresa + "*", "¡Felicitaciones *" + cliente.nombre + "*! 🎉 Llevas el *" + pct + "%* de tu *" + cliente.lote + "* al día. Si nos refieres a un familiar o amigo que separe su lote, ganas un *Bono Especial o Descuento en tus cuotas* 🎁."].join(LF);
+}
 
 function renderizarCobranzas() {
-  const lista = typeof obtenerCobranzas === "function" ? obtenerCobranzas() : [];
-  const tbody = document.getElementById("tbody-cobranzas");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-  let totalMes = 0;
-  lista.forEach(function(c) { if (c.pagadas < c.totalCuotas) totalMes += c.monto; });
-  const lblMes = document.getElementById("kpi-cuotas-mes");
-  if (lblMes) lblMes.innerText = "Cobranza mensual: " + formatSoles(totalMes);
-  if (lista.length === 0) {
-    const trV = document.createElement("tr"), tdV = crearCelda("Aún no has registrado clientes con cronograma de cuotas.", false, "#64748b");
-    tdV.colSpan = 7; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
-  }
-  const ord = lista.map(function(c, idx) {
-    const v = calcularProximoVencimiento(c.diaPago);
-    return { c: c, idx: idx, diffDias: v.diffDias, fechaTexto: v.fechaTexto };
-  }).sort(function(a, b) { return a.diffDias - b.diffDias; });
-
-  ord.forEach(function(item) {
-    const c = item.c, d = item.diffDias, tr = document.createElement("tr");
-    const tdEst = document.createElement("td"), sp = document.createElement("span");
-    sp.className = "pill pill-disp"; sp.textContent = "Faltan " + d + " días (" + item.fechaTexto + ")";
-    if (d === 0) { tr.className = "alerta-hoy"; sp.className = "pill pill-vend"; sp.textContent = "🔴 VENCE HOY (" + item.fechaTexto + ")"; }
-    else if (d <= 2) { tr.className = "alerta-2d"; sp.className = "pill pill-sep"; sp.textContent = "🟠 Faltan " + d + " día(s) — Aviso 2d"; }
-    else if (d <= 7) { tr.className = "alerta-7d"; sp.className = "pill pill-sep"; sp.textContent = "🟡 Faltan " + d + " días — Aviso 7d"; }
+  const lista = typeof obtenerCobranzas === "function" ? obtenerCobranzas() : [], tbody = document.getElementById("tbody-cobranzas");
+  if (!tbody) return; tbody.innerHTML = "";
+  let totalMes = 0, hoyCnt = 0, hoyMto = 0, d2Cnt = 0, d2Mto = 0, d7Cnt = 0, d7Mto = 0;
+  const enr = lista.map((c, idx) => {
+    const v = calcularProximoVencimiento(c.diaPago), activo = c.pagadas < c.totalCuotas;
+    if (activo) { totalMes += c.monto; if (v.diffDias === 0) { hoyCnt++; hoyMto += c.monto; } else if (v.diffDias <= 2) { d2Cnt++; d2Mto += c.monto; } else if (v.diffDias <= 7) { d7Cnt++; d7Mto += c.monto; } }
+    return { c, idx, diffDias: v.diffDias, fechaTexto: v.fechaTexto, activo };
+  });
+  if (document.getElementById("rad-hoy-cnt")) document.getElementById("rad-hoy-cnt").innerText = hoyCnt + " cliente(s) · " + formatSoles(hoyMto);
+  if (document.getElementById("rad-2d-cnt")) document.getElementById("rad-2d-cnt").innerText = d2Cnt + " cliente(s) · " + formatSoles(d2Mto);
+  if (document.getElementById("rad-7d-cnt")) document.getElementById("rad-7d-cnt").innerText = d7Cnt + " cliente(s) · " + formatSoles(d7Mto);
+  if (document.getElementById("btn-filtro-urgentes-cob")) document.getElementById("btn-filtro-urgentes-cob").innerText = window._soloUrgentesCob ? "📋 Mostrar Todos (" + lista.length + ")" : "⚡ Filtrar Solo Urgentes (≤ 7d)";
+  if (document.getElementById("kpi-cuotas-mes")) document.getElementById("kpi-cuotas-mes").innerText = "Cobranza mensual: " + formatSoles(totalMes);
+  const filt = window._soloUrgentesCob ? enr.filter(x => x.activo && x.diffDias <= 7) : enr;
+  if (!filt.length) { const trV = document.createElement("tr"), tdV = crearCelda(window._soloUrgentesCob ? "Sin cuotas urgentes (≤ 7d)." : "Aún no has registrado clientes.", false, "#64748b"); tdV.colSpan = 7; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return; }
+  filt.sort((a, b) => a.diffDias - b.diffDias).forEach(item => {
+    const c = item.c, d = item.diffDias, tr = document.createElement("tr"), tdEst = document.createElement("td"), sp = document.createElement("span"), pct = Math.round((c.pagadas / Math.max(1, c.totalCuotas)) * 100);
+    sp.className = !item.activo ? "pill pill-disp" : (d === 0 ? "pill pill-vend" : (d <= 7 ? "pill pill-sep" : "pill pill-disp"));
+    sp.textContent = !item.activo ? "🏆 LIQUIDADO (100%)" : (d === 0 ? "🔴 VENCE HOY (" + item.fechaTexto + ")" : "Faltan " + d + " días (" + item.fechaTexto + ")");
     tdEst.appendChild(sp); tr.appendChild(tdEst);
+    const tdCli = document.createElement("td"); tdCli.innerHTML = "<strong>" + c.nombre + "</strong><div style='font-size:0.75rem;color:#64748b'>📲 " + c.tel + "</div>"; tr.appendChild(tdCli);
+    const tdL = document.createElement("td"); tdL.innerHTML = "<strong>" + c.lote + "</strong><div style='font-size:0.74rem;color:#64748b'>Día " + c.diaPago + " c/mes</div>"; tr.appendChild(tdL);
+    tr.appendChild(crearCelda(formatSoles(c.monto), true, "#047857")); tr.appendChild(crearCelda(c.pagadas + " / " + c.totalCuotas + " (" + pct + "%)", true));
 
-    const tdCli = document.createElement("td");
-    const stN = document.createElement("strong"); stN.textContent = c.nombre;
-    const dT = document.createElement("div"); dT.style.fontSize = "0.75rem"; dT.style.color = "#64748b"; dT.textContent = "📲 " + c.tel;
-    tdCli.appendChild(stN); tdCli.appendChild(dT); tr.appendChild(tdCli);
-
-    const tdL = document.createElement("td");
-    const stL = document.createElement("strong"); stL.textContent = c.lote;
-    const dD = document.createElement("div"); dD.style.fontSize = "0.74rem"; dD.style.color = "#64748b"; dD.textContent = "Día " + c.diaPago + " c/mes";
-    tdL.appendChild(stL); tdL.appendChild(dD); tr.appendChild(tdL);
-
-    tr.appendChild(crearCelda(formatSoles(c.monto), true, "#0369a1"));
-    tr.appendChild(crearCelda(c.pagadas + " / " + c.totalCuotas, true));
-
-    const tdW = document.createElement("td"); tdW.style.display = "flex"; tdW.style.gap = "6px"; tdW.style.flexWrap = "wrap";
-    const a7 = document.createElement("a"); a7.className = "btn-warn-sm"; a7.href = construirUrlWspGerencia(c.tel, construirMensajeRecordatorio(c, "7d", item.fechaTexto)); a7.target = "_self"; a7.textContent = "💬 Aviso 7 días";
-    const a2 = document.createElement("a"); a2.className = "btn-wsp-sm"; a2.href = construirUrlWspGerencia(c.tel, construirMensajeRecordatorio(c, "2d", item.fechaTexto)); a2.target = "_self"; a2.textContent = "💬 Aviso 2 días";
-    tdW.appendChild(a7); tdW.appendChild(a2); tr.appendChild(tdW);
-
-    const tdA = document.createElement("td");
-    const bP = document.createElement("button"); bP.type = "button"; bP.className = "btn-accion"; bP.style.padding = "6px 9px"; bP.style.fontSize = "0.74rem"; bP.textContent = "✅ Cuota Pagada";
-    bP.onclick = function() { const arr = obtenerCobranzas(); if (arr[item.idx].pagadas < arr[item.idx].totalCuotas) { arr[item.idx].pagadas += 1; guardarCobranzas(arr); llenarSelectorPostoresCobranza();
-  renderizarCobranzas(); } };
-    const bD = document.createElement("button"); bD.type = "button"; bD.className = "btn-danger-sm"; bD.style.marginLeft = "5px"; bD.textContent = "✕";
-    bD.onclick = function() { if (!confirm("¿Eliminar a " + c.nombre + "?")) return; const arr = obtenerCobranzas(); arr.splice(item.idx, 1); guardarCobranzas(arr); llenarSelectorPostoresCobranza();
-  renderizarCobranzas(); };
-    tdA.appendChild(bP); tdA.appendChild(bD); tr.appendChild(tdA);
-    tbody.appendChild(tr);
+    const tdW = document.createElement("td"); tdW.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+    if (item.activo && d === 0) { const aH = document.createElement("a"); aH.className = "btn-danger-sm"; aH.style.cssText = "text-decoration:none;font-weight:800;"; aH.href = construirUrlWspGerencia(c.tel, construirMensajeRecordatorio(c, "hoy", item.fechaTexto)); aH.target = "_blank"; aH.textContent = "🔴 Cobrar Hoy"; tdW.appendChild(aH); }
+    if (item.activo) { const a7 = document.createElement("a"); a7.className = "btn-warn-sm"; a7.href = construirUrlWspGerencia(c.tel, construirMensajeRecordatorio(c, "7d", item.fechaTexto)); a7.target = "_blank"; a7.textContent = "💬 Aviso 7d"; const a2 = document.createElement("a"); a2.className = "btn-wsp-sm"; a2.href = construirUrlWspGerencia(c.tel, construirMensajeRecordatorio(c, "2d", item.fechaTexto)); a2.target = "_blank"; a2.textContent = "💬 Aviso 2d"; tdW.append(a7, a2); }
+    if (pct >= 50) { const aR = document.createElement("a"); aR.href = construirUrlWspGerencia(c.tel, construirMensajeReferidoVIP(c)); aR.target = "_blank"; aR.textContent = "👑 Referido VIP"; aR.style.cssText = "background:linear-gradient(135deg,#D4AF37,#FDE68A);color:#0B1F3A;padding:5px 9px;border-radius:8px;font-size:0.73rem;font-weight:900;text-decoration:none;border:1px solid #B45309;"; tdW.appendChild(aR); }
+    tr.appendChild(tdW);
+    const tdA = document.createElement("td"), bP = document.createElement("button"), bD = document.createElement("button");
+    bP.type = "button"; bP.className = "btn-accion"; bP.style.cssText = "padding:6px 9px;font-size:0.74rem;"; bP.textContent = item.activo ? "✅ Registrar Abono" : "🏆 Completado"; bP.disabled = !item.activo;
+    bP.onclick = () => { const arr = obtenerCobranzas(); if (arr[item.idx].pagadas < arr[item.idx].totalCuotas) { arr[item.idx].pagadas += 1; const qN = arr[item.idx].pagadas, snap = Object.assign({}, arr[item.idx]); guardarCobranzas(arr); llenarSelectorPostoresCobranza(); renderizarCobranzas(); if (confirm("✅ Abono N° " + qN + " registrado. ¿Enviar Constancia Digital por WhatsApp?")) window.open(construirUrlWspGerencia(snap.tel, construirConstanciaAbono(snap, qN)), "_blank"); } };
+    bD.type = "button"; bD.className = "btn-danger-sm"; bD.style.marginLeft = "5px"; bD.textContent = "✕";
+    bD.onclick = () => { if (confirm("¿Eliminar a " + c.nombre + "?")) { const arr = obtenerCobranzas(); arr.splice(item.idx, 1); guardarCobranzas(arr); llenarSelectorPostoresCobranza(); renderizarCobranzas(); } };
+    tdA.append(bP, bD); tr.appendChild(tdA); tbody.appendChild(tr);
   });
 }
+
 
 function renderizarPostoresGerencia() {
   const general = leerJSONStorage("arcocasas_postores_general", []);
