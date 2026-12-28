@@ -444,9 +444,15 @@
 <!-- SECCION 3: POSTORES -->
 <div id="tab-postores" class="panel-sec">
 <div class="sec-hdr">
-<h2>👥 Postores e Interesados Registrados</h2>
+<h2>👥 Postores Captados & Seguimiento</h2>
 <button type="button" class="btn-wsp-sm" onclick="exportarPostoresCSV()">⬇️ Descargar Excel / CSV</button>
 </div>
+<div id="radar-postores-vip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px;">
+  <div style="background:#FAF7F0;border:1.5px solid #D4AF37;border-radius:12px;padding:10px 12px;"><div style="font-size:0.68rem;font-weight:800;color:#475569;">👥 TOTAL POSTORES</div><div id="pos-kpi-tot" style="font-size:1.25rem;font-weight:900;color:#0B1F3A;">0</div></div>
+  <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:12px;padding:10px 12px;"><div style="font-size:0.68rem;font-weight:800;color:#991B1B;">🔥 OPORTUNIDADES HOY</div><div id="pos-kpi-hoy" style="font-size:1.25rem;font-weight:900;color:#DC2626;">0</div></div>
+  <div style="background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:12px;padding:10px 12px;"><div style="font-size:0.68rem;font-weight:800;color:#065F46;">🏡 LOTES CONSULTADOS</div><div id="pos-kpi-lotes" style="font-size:1.25rem;font-weight:900;color:#047857;">0</div></div>
+</div>
+<div style="margin-bottom:10px;"><input type="text" id="filtro-postores-txt" placeholder="🔍 Buscar postor por nombre, teléfono, lote o asesor..." oninput="renderizarPostoresGerencia()" style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #DCD2C0;background:#FAF7F0;color:#0B1F3A;font-size:0.82rem;font-weight:700;" /></div>
 <div class="tabla-wrap">
 <table>
 <thead><tr><th>Fecha y Hora</th><th>Interesado</th><th>WhatsApp</th><th>Lote</th><th>Asesor</th><th>Contacto</th></tr></thead>
@@ -459,6 +465,7 @@
 <div class="sec-hdr">
 <h2>🧑‍💼 Directorio y Enlaces Personalizados de Asesores</h2>
 </div>
+<div id="resumen-equipo-top" style="background:linear-gradient(135deg,#0B1F3A,#163A6B);color:#FDE68A;border:1.5px solid #D4AF37;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:0.82rem;font-weight:800;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"><span>🥇 Cargando rendimiento del equipo...</span></div>
 <div class="form-grid">
 <input type="text" id="ase-nombre" placeholder="Nombre del Asesor" />
 <input type="tel" id="ase-tel" placeholder="WhatsApp del Asesor (9 dígitos)" />
@@ -500,7 +507,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-tit">👁️ Interés Web (Vistas Lotes)</div>
-      <div class="kpi-num" style="color:#c084fc;" id="ana-vistas-tot">0</div>
+      <div class="kpi-num" style="color:#4338CA;" id="ana-vistas-tot">0</div>
       <div class="kpi-sub" id="ana-clics-wsp">0 consultas directas a WhatsApp</div>
     </div>
     <div class="kpi-card">
@@ -510,6 +517,7 @@
     </div>
   </div>
 
+  <div id="diagnostico-analitica-vip" style="background:#FAF7F0;border:1.5px solid #D4AF37;border-radius:14px;padding:12px 15px;margin-bottom:16px;color:#0B1F3A;font-size:0.82rem;font-weight:700;line-height:1.45;">💡 Calculando diagnóstico ejecutivo del proyecto...</div>
   <div class="sec-hdr" style="margin-top:10px;">
     <h2>🏘️ Rendimiento por Manzana</h2>
   </div>

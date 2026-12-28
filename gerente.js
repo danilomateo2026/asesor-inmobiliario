@@ -565,27 +565,27 @@ function renderizarCobranzas() {
 
 
 function renderizarPostoresGerencia() {
-  const general = leerJSONStorage("arcocasas_postores_general", []);
-  const tbody = document.getElementById("tbody-postores");
-  if (!tbody) return;
-  tbody.innerHTML = "";
-  if (general.length === 0) {
-    const trV = document.createElement("tr"), tdV = crearCelda("Sin postores registrados aún.", false, "#64748b");
-    tdV.colSpan = 7; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return;
-  }
-  general.forEach(function(p) {
-    const telNum = String(p.telefono || "").replace(/[^0-9]/g, ""), tr = document.createElement("tr");
-    tr.appendChild(crearCelda((p.dia || "-") + " " + (p.hora || ""), false));
+  const general = leerJSONStorage("arcocasas_postores_general", []), tbody = document.getElementById("tbody-postores");
+  if (!tbody) return; tbody.innerHTML = "";
+  const hoyIso = new Date().toISOString().slice(0, 10), hoyPe = new Date().toLocaleDateString("es-PE");
+  const lotesSet = new Set(); let hoyCnt = 0;
+  general.forEach(p => { if (p.lote) lotesSet.add(String(p.lote).trim()); const d = String(p.dia || ""); if (d.includes(hoyIso) || d.includes(hoyPe)) hoyCnt++; });
+  if (document.getElementById("pos-kpi-tot")) document.getElementById("pos-kpi-tot").innerText = general.length;
+  if (document.getElementById("pos-kpi-hoy")) document.getElementById("pos-kpi-hoy").innerText = hoyCnt;
+  if (document.getElementById("pos-kpi-lotes")) document.getElementById("pos-kpi-lotes").innerText = lotesSet.size;
+  const q = (document.getElementById("filtro-postores-txt")?.value || "").toLowerCase().trim();
+  const filt = q ? general.filter(p => [p.cliente, p.telefono, p.lote, p.asesor].some(v => String(v || "").toLowerCase().includes(q))) : general;
+  if (!filt.length) { const trV = document.createElement("tr"), tdV = crearCelda(q ? "Sin coincidencias para tu búsqueda." : "Sin postores registrados aún.", false, "#64748b"); tdV.colSpan = 7; tdV.style.textAlign = "center"; tdV.style.padding = "18px"; trV.appendChild(tdV); tbody.appendChild(trV); return; }
+  filt.forEach(p => {
+    const telNum = String(p.telefono || "").replace(/[^0-9]/g, ""), tr = document.createElement("tr"), esHoy = String(p.dia || "").includes(hoyIso) || String(p.dia || "").includes(hoyPe);
+    tr.appendChild(crearCelda((esHoy ? "🔥 HOY " : "") + (p.dia || "-") + " " + (p.hora || ""), esHoy, esHoy ? "#DC2626" : "#0B1F3A"));
     tr.appendChild(crearCelda(p.cliente || "Sin nombre", true));
     tr.appendChild(crearCelda(p.telefono || "-", false));
-    tr.appendChild(crearCelda("Lote " + (p.lote || "-"), true));
+    tr.appendChild(crearCelda("Lote " + (p.lote || "-"), true, "#047857"));
     tr.appendChild(crearCelda(p.asesor || "-", false));
     const tdC = document.createElement("td");
-    if (telNum.length >= 8) {
-      const a = document.createElement("a"); a.className = "btn-wsp-sm"; a.target = "_self"; a.textContent = "💬 Escribir";
-      a.href = construirUrlWspGerencia(telNum, "Hola " + p.cliente + ", te saluda Gerencia de " + CFG.nombreEmpresa + " sobre el Lote " + p.lote + ".");
-      tdC.appendChild(a);
-    } else { tdC.textContent = "Sin número"; }
+    if (telNum.length >= 8) { const a = document.createElement("a"); a.className = "btn-wsp-sm"; a.target = "_blank"; a.textContent = "📲 Seguimiento VIP"; a.href = construirUrlWspGerencia(telNum, "Hola *" + (p.cliente || "") + "* 👋, te saluda Gerencia de *" + CFG.nombreEmpresa + "*. Vimos tu interés en el *Lote " + (p.lote || "") + "* de *" + CFG.nombreProyecto + "*. ¿Deseas coordinar una visita guiada o asegurarlo hoy con precio preferencial? 🏡"); tdC.appendChild(a); }
+    else { tdC.textContent = "Sin número"; }
     tr.appendChild(tdC); tbody.appendChild(tr);
   });
 }
@@ -669,6 +669,12 @@ function renderizarEquipoGerencia() {
   const tbody = document.getElementById("tbody-equipo");
   if (!tbody) return;
   tbody.innerHTML = "";
+  const elTopEq = document.getElementById("resumen-equipo-top");
+  if (elTopEq) {
+    let topNom = "Sin operaciones aún", topCnt = -1;
+    equipo.forEach(a => { const c = todasOps.filter(op => String(op.asesor || "").toLowerCase() === String(a.nombre || "").toLowerCase()).length; if (c > topCnt) { topCnt = c; topNom = a.nombre || "Asesor"; } });
+    elTopEq.innerHTML = '<span>🥇 Top Closer: <strong style="color:#FFFFFF;">' + topNom + '</strong> (' + Math.max(0, topCnt) + ' op.)</span><span>👥 Asesores Activos: <strong style="color:#FFFFFF;">' + equipo.length + '</strong></span>';
+  }
   const base = window.location.href.split("?")[0].replace("gerente.html", "catalogo-asesor.html");
   if (equipo.length === 0) {
     const trV = document.createElement("tr"), tdV = crearCelda("Agrega a tus asesores para generar sus enlaces.", false, "#64748b");
@@ -863,6 +869,13 @@ async function renderizarAnaliticaAvanzada() {
   document.getElementById("ana-clics-wsp").innerText = totalWsp.toLocaleString("es-PE") + " consultas directas a WhatsApp";
   document.getElementById("ana-conversion-pct").innerText = convPct + "%";
 
+  const elDiag = document.getElementById("diagnostico-analitica-vip");
+  if (elDiag) {
+    const vendCnt = lotes.filter(x => String(x.estado || "").toUpperCase() === "VENDIDO").length;
+    const pctCol = lotes.length > 0 ? Math.round((vendCnt / lotes.length) * 100) : 0;
+    const tip = convPct >= 15 ? "Alta conversión digital: prioriza seguimiento rápido en WhatsApp." : (totalVistas > 0 ? "Buen tráfico web: activa una promo ancla o mensaje de urgencia para acelerar cierres." : "Comparte el enlace del catálogo en redes y estados de WhatsApp para captar postores hoy.");
+    elDiag.innerHTML = '📊 <strong>Diagnóstico Ejecutivo:</strong> Avance físico del <strong>' + pctCol + '%</strong> (' + vendCnt + '/' + lotes.length + ' lotes vendidos) · Conversión web <strong>' + convPct + '%</strong>.<br/>💡 <strong>Acción Recomendada:</strong> ' + tip;
+  }
   // Ranking Lotes Mas Cotizados
   const tbTop = document.getElementById("tbody-ana-top-lotes");
   tbTop.innerHTML = "";
