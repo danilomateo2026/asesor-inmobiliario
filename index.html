@@ -194,37 +194,41 @@
       <div class="card">
         <h3>🏢 Identidad Empresarial y Accesos</h3>
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Registra los datos legales del proyecto, WhatsApp de contacto, galería multimedia, PINs de acceso y administración de proyectos.</p>
-        <div class="grid-2">
+        <div class="grid-3" style="margin-bottom:14px;">
           <div class="campo"><label>Nombre de la Empresa</label><input type="text" id="cfg-empresa" /></div>
           <div class="campo"><label>Nombre del Proyecto</label><input type="text" id="cfg-proyecto" /></div>
           <div class="campo"><label>Tipo de Inmueble</label><select id="cfg-tipo-inmueble"><option value="Lote">Lotes (Lotización)</option><option value="Terreno">Terrenos (Macrolotes / Chacras)</option><option value="Departamento">Departamentos (Edificio / Multifamiliar)</option></select></div>
-          <div class="campo">
-            <label>Galería de Fotos del Proyecto</label>
-            <input type="file" id="inp-subir-fotos" accept="image/*" multiple style="display:none;" onchange="procesarFotosSubidas(this.files)" />
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <button type="button" onclick="document.getElementById('inp-subir-fotos').click()" style="background:linear-gradient(135deg,#0284c7,#0ea5e9); color:#fff; border:none; border-radius:9px; padding:9px 14px; font-weight:800; font-size:0.82rem; cursor:pointer;">+ Agregar Fotos</button>
-              <span id="lbl-conteo-fotos" style="font-size:0.76rem; color:#94a3b8; font-weight:700;">0 fotos cargadas</span>
-            </div>
-            <div id="grid-miniaturas-gal" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
-          </div>
           <div class="campo"><label>WhatsApp Central (con 51)</label><input type="text" id="cfg-wsp" /></div>
-          <div class="campo"><label>Enlace Google Maps del Proyecto (largo o corto maps.app.goo.gl)</label><input type="text" id="cfg-maps" onchange="resolverCoordenadasMaps(this.value)" onblur="resolverCoordenadasMaps(this.value)" /></div>
-          <div class="campo"><label>📍 Coordenadas Exactas Satélite (Latitud, Longitud)</label><input type="text" id="cfg-coords-maps" placeholder="Ej. -11.91845, -75.31210 (se detecta automático)" /></div>
-          <div class="campo" style="grid-column: 1 / -1;">
-            <label>🎥 Galería Multivideo del Proyecto (Sube varios videos con compresión automática para celular o pega URLs)</label>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <input type="text" id="cfg-video-tour" placeholder="https://youtu.be... (opcional: pega enlace y pulsa + URL)" style="flex:1; min-width:210px;" />
-              <button type="button" class="btn-top" style="border-color:#a855f7;" onclick="agregarUrlVideoGaleria()">➕ Agregar URL</button>
+          <div class="campo"><label>Enlace Google Maps del Proyecto</label><input type="text" id="cfg-maps" placeholder="https://goo.gl..." onchange="resolverCoordenadasMaps(this.value)" onblur="resolverCoordenadasMaps(this.value)" /></div>
+          <div class="campo"><label>📍 Coordenadas Satélite (Lat, Lng)</label><input type="text" id="cfg-coords-maps" placeholder="Ej. -11.91845, -75.31210" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="campo"><label>PIN Inicial de Asesores</label><input type="text" id="cfg-pin-asesor" /></div>
+          <div class="campo"><label>PIN Maestro de Gerencia</label><input type="text" id="cfg-pin-gerente" /></div>
+        </div>
+        <div style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:14px;">
+          <div class="campo">
+            <label>🖼️ Galería de Fotos del Proyecto</label>
+            <input type="file" id="inp-subir-fotos" accept="image/*" multiple style="display:none;" onchange="procesarFotosSubidas(this.files)" />
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <button type="button" onclick="document.getElementById('inp-subir-fotos').click()" style="background:linear-gradient(135deg,#0B1F3A,#1E3A8A); color:#FDE68A; border:1.5px solid #D4AF37; border-radius:9px; padding:9px 15px; font-weight:800; font-size:0.82rem; cursor:pointer;">+ Agregar Fotos</button>
+              <span id="lbl-conteo-fotos" style="font-size:0.78rem; color:#475569; font-weight:700;">0 fotos cargadas</span>
+            </div>
+            <div id="grid-miniaturas-gal" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
+          </div>
+          <div class="campo" style="border-top:1px solid #E2E8F0; padding-top:12px;">
+            <label>🎥 Galería Multivideo del Proyecto (Sube videos comprimidos o pega URLs)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="cfg-video-tour" placeholder="https://youtu.be... (pega enlace y pulsa + URL)" style="flex:1; min-width:210px;" />
+              <button type="button" class="btn-top" style="background:#0B1F3A !important; color:#FDE68A !important; border:1.5px solid #D4AF37 !important;" onclick="agregarUrlVideoGaleria()">➕ Agregar URL</button>
               <label style="background:linear-gradient(135deg,#4C1D95,#6D28D9) !important; color:#FFFFFF !important; border:1.5px solid #DDD6FE !important; box-shadow:0 4px 12px rgba(109,40,217,0.35) !important; padding:9px 13px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; white-space:nowrap; margin:0;">
                 📤 Subir Videos (Compresión Móvil Auto)
                 <input type="file" id="cfg-video-file" accept="video/*,.mp4,.webm,.mov,.m4v,.mkv,.avi,.webp,.gif" multiple onchange="subirVideoProyecto(this)" style="display:none;" />
               </label>
             </div>
-            <span id="lbl-estado-video" style="font-size:0.74rem; color:#a78bfa; font-weight:700; display:block; margin-top:4px;"></span>
+            <span id="lbl-estado-video" style="font-size:0.76rem; color:#5B21B6; font-weight:700; display:block; margin-top:4px;"></span>
             <div id="lista-videos-cfg" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:8px; margin-top:8px;"></div>
           </div>
-          <div class="campo"><label>PIN Inicial de Asesores</label><input type="text" id="cfg-pin-asesor" /></div>
-          <div class="campo"><label>PIN Maestro de Gerencia</label><input type="text" id="cfg-pin-gerente" /></div>
         </div>
       </div>
       <div class="card">
