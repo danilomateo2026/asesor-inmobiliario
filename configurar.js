@@ -5418,7 +5418,7 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
     const lp = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
     let cambio = false;
     Object.keys(lp).forEach(k => {
-      if (esBasura(k, lp[k]) || (k !== "hualianta-1" && String(lp[k]?.nombreProyecto || "").trim().toLowerCase() === "hualianta 1" && !(lp[k]?.inventarioLotes?.length))) {
+      if (esBasura(k, lp[k]) || (k !== "hualianta-1" && k !== "proyecto-principal" && String(lp[k]?.nombreProyecto || "").trim().toLowerCase() === "hualianta 1" && !(lp[k]?.inventarioLotes?.length))) {
         delete lp[k];
         cambio = true;
         fetch(FB + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
