@@ -5339,3 +5339,5 @@ document.addEventListener("input", function(e) {
     return origFetch.call(this, input, init);
   };
 })();
+
+window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-video-tour"),u=(inp?.value||"").trim();if(!u)return alert("Pega primero la URL del video (YouTube/TikTok/MP4).");if(!window.galeriaVideosProyecto)window.galeriaVideosProyecto=[];window.galeriaVideosProyecto.push(u);inp.value="";if(typeof renderizarGaleriaVideosCfg==="function")renderizarGaleriaVideosCfg();else if(typeof guardarConfiguracion==="function")guardarConfiguracion();alert("✅ Video agregado a la galería.");};
