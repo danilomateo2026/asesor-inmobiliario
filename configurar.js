@@ -5497,7 +5497,7 @@ document.addEventListener("input", function(e) {
 
 (async function hidratarDesdeFirebaseDirecto() {
   try {
-    const fbBase = "https://firebaseio.com";
+    const fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com";
     const savedId = localStorage.getItem("arcocasas_proyecto_activo_cfg");
     const targetId = (savedId && savedId.trim()) ? savedId.trim() : ((typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal");
     const rAll = await fetch(fbBase + "/inmobiliaria.json?t=" + Date.now());
