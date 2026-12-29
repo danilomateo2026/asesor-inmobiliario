@@ -5436,7 +5436,7 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
     const sel = document.getElementById("sel-proyecto-cfg");
     if (sel) {
       Array.from(sel.options).forEach(opt => {
-        if (/centenario|eucapiltos|eucaliptos/.test(opt.textContent.toLowerCase()) || (opt.value !== "hualianta-1" && opt.textContent.trim().toLowerCase() === "hualianta 1")) {
+        if (opt.value !== "proyecto-principal" && /centenario|eucapiltos|eucaliptos/.test(opt.textContent.toLowerCase())) {
           opt.remove();
         }
       });
