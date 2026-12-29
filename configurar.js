@@ -2071,15 +2071,27 @@ const _svgGuardado = urlsLocalesPlanos.svg
   || (localStorage.getItem("arcocasas_svg_local_" + idActivo) ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(localStorage.getItem("arcocasas_svg_local_" + idActivo)) : "");
 const _valSvg = (document.getElementById("cfg-arch-svg").value || "").trim();
 const rutaSvg = _svgGuardado || (_valSvg ? resolverRutaProy(_valSvg, "") : "");
-if (!rutaSvg) { imgSvg.innerHTML = ""; } else if (rutaSvg.startsWith("data:image/svg+xml")) {
+if (!rutaSvg) { imgSvg.innerHTML = ""; imgSvg.style.display = "none"; } else if (rutaSvg.startsWith("data:image/svg+xml")) {
   try {
     const rawDec = decodeURIComponent(rutaSvg.split(",").slice(1).join(","));
-    imgSvg.innerHTML = rawDec;
+    imgSvg.style.display = "block";
+    imgSvg.innerHTML = rawDec.replace(/<\?xml.*?\?>/g, "").trim();
     const sEl = imgSvg.querySelector("svg");
-    if (sEl) { sEl.removeAttribute("width"); sEl.removeAttribute("height"); sEl.setAttribute("preserveAspectRatio", "xMidYMid meet"); sEl.style.width = "100%"; sEl.style.height = "100%"; }
+    if (sEl) {
+      if (!sEl.getAttribute("viewBox")) {
+        sEl.setAttribute("viewBox", "0 0 " + (parseFloat(sEl.getAttribute("width")) || 1376) + " " + (parseFloat(sEl.getAttribute("height")) || 768));
+      }
+      sEl.removeAttribute("width");
+      sEl.removeAttribute("height");
+      sEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      sEl.style.width = "100%";
+      sEl.style.height = "100%";
+      sEl.style.display = "block";
+    }
   } catch(_) {}
 } else fetch(rutaSvg).then(function(r) { if (!r.ok) throw new Error("SVG no encontrado"); return r.text(); }).then(function(txt) {
-  if (!txt.includes("<svg")) { imgSvg.innerHTML = ""; return; }
+  if (!txt.includes("<svg")) { imgSvg.innerHTML = ""; imgSvg.style.display = "none"; return; }
+  imgSvg.style.display = "block";
   imgSvg.innerHTML = txt.replace(/<\?xml.*?\?>/g, "").trim();
   const sEl = imgSvg.querySelector("svg");
   if (sEl) {
