@@ -1363,6 +1363,8 @@ cargarFormulario(idActivo);
     const r = await fetch("https://firebaseio.com" + encodeURIComponent(pidNow) + "/config.json?t=" + Date.now());
     const d = r.ok ? await r.json() : null;
     if (d && typeof d === "object" && idActivo === pidNow) {
+      listaProyectos[pidNow] = Object.assign({}, listaProyectos[pidNow] || {}, d);
+      cargarFormulario(pidNow);
       const gf = Array.isArray(d.galeriaFotos) ? d.galeriaFotos : (d.galeriaFotos && typeof d.galeriaFotos === "object" ? Object.values(d.galeriaFotos).filter(Boolean) : null);
       if (gf) {
         if (listaProyectos[pidNow]) listaProyectos[pidNow].galeriaFotos = [...gf];
@@ -1383,8 +1385,12 @@ cargarFormulario(idActivo);
         if (ep.svgPlano) { if (pAct) pAct.svgPlano = ep.svgPlano; urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ep.svgPlano); try { localStorage.setItem("arcocasas_svg_local_" + pidNow, ep.svgPlano); } catch(_) {} }
       } else {
         if (typeof ESTUDIO_POLIGONOS !== "undefined") ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length);
+if (typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.splice(0, ESTUDIO_PISTAS.length);
+if (typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length);
         if (typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS.splice(0, ESTUDIO_LINEAS.length);
         if (typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length);
+if (typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.splice(0, ESTUDIO_PISTAS.length);
+if (typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length);
       }
       if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
       if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
@@ -1753,7 +1759,36 @@ async function guardarTodoSistema(silencioso = false) {
       activoBonoDescuento: document.getElementById("chk-promo-desc") ? !document.getElementById("chk-promo-desc").classList.contains("off") : false,
       bonoDescuentoPromo: Number(document.getElementById("cfg-promo-desc")?.value) || 0,
       activoTiempoFinanciamiento: document.getElementById("chk-tiempo-fin") ? !document.getElementById("chk-tiempo-fin").classList.contains("off") : false,
-      tiempoFinanciamientoMeses: Number(document.getElementById("cfg-tiempo-fin")?.value) || 24
+      tiempoFinanciamientoMeses: Number(document.getElementById("cfg-tiempo-fin")?.value) || 24,
+      nombreEmpresa: (document.getElementById("cfg-empresa")?.value || "").trim(),
+      nombreProyecto: (document.getElementById("cfg-proyecto")?.value || "").trim(),
+      ubicacion: (document.getElementById("cfg-ubicacion")?.value || "").trim(),
+      tipoInmueble: (document.getElementById("cfg-tipo-inmueble")?.value || "Lote").trim(),
+      numeroWhatsapp: (document.getElementById("cfg-wsp")?.value || "").trim(),
+      enlaceGoogleMaps: (document.getElementById("cfg-maps")?.value || "").trim(),
+      coordenadasMaps: (document.getElementById("cfg-coords-maps")?.value || "").trim(),
+      urlVideoTour: (document.getElementById("cfg-video-tour")?.value || "").trim(),
+      titularCuenta: (document.getElementById("cfg-titular")?.value || "").trim(),
+      rucEmpresa: (document.getElementById("cfg-ruc")?.value || "").trim(),
+      cuentaBCP: (document.getElementById("cfg-bcp")?.value || "").trim(),
+      cuentaInterbank: (document.getElementById("cfg-interbank")?.value || "").trim(),
+      cuentaCajaHuancayo: (document.getElementById("cfg-caja")?.value || "").trim(),
+      numeroYapePlin: (document.getElementById("cfg-yape")?.value || "").trim(),
+      activoBCP: document.getElementById("chk-bcp") ? !document.getElementById("chk-bcp").classList.contains("off") : true,
+      activoInterbank: document.getElementById("chk-interbank") ? !document.getElementById("chk-interbank").classList.contains("off") : true,
+      activoCaja: document.getElementById("chk-caja") ? !document.getElementById("chk-caja").classList.contains("off") : true,
+      activoYape: document.getElementById("chk-yape") ? !document.getElementById("chk-yape").classList.contains("off") : true,
+      docPartidaSunarp: (document.getElementById("cfg-doc-sunarp")?.value || "").trim(),
+      docHabilitacionUrbana: (document.getElementById("cfg-doc-hab")?.value || "").trim(),
+      docPlanoPerimetrico: (document.getElementById("cfg-doc-plano")?.value || "").trim(),
+      docContratoSeparacion: (document.getElementById("cfg-doc-contrato")?.value || "").trim(),
+      documentosLegales: {
+        sunarp: (document.getElementById("cfg-doc-sunarp")?.value || "").trim(),
+        habilitacion: (document.getElementById("cfg-doc-hab")?.value || "").trim(),
+        planoPerimetrico: (document.getElementById("cfg-doc-plano")?.value || "").trim(),
+        contratoSeparacion: (document.getElementById("cfg-doc-contrato")?.value || "").trim()
+      },
+      galeriaFotos: Array.isArray(window.GALERIA_ACTUAL_CFG) ? window.GALERIA_ACTUAL_CFG : []
     };
     await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + _pidDirecto + "/config.json", { method: "PATCH", body: JSON.stringify(_payloadD) });
   } catch (_) {}
