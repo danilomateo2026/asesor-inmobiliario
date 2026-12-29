@@ -1354,6 +1354,21 @@ if (e && e.target && e.target.value) {
 idActivo = e.target.value;
 try { localStorage.setItem("arcocasas_proyecto_activo_cfg", idActivo); } catch(_) {}
 cargarFormulario(idActivo);
+(async () => {
+  try {
+    const pidNow = idActivo;
+    const r = await fetch("https://firebaseio.com" + encodeURIComponent(pidNow) + "/config.json?t=" + Date.now());
+    const d = r.ok ? await r.json() : null;
+    if (d && typeof d === "object" && idActivo === pidNow) {
+      const gf = Array.isArray(d.galeriaFotos) ? d.galeriaFotos : (d.galeriaFotos && typeof d.galeriaFotos === "object" ? Object.values(d.galeriaFotos).filter(Boolean) : null);
+      if (gf) {
+        if (listaProyectos[pidNow]) listaProyectos[pidNow].galeriaFotos = [...gf];
+        window.GALERIA_ACTUAL_CFG = [...gf];
+        if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
+      }
+    }
+  } catch (_) {}
+})();
 };
 }
 async function crearNuevoProyecto() {
@@ -1396,7 +1411,14 @@ if (el) { el.innerText = msg; el.style.color = color; }
 function cargarFormulario(id) {
 const p = listaProyectos[id] || BASE_DEFAULT;
 document.getElementById("cfg-empresa").value = p.nombreEmpresa || "";
-try { const bLocal = JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + id) || "null"); if (bLocal && typeof bLocal === "object") Object.assign(p, bLocal); } catch(e) {}
+try {
+  const bLocal = JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + id) || "null");
+  if (bLocal && typeof bLocal === "object") {
+    delete bLocal.galeriaFotos;
+    delete bLocal.inventarioLotes;
+    Object.assign(p, bLocal);
+  }
+} catch(e) {}
 document.getElementById("cfg-proyecto").value = p.nombreProyecto || "";
 const _sCfg = document.getElementById("sel-proyecto-cfg");
 if (_sCfg && p.nombreProyecto) {
@@ -2183,7 +2205,10 @@ async function sincronizarGaleriaNubeDirecto() {
     const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (localStorage.getItem("arcocasas_proyecto_activo_cfg") || "proyecto-principal");
     const arr = Array.isArray(window.GALERIA_ACTUAL_CFG) ? [...window.GALERIA_ACTUAL_CFG] : [];
     if (typeof listaProyectos === "object" && listaProyectos[pid]) listaProyectos[pid].galeriaFotos = arr;
-    try { localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos)); } catch (_) {}
+    try {
+      localStorage.removeItem("arcocasas_borrador_cfg_" + pid);
+      localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
+    } catch (_) {}
     if (typeof setEstado === "function") setEstado("⏳ Sincronizando galería (" + arr.length + " fotos) en nube...", "#38bdf8");
     const fb = "https://firebaseio.com";
     const r = await fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
