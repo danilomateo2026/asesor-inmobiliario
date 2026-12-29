@@ -1447,7 +1447,21 @@ function exportarLeadsCSV() {
   const blob = new Blob(["\uFEFF" + cab.concat(filas).join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Leads_CRM_" + Date.now() + ".csv"; a.click();
 }
+function fusionarPostoresEnCRM(){
+  try{
+    const post=JSON.parse(localStorage.getItem("arcocasas_postores_general")||"[]");
+    if(!Array.isArray(post)||!post.length)return;
+    const crm=obtenerLeadsCRM(),keys=new Set(crm.map(x=>(x.telefono||x.cliente||"").toLowerCase().trim()));
+    let add=0;
+    post.forEach((pt,idx)=>{
+      const k=String(pt.telefono||pt.tel||pt.nombre||"").toLowerCase().trim();
+      if(k&&!keys.has(k)){keys.add(k);crm.unshift({id:"VIP_"+Date.now()+"_"+idx,fecha:pt.fecha||new Date().toLocaleDateString("es-PE"),cliente:pt.nombre||"Cliente VIP",telefono:pt.telefono||pt.tel||"",proyecto:pt.proyecto||"Catálogo VIP",lote:pt.lote||"Interés VIP",precio:pt.precio||"-",cuota:"-",asesor:pt.asesor||"Catálogo",estado:"NUEVO",nota:pt.nota||"Captado desde Catálogo VIP"});add++;}
+    });
+    if(add>0)guardarLeadsCRM(crm);
+  }catch(_){}
+}
 function abrirModalCRM(esRefresco) {
+  fusionarPostoresEnCRM();
   if (!esRefresco) sincronizarLeadsNube(true);
   let m = document.getElementById("modal-crm-asesor");
   if (!m) {
@@ -1459,33 +1473,64 @@ function abrirModalCRM(esRefresco) {
   renderizarModalCRM();
   m.style.display = "flex";
 }
+let _formNuevoLeadAbierto = false;
+window.toggleFormNuevoLeadCRM = function() { _formNuevoLeadAbierto = !_formNuevoLeadAbierto; renderizarModalCRM(); };
+window.guardarNuevoLeadManualCRM = function() {
+  const nom = (document.getElementById("crm-new-nom")?.value || "").trim();
+  const tel = (document.getElementById("crm-new-tel")?.value || "").trim();
+  const lote = (document.getElementById("crm-new-lote")?.value || "Por definir").trim();
+  const nota = (document.getElementById("crm-new-nota")?.value || "").trim();
+  if (!nom) return alert("Ingresa el nombre del prospecto.");
+  const lista = obtenerLeadsCRM();
+  const asesorNom = (typeof sesionAsesor !== "undefined" && sesionAsesor?.nombre) ? sesionAsesor.nombre : "Asesor";
+  lista.unshift({ id: "LEAD_" + Date.now(), fecha: new Date().toLocaleDateString("es-PE"), cliente: nom, telefono: tel, proyecto: (typeof CFG !== "undefined" && CFG?.nombreProyecto) ? CFG.nombreProyecto : "Proyecto", lote, precio: "-", cuota: "-", asesor: asesorNom, estado: "NUEVO", nota });
+  _formNuevoLeadAbierto = false;
+  guardarLeadsCRM(lista);
+  renderizarModalCRM();
+};
+window.guardarNotaLeadCRM = function(id, val) {
+  const lista = obtenerLeadsCRM(), it = lista.find(x => x.id === id);
+  if (it) { it.nota = String(val || "").trim(); guardarLeadsCRM(lista); }
+};
+let _filtroEstadoCRM = "TODOS", _busquedaCRM = "";
+window.filtrarCRMAsesor = function(est, txt) {
+  if (est !== null) _filtroEstadoCRM = est;
+  if (txt !== null) _busquedaCRM = String(txt || "").toLowerCase().trim();
+  renderizarModalCRM();
+};
 function renderizarModalCRM() {
   const m = document.getElementById("modal-crm-asesor");
   if (!m) return;
   const lista = obtenerLeadsCRM();
   const asesorNom = (typeof sesionAsesor !== "undefined" && sesionAsesor?.nombre) ? sesionAsesor.nombre : "tu asesor";
   const waHost = "https://api." + "whatsapp" + ".com/send?";
-  const colores = { NUEVO: "#ef4444", CONTACTADO: "#0284c7", VISITA: "#f59e0b", SEPARADO: "#16a34a", DESCARTADO: "#64748b" };
-
-  const cards = lista.length ? lista.map(l => {
+  const colores = { NUEVO: "#DC2626", CONTACTADO: "#0284C7", VISITA: "#D97706", SEPARADO: "#059669", DESCARTADO: "#64748B" };
+  const cnt = { TODOS: lista.length, NUEVO: 0, CONTACTADO: 0, VISITA: 0, SEPARADO: 0 };
+  lista.forEach(x => { if (cnt[x.estado] !== undefined) cnt[x.estado]++; });
+  const filtrada = lista.filter(l => {
+    const okEst = _filtroEstadoCRM === "TODOS" || l.estado === _filtroEstadoCRM;
+    const blob = `${l.cliente||""} ${l.telefono||""} ${l.lote||""} ${l.proyecto||""} ${l.nota||""}`.toLowerCase();
+    return okEst && (!_busquedaCRM || blob.includes(_busquedaCRM));
+  });
+  const pill = (k, lbl) => {
+    const act = _filtroEstadoCRM === k;
+    return `<button type="button" onclick="filtrarCRMAsesor('${k}',null)" style="padding:5px 10px;border-radius:99px;font-size:0.73rem;font-weight:800;cursor:pointer;border:1.5px solid ${act?"#0B1F3A":"#D6CBB8"};background:${act?"#0B1F3A":"#FFFFFF"};color:${act?"#FDE68A":"#0B1F3A"};white-space:nowrap;">${lbl} (${cnt[k]??0})</button>`;
+  };
+  const cards = filtrada.length ? filtrada.map(l => {
     let tel = String(l.telefono || "").replace(/\D/g, "");
     if (tel.length === 9) tel = "51" + tel;
-    const mkWa = (txt) => {
-      const enc = encodeURIComponent(txt);
-      return tel ? `${waHost}phone=${tel}&text=${enc}` : `${waHost}text=${enc}`;
-    };
+    const mkWa = (txt) => (tel ? `${waHost}phone=${tel}&text=${encodeURIComponent(txt)}` : `${waHost}text=${encodeURIComponent(txt)}`);
     const w1 = mkWa(`Hola *${l.cliente}* 👋 Soy *${asesorNom}*. Recibí tu solicitud sobre el *${l.lote}* de *${l.proyecto}*. ¿Te comparto la ubicación exacta para coordinar una visita?`);
     const w2 = mkWa(`Hola *${l.cliente}* 📅 Te recuerdo nuestra visita agendada a *${l.proyecto}* para revisar el *${l.lote}* (${l.precio}). ¿Confirmamos horario?`);
     const w3 = mkWa(`Hola *${l.cliente}* 🔥 El *${l.lote}* de *${l.proyecto}* sigue disponible con cuota ref. de *${l.cuota}*. ¿Lo separamos hoy antes de que se reserve?`);
-
-    return `<div style="background:#1e293b;border:1px solid #334155;border-left:4px solid ${colores[l.estado]||'#38bdf8'};border-radius:12px;padding:12px;margin-bottom:10px;">
+    return `<div style="background:#FFFFFF;border:1.5px solid #DFD4C0;border-left:5px solid ${colores[l.estado]||"#0B1F3A"};border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 3px 10px rgba(11,31,58,0.06);">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
         <div>
-          <strong style="font-size:0.92rem;color:#fff;">${l.cliente}</strong>
-          <span style="font-size:0.74rem;color:#94a3b8;margin-left:6px;">${l.telefono || "Sin tel."} • ${l.fecha}</span>
-          <div style="font-size:0.78rem;color:#38bdf8;font-weight:800;margin-top:2px;">📍 ${l.proyecto} — ${l.lote} (${l.precio})</div>
+          <strong style="font-size:0.93rem;color:#0B1F3A;">${l.cliente}</strong>
+          <span style="font-size:0.74rem;color:#64748B;display:block;">📞 ${l.telefono || "Sin tel."} • ${l.fecha || ""}</span>
+          <div style="font-size:0.78rem;color:#0369A1;font-weight:800;margin-top:3px;">📍 ${l.proyecto} — ${l.lote} (${l.precio})</div><input type="text" value="${String(l.nota||"").replace(/"/g,"&quot;")}" onchange="guardarNotaLeadCRM('${l.id}',this.value)" placeholder="📝 Añadir nota rápida (ej. Visita sábado 10am)..." style="margin-top:6px;width:100%;box-sizing:border-box;padding:5px 8px;border-radius:7px;border:1px dashed #CBD5E1;background:#FAF7F0;color:#0B1F3A;font-size:0.73rem;font-weight:600;" />
         </div>
-        <select onchange="cambiarEstadoLead('${l.id}', this.value)" style="background:#0f172a;border:1px solid #475569;color:#fff;border-radius:8px;padding:5px 8px;font-size:0.75rem;font-weight:800;">
+        <select onchange="cambiarEstadoLead('${l.id}', this.value)" style="background:#FAF7F0;border:1.5px solid #D4AF37;color:#0B1F3A;border-radius:9px;padding:5px 8px;font-size:0.75rem;font-weight:800;">
           <option value="NUEVO" ${l.estado==="NUEVO"?"selected":""}>🔴 Nuevo</option>
           <option value="CONTACTADO" ${l.estado==="CONTACTADO"?"selected":""}>🔵 Contactado</option>
           <option value="VISITA" ${l.estado==="VISITA"?"selected":""}>🟡 Visita Agendada</option>
@@ -1493,29 +1538,32 @@ function renderizarModalCRM() {
           <option value="DESCARTADO" ${l.estado==="DESCARTADO"?"selected":""}>⚪ Descartado</option>
         </select>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;">
-        <a href="${w1}" target="_blank" rel="noopener" style="padding:5px 9px;border-radius:7px;background:#0284c7;color:#fff;font-size:0.72rem;font-weight:800;text-decoration:none;">💬 1. Primer Contacto</a>
-        <a href="${w2}" target="_blank" rel="noopener" style="padding:5px 9px;border-radius:7px;background:#d97706;color:#fff;font-size:0.72rem;font-weight:800;text-decoration:none;">📅 2. Recordar Visita</a>
-        <a href="${w3}" target="_blank" rel="noopener" style="padding:5px 9px;border-radius:7px;background:#16a34a;color:#fff;font-size:0.72rem;font-weight:800;text-decoration:none;">🔥 3. Cierre / Bono</a>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;">
+        <a href="${w1}" target="_blank" rel="noopener" style="text-align:center;padding:6px 6px;border-radius:8px;background:#0284C7;color:#fff;font-size:0.71rem;font-weight:800;text-decoration:none;">💬 1. Contacto</a>
+        <a href="${w2}" target="_blank" rel="noopener" style="text-align:center;padding:6px 6px;border-radius:8px;background:#D97706;color:#fff;font-size:0.71rem;font-weight:800;text-decoration:none;">📅 2. Visita</a>
+        <a href="${w3}" target="_blank" rel="noopener" style="text-align:center;padding:6px 6px;border-radius:8px;background:#059669;color:#fff;font-size:0.71rem;font-weight:800;text-decoration:none;">🔥 3. Cierre</a>
       </div>
     </div>`;
-  }).join("") : '<p style="text-align:center;color:#94a3b8;padding:24px;">Aún no hay prospectos agendados. Cuando un cliente solicite visita o proforma en el visor, aparecerá aquí automáticamente.</p>';
-
-  m.innerHTML = `<div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column;color:#f8fafc;font-family:system-ui,sans-serif;box-shadow:0 20px 45px rgba(0,0,0,0.65);">
-    <div style="padding:16px 18px;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+  }).join("") : `<p style="text-align:center;color:#64748B;padding:24px;font-weight:700;">Sin prospectos en esta vista.</p>`;
+  m.innerHTML = `<div style="background:#FAF7F0;border:2px solid #D4AF37;border-radius:18px;max-width:640px;width:100%;max-height:88vh;display:flex;flex-direction:column;color:#0B1F3A;font-family:'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 20px 45px rgba(8,23,43,0.55);overflow:hidden;">
+    <div style="padding:14px 16px;background:linear-gradient(135deg,#08172B,#0B1F3A);color:#fff;border-bottom:2px solid #D4AF37;display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <div>
-        <div style="font-size:0.7rem;font-weight:900;color:#38bdf8;">🎯 AUTOMATIZACIÓN DE SEGUIMIENTO</div>
-        <h3 style="margin:2px 0 0;font-size:1.05rem;font-weight:900;">CRM de Prospectos y Visitas (${lista.length})</h3>
+        <div style="font-size:0.68rem;font-weight:900;color:#FDE68A;letter-spacing:0.06em;">🎯 CRM EJECUTIVO DEL ASESOR</div>
+        <h3 style="margin:2px 0 0;font-size:1.02rem;font-weight:900;">Prospectos y Seguimiento (${lista.length})</h3>
       </div>
       <div style="display:flex;gap:6px;">
-        <button type="button" onclick="exportarLeadsCSV()" style="background:#0f766e;border:0;color:#fff;border-radius:8px;padding:6px 10px;font-size:0.75rem;font-weight:800;cursor:pointer;">📥 Excel/CSV</button>
-        <button type="button" onclick="document.getElementById('modal-crm-asesor').style.display='none'" style="background:#1e293b;border:0;color:#fff;border-radius:8px;padding:6px 10px;font-weight:900;cursor:pointer;">✕</button>
+        <button type="button" onclick="toggleFormNuevoLeadCRM()" style="background:#D4AF37;border:1px solid #FDE68A;color:#0B1F3A;border-radius:8px;padding:6px 10px;font-size:0.74rem;font-weight:900;cursor:pointer;">+ Lead</button><button type="button" onclick="exportarLeadsCSV()" style="background:#059669;border:1px solid #6EE7B7;color:#fff;border-radius:8px;padding:6px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">📥 CSV</button>
+        <button type="button" onclick="document.getElementById('modal-crm-asesor').style.display='none'" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:8px;padding:6px 10px;font-weight:900;cursor:pointer;">✕</button>
       </div>
     </div>
-    <div style="padding:14px 18px;overflow-y:auto;">${cards}</div>
+    <div style="padding:10px 14px;background:#F3EDE0;border-bottom:1px solid #DFD4C0;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${pill("TODOS","Todos")}${pill("NUEVO","🔴 Nuevos")}${pill("CONTACTADO","🔵 Contact.")}${pill("VISITA","🟡 Visitas")}${pill("SEPARADO","🟢 Separados")}</div>
+      <input type="text" value="${_busquedaCRM}" oninput="filtrarCRMAsesor(null,this.value)" placeholder="🔍 Buscar por nombre, teléfono o lote..." style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:1.5px solid #D6CBB8;background:#FFFFFF;color:#0B1F3A;font-size:0.8rem;font-weight:700;" />
+    </div>
+    <div id="crm-slot-nuevo">${_formNuevoLeadAbierto ? `<div style="padding:11px 14px;background:#FFFBEB;border-bottom:1.5px solid #D4AF37;display:grid;grid-template-columns:1fr 1fr;gap:7px;"><input id="crm-new-nom" placeholder="Nombre del cliente *" style="padding:7px 9px;border-radius:8px;border:1px solid #CBD5E1;font-size:0.78rem;font-weight:700;" /><input id="crm-new-tel" placeholder="Celular / WhatsApp" style="padding:7px 9px;border-radius:8px;border:1px solid #CBD5E1;font-size:0.78rem;font-weight:700;" /><input id="crm-new-lote" placeholder="Lote de interés (ej. Mz A - Lt 4)" style="padding:7px 9px;border-radius:8px;border:1px solid #CBD5E1;font-size:0.78rem;font-weight:700;" /><input id="crm-new-nota" placeholder="Nota / presupuesto" style="padding:7px 9px;border-radius:8px;border:1px solid #CBD5E1;font-size:0.78rem;font-weight:700;" /><button type="button" onclick="guardarNuevoLeadManualCRM()" style="grid-column:1/-1;padding:8px;border-radius:9px;border:0;background:#0B1F3A;color:#FDE68A;font-size:0.78rem;font-weight:900;cursor:pointer;">💾 Guardar Prospecto en Nube</button></div>` : ""}</div>
+    <div style="padding:12px 14px;overflow-y:auto;">${cards}</div>
   </div>`;
 }
-
 (function initBotonCRMAsesor() {
   const montar = () => {
     const refBtn = document.getElementById("btn-mi-enlace");
