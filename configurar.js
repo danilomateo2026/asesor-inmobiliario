@@ -1538,15 +1538,7 @@ if (_sCfg && p.nombreProyecto) {
 }
 setTimeout(() => {
   try {
-    const domSnap = JSON.parse(localStorage.getItem("arcocasas_dom_avanzada_" + id) || "null");
-    if (domSnap && typeof domSnap === "object") {
-      Object.keys(domSnap).forEach(k => {
-        const el = document.getElementById(k);
-        if (!el || el.type === "file") return;
-        if (el.type === "checkbox" || el.type === "radio") el.checked = !!domSnap[k];
-        else el.value = domSnap[k];
-      });
-    }
+    try { localStorage.removeItem("arcocasas_dom_avanzada_" + id); } catch(_) {}
     const b64Logo = localStorage.getItem("arcocasas_logo_b64_" + id) || (p.logoEmpresa && p.logoEmpresa.startsWith("data:image") ? p.logoEmpresa : "");
     if (b64Logo) {
       window.__LOGO_DATA_URL_CFG = b64Logo;
@@ -1577,10 +1569,11 @@ aplicarEstadoBancoUI("bcp", p.activoBCP !== false);
 aplicarEstadoBancoUI("interbank", p.activoInterbank !== false);
 aplicarEstadoBancoUI("caja", p.activoCaja !== false);
 aplicarEstadoBancoUI("yape", p.activoYape !== false);
-document.getElementById("cfg-doc-sunarp").value = p.docPartidaSunarp || "";
-document.getElementById("cfg-doc-hab").value = p.docHabilitacionUrbana || "";
-document.getElementById("cfg-doc-plano").value = p.docPlanoPerimetrico || "";
-document.getElementById("cfg-doc-contrato").value = p.docContratoSeparacion || "";
+const _dlP = p.documentosLegales || {};
+document.getElementById("cfg-doc-sunarp").value = p.docPartidaSunarp || _dlP.sunarp || p.docSunarp || "";
+document.getElementById("cfg-doc-hab").value = p.docHabilitacionUrbana || _dlP.habilitacion || p.docHabilitacion || "";
+document.getElementById("cfg-doc-plano").value = p.docPlanoPerimetrico || _dlP.planoPerimetrico || "";
+document.getElementById("cfg-doc-contrato").value = p.docContratoSeparacion || _dlP.contratoSeparacion || p.docContrato || "";
 document.getElementById("cfg-promo-sep").value = p.montoSeparacionPromo || 500;
 document.getElementById("cfg-promo-desc").value = p.bonoDescuentoPromo || 5000;
 if(document.getElementById("cfg-tiempo-fin")) document.getElementById("cfg-tiempo-fin").value = p.tiempoFinanciamientoMeses || 24;
