@@ -2470,15 +2470,18 @@ async function cargarPdfGuiaEstudio(file) {
   const lbl = document.getElementById("estado-estudio-plano");
   if (lbl) lbl.innerText = "⏳ Convirtiendo plano PDF en alta definición...";
   try {
+    window.pdfjsLib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
     if (!window.pdfjsLib) {
       await new Promise((ok, err) => {
         const s = document.createElement("script");
-        s.src = "pdf.min.js";
+        s.src = "pdf.min.js?v=3.11.174";
         s.onload = ok; s.onerror = () => err(new Error("No se pudo cargar motor PDF.js"));
         document.head.appendChild(s);
       });
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
+      window.pdfjsLib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
     }
+    if (!window.pdfjsLib) throw new Error("Motor PDF.js no inicializado en ventana");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js?v=3.11.174";
     const buf = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
     const page = await pdf.getPage(1);
