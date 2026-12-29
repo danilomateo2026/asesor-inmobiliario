@@ -26,7 +26,10 @@ const NubeInmobiliaria = (function() {
     const cfg = typeof PROYECTO !== "undefined" ? PROYECTO : {};
     let urlBase = (cfg.urlFirebase || (typeof window.obtenerUrlFirebaseSegura === "function" ? window.obtenerUrlFirebaseSegura() : "") || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com").trim().replace(new RegExp("/+$"), "");
     if (!urlBase || /^https?:\/\/firebaseio\.com$/i.test(urlBase) || !urlBase.includes("-default-rtdb.")) urlBase = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
-    const slug = (typeof idActivo !== "undefined" && idActivo) ||
+    const _domSel = (typeof document !== "undefined" && document.getElementById("sel-proyecto-cfg")) ? document.getElementById("sel-proyecto-cfg").value : "";
+    const slug = (_domSel && _domSel.trim()) ||
+                 (typeof window !== "undefined" && window.idActivo) ||
+                 (typeof idActivo !== "undefined" && idActivo) ||
                  (cfg && cfg.id) ||
                  (typeof PROYECTO_ACTUAL_ID !== "undefined" && PROYECTO_ACTUAL_ID) ||
                  (cfg.nombreProyecto || "proyecto-principal").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") ||
