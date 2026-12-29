@@ -2455,11 +2455,11 @@ async function cargarPdfGuiaEstudio(file) {
     if (!window.pdfjsLib) {
       await new Promise((ok, err) => {
         const s = document.createElement("script");
-        s.src = "https://cloudflare.com";
+        s.src = "pdf.min.js";
         s.onload = ok; s.onerror = () => err(new Error("No se pudo cargar motor PDF.js"));
         document.head.appendChild(s);
       });
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
     }
     const buf = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
@@ -5275,6 +5275,11 @@ document.addEventListener("input", function(e) {
       setV("cfg-titular", cfgNube.titularCuenta);
       setV("cfg-ruc", cfgNube.rucEmpresa);
       setV("cfg-bcp", cfgNube.cuentaBCP);
+      const _dl = cfgNube.documentosLegales || {};
+      setV("cfg-doc-sunarp", _dl.sunarp || cfgNube.docSunarp || cfgNube.partidaSunarp);
+      setV("cfg-doc-hab", _dl.habilitacion || cfgNube.docHabilitacion || cfgNube.habilitacionUrbana);
+      setV("cfg-doc-plano", _dl.planoPerimetrico || cfgNube.docPlanoPerimetrico || cfgNube.planoPerimetrico);
+      setV("cfg-doc-contrato", _dl.contratoSeparacion || cfgNube.docContrato || cfgNube.contratoSeparacion);
       setV("cfg-interbank", cfgNube.cuentaInterbank);
       setV("cfg-caja", cfgNube.cuentaCajaHuancayo);
       setV("cfg-yape", cfgNube.numeroYapePlin);
