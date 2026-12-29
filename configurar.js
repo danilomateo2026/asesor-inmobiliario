@@ -1627,12 +1627,14 @@ document.getElementById("cfg-arch-movil").value = est.archivoTerrenoMovil || (_e
     if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
   } catch (_) {}
 })();
-document.getElementById("cfg-cal-pc").value = est.calibracionPc || "translate(-482px, 116px) rotate(19deg) scale(0.42)";
-document.getElementById("cfg-cal-movil").value = est.calibracionMovil || "translate(-73px, 22px) rotate(16deg) scale(1.75)";
-const _esMarcaContam = v => !v || /Danilo Mateo|Asesor Inmobiliario|Portafolio Oficial/i.test(String(v));
-  document.getElementById("cfg-badge-1").value = !_esMarcaContam(est.garantia1) ? est.garantia1 : "⚡💧 Servicios Básicos: Luz, Agua, Desagüe y Veredas";
-document.getElementById("cfg-badge-2").value = !_esMarcaContam(est.garantia2) ? est.garantia2 : "📜 Inscrito en SUNARP";
-document.getElementById("cfg-badge-3").value = !_esMarcaContam(est.garantia3) ? est.garantia3 : "🏘️ Habilitación Urbana";
+document.getElementById("cfg-cal-pc").value = est.calibracionPc || (id === "proyecto-principal" ? "translate(-482px, 116px) rotate(19deg) scale(0.42)" : "translate(0px, 0px) rotate(0deg) scale(1)");
+document.getElementById("cfg-cal-movil").value = est.calibracionMovil || (id === "proyecto-principal" ? "translate(-73px, 22px) rotate(16deg) scale(1.75)" : "translate(0px, 0px) rotate(0deg) scale(1)");
+const _g1Val = (est.garantia1 !== undefined ? est.garantia1 : p.garantia1);
+const _g2Val = (est.garantia2 !== undefined ? est.garantia2 : p.garantia2);
+const _g3Val = (est.garantia3 !== undefined ? est.garantia3 : p.garantia3);
+document.getElementById("cfg-badge-1").value = _g1Val !== undefined ? _g1Val : (id === "proyecto-principal" ? "⚡💧 Servicios Básicos: Luz, Agua, Desagüe y Veredas" : "");
+document.getElementById("cfg-badge-2").value = _g2Val !== undefined ? _g2Val : (id === "proyecto-principal" ? "📜 Inscrito en SUNARP" : "");
+document.getElementById("cfg-badge-3").value = _g3Val !== undefined ? _g3Val : (id === "proyecto-principal" ? "🏘️ Habilitación Urbana" : "");
 const blqCfg = leerJSONStorage("arcocasas_bloqueos_" + id, {});
 const exCfg = JSON.parse(localStorage.getItem("arcocasas_excel_" + id) || "null");
 if (Array.isArray(exCfg) && exCfg.length > 0) {
@@ -1788,7 +1790,33 @@ async function guardarTodoSistema(silencioso = false) {
         planoPerimetrico: (document.getElementById("cfg-doc-plano")?.value || "").trim(),
         contratoSeparacion: (document.getElementById("cfg-doc-contrato")?.value || "").trim()
       },
-      galeriaFotos: Array.isArray(window.GALERIA_ACTUAL_CFG) ? window.GALERIA_ACTUAL_CFG : []
+      garantia1: (document.getElementById("cfg-badge-1")?.value || "").trim(),
+      garantia2: (document.getElementById("cfg-badge-2")?.value || "").trim(),
+      garantia3: (document.getElementById("cfg-badge-3")?.value || "").trim(),
+      galeriaFotos: Array.isArray(window.GALERIA_ACTUAL_CFG) ? window.GALERIA_ACTUAL_CFG : [],
+      inventarioLotes: (typeof leerTablaExcelDOM === "function") ? leerTablaExcelDOM() : [],
+      fondoPc: (urlsLocalesPlanos.pc || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].fondoPc) || ""),
+      fondoMovil: (urlsLocalesPlanos.movil || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].fondoMovil) || ""),
+      svgPlano: ((listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].svgPlano) || localStorage.getItem("arcocasas_svg_local_" + _pidDirecto) || ""),
+      estilos: {
+        colorPrimario: document.getElementById("cfg-col-primario")?.value || "#0B1F3A",
+        colorSecundario: document.getElementById("cfg-col-secundario")?.value || "#D4AF37",
+        colorFondo: document.getElementById("cfg-col-fondo")?.value || "#FAF8F5",
+        colorDisponible: document.getElementById("cfg-col-disp")?.value || "#16a34a",
+        colorSeparado: document.getElementById("cfg-col-sep")?.value || "#d97706",
+        colorVendido: document.getElementById("cfg-col-vend")?.value || "#dc2626",
+        fuente: document.getElementById("cfg-fuente")?.value || "Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif",
+        tamanoLetra: document.getElementById("cfg-tamano-letra")?.value || "16px",
+        mostrarFiltros: (document.getElementById("cfg-mostrar-filtros")?.value === "si"),
+        archivoPlanoSvg: (document.getElementById("cfg-arch-svg")?.value || "").trim() || ((urlsLocalesPlanos.svg || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].svgPlano)) ? "plano-vinculado.svg" : ""),
+        archivoTerrenoPc: (document.getElementById("cfg-arch-pc")?.value || "").trim() || ((urlsLocalesPlanos.pc || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].fondoPc)) ? "fondo-pc-vinculado.jpg" : ""),
+        archivoTerrenoMovil: (document.getElementById("cfg-arch-movil")?.value || "").trim() || ((urlsLocalesPlanos.movil || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].fondoMovil)) ? "fondo-movil-vinculado.jpg" : ""),
+        calibracionPc: (document.getElementById("cfg-cal-pc")?.value || "translate(0px, 0px) rotate(0deg) scale(1)").trim(),
+        calibracionMovil: (document.getElementById("cfg-cal-movil")?.value || "translate(0px, 0px) rotate(0deg) scale(1)").trim(),
+        garantia1: (document.getElementById("cfg-badge-1")?.value || "").trim(),
+        garantia2: (document.getElementById("cfg-badge-2")?.value || "").trim(),
+        garantia3: (document.getElementById("cfg-badge-3")?.value || "").trim()
+      }
     };
     await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/" + _pidDirecto + "/config.json", { method: "PATCH", body: JSON.stringify(_payloadD) });
   } catch (_) {}
@@ -2026,6 +2054,7 @@ async function cargarArchivoPlano(input, inputTextoId, tipo) {
     const _fmGuardado = localStorage.getItem("arcocasas_fondo_movil_" + (typeof idActivo !== "undefined" ? idActivo : "proyecto-ejemplo-1"));
   if (_fmGuardado && _fmGuardado.startsWith("data:")) urlsLocalesPlanos.movil = _fmGuardado;
   if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(typeof modoCalibradorActual !== "undefined" ? modoCalibradorActual : "pc");
+  if (typeof guardarTodoSistema === "function") guardarTodoSistema(true);
     return;
   }
   const b64 = await new Promise(res => {
