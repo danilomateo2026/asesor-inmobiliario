@@ -5047,7 +5047,7 @@ async function limpiarPlanoYFondosTotal() {
   const act = () => {
     const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (document.getElementById("sel-proyecto-cfg")?.value || "proyecto-ejemplo-1");
     document.querySelectorAll(".nav-btns a[href^=\"catalogo.html\"]").forEach(a => a.href = "catalogo.html?proyecto=" + encodeURIComponent(pid));
-    document.querySelectorAll(".nav-btns a[href^=\"catalogo-asesor.html\"]").forEach(a => { a.href = "catalogo-asesor.html?proyecto=" + encodeURIComponent(pid); });
+    document.querySelectorAll(".nav-btns a[href^=\"catalogo-asesor.html\"]").forEach(a => { a.href = "catalogo-asesor.html?proyecto=" + encodeURIComponent(pid) + "&invitado=1"; });
     document.querySelectorAll(".nav-btns a[href^=\"asesor.html\"]").forEach(a => {
       const esCli = a.href.includes("modo=cliente");
       a.href = "asesor.html?proyecto=" + encodeURIComponent(pid) + (esCli ? "&modo=cliente&preview=1" : "&modo=preview");
