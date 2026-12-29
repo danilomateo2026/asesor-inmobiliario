@@ -4248,7 +4248,7 @@ function abrirMiniPanelLoteEstudio(idx) {
   }
 
   const est = String(p.estado || "DISPONIBLE").toUpperCase();
-  modal.innerHTML = `<div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;max-width:400px;width:100%;padding:20px;color:#f8fafc;font-family:system-ui,sans-serif;box-shadow:0 20px 45px rgba(0,0,0,0.65);">
+  modal.innerHTML = `<style>#modal-minipanel-lote input,#modal-minipanel-lote select,#modal-minipanel-lote input:focus,#modal-minipanel-lote select:focus{background:#1e293b !important;color:#f8fafc !important;-webkit-text-fill-color:#f8fafc !important;border-color:#38bdf8 !important;outline:none !important;}#modal-minipanel-lote #mp-lote-precio,#modal-minipanel-lote #mp-lote-precio:focus{color:#fde047 !important;-webkit-text-fill-color:#fde047 !important;}#modal-minipanel-lote option{background:#0f172a !important;color:#f8fafc !important;}</style><div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:18px;max-width:400px;width:100%;padding:20px;color:#f8fafc;font-family:system-ui,sans-serif;box-shadow:0 20px 45px rgba(0,0,0,0.65);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <div>
         <div style="font-size:0.68rem;font-weight:900;color:#38bdf8;letter-spacing:0.06em;">✏️ EDICIÓN RÁPIDA DE UNIDAD</div>
