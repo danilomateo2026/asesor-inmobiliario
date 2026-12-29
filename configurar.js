@@ -1229,7 +1229,23 @@ estilos: {}
 let listaProyectos = typeof PROYECTOS !== "undefined" ? JSON.parse(JSON.stringify(PROYECTOS)) : {
 "proyecto-principal": Object.assign({}, BASE_DEFAULT)
 };
-let idActivo = Object.keys(listaProyectos)[0];
+try {
+  const _lpGuardados = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "null");
+  if (_lpGuardados && typeof _lpGuardados === "object") {
+    Object.keys(_lpGuardados).forEach(k => {
+      if (_lpGuardados[k] && typeof _lpGuardados[k] === "object") {
+        listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, _lpGuardados[k]);
+      }
+    });
+  }
+} catch(_) {}
+let idActivo = (function() {
+  try {
+    const s = localStorage.getItem("arcocasas_proyecto_activo_cfg");
+    if (s && listaProyectos[s]) return s;
+  } catch(_) {}
+  return Object.keys(listaProyectos)[0];
+})();
 let modoCalibradorActual = "pc";
 const urlsLocalesPlanos = { svg: "", pc: "", movil: "" };
 (function initConfig() {
@@ -1336,6 +1352,7 @@ if (e && e.target && e.target.value) {
   window.RUTA_PROYECTO = "proyectos/" + e.target.value + "/";
 }
 idActivo = e.target.value;
+try { localStorage.setItem("arcocasas_proyecto_activo_cfg", idActivo); } catch(_) {}
 cargarFormulario(idActivo);
 };
 }
@@ -1358,6 +1375,7 @@ listaProyectos[slug] = Object.assign({}, JSON.parse(JSON.stringify(baseActual)),
   })
 });
 idActivo = slug;
+try { localStorage.setItem("arcocasas_proyecto_activo_cfg", slug); } catch(_) {}
 window.RUTA_PROYECTO = "proyectos/" + slug + "/";
 ESTUDIO_POLIGONOS = [];
 ESTUDIO_LINEAS = [];
@@ -5212,10 +5230,23 @@ document.addEventListener("input", function(e) {
 
 (async function hidratarDesdeFirebaseDirecto() {
   try {
-    const rCfg = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/proyecto-principal/config.json?t=" + Date.now());
-    const cfgNube = rCfg.ok ? await rCfg.json() : null;
+    const fbBase = "https://firebaseio.com";
+    const savedId = localStorage.getItem("arcocasas_proyecto_activo_cfg");
+    const targetId = (savedId && savedId.trim()) ? savedId.trim() : ((typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal");
+    const rAll = await fetch(fbBase + "/inmobiliaria.json?t=" + Date.now());
+    const allNube = rAll.ok ? await rAll.json() : null;
+    if (allNube && typeof allNube === "object" && typeof listaProyectos === "object") {
+      Object.keys(allNube).forEach(k => {
+        if (allNube[k] && allNube[k].config && typeof allNube[k].config === "object") {
+          listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, allNube[k].config);
+        }
+      });
+      if (typeof poblarSelectorProyectos === "function") { try { poblarSelectorProyectos(); } catch (_) {} }
+    }
+    const rCfg = await fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(targetId) + "/config.json?t=" + Date.now());
+    const cfgNube = (rCfg.ok ? await rCfg.json() : null) || (allNube && allNube[targetId] && allNube[targetId].config) || null;
     if (!cfgNube || typeof cfgNube !== "object") return;
-    const rEst = await fetch("https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com/inmobiliaria/proyecto-principal/estudio_plano.json?t=" + Date.now());
+    const rEst = await fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(targetId) + "/estudio_plano.json?t=" + Date.now());
     const estNube = rEst.ok ? await rEst.json() : null;
     const polRaw = estNube && estNube.poligonos ? (Array.isArray(estNube.poligonos) ? estNube.poligonos : Object.entries(estNube.poligonos).map(([k, v]) => Object.assign({ id: k }, v || {}))) : [];
     if ((!Array.isArray(cfgNube.inventarioLotes) || !cfgNube.inventarioLotes.length) && polRaw.length) {
@@ -5229,24 +5260,34 @@ document.addEventListener("input", function(e) {
         medidas: p.medidas || "Consultar"
       }));
     }
-    ["arcocasas_borrador_cfg_proyecto-principal", "arcocasas_borrador_cfg_hualianta-1", "arcocasas_dom_avanzada_proyecto-principal", "arcocasas_dom_avanzada_hualianta-1"].forEach(k => localStorage.removeItem(k));
+    ["arcocasas_borrador_cfg_" + targetId, "arcocasas_dom_avanzada_" + targetId].forEach(k => localStorage.removeItem(k));
     if (typeof listaProyectos === "object") {
-      listaProyectos["proyecto-principal"] = Object.assign({}, listaProyectos["proyecto-principal"] || {}, cfgNube);
+      listaProyectos[targetId] = Object.assign({}, listaProyectos[targetId] || {}, cfgNube);
       localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
     }
-    localStorage.setItem("arcocasas_firebase_url", "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
+    localStorage.setItem("arcocasas_proyecto_activo_cfg", targetId);
+    localStorage.setItem("arcocasas_firebase_url", fbBase);
     const estN = cfgNube.estilos || {};
     const aplicarCamposDirectos = () => {
       const sel = document.getElementById("sel-proyecto-cfg");
-      if (sel) sel.value = "proyecto-principal";
-      if (typeof idActivo !== "undefined") idActivo = "proyecto-principal";
+      if (sel) {
+        if (!Array.from(sel.options).some(o => o.value === targetId)) {
+          const opt = document.createElement("option");
+          opt.value = targetId;
+          opt.textContent = cfgNube.nombreProyecto || targetId;
+          sel.appendChild(opt);
+        }
+        sel.value = targetId;
+      }
+      if (typeof idActivo !== "undefined") idActivo = targetId;
+      window.RUTA_PROYECTO = "proyectos/" + targetId + "/";
       const setV = (idEl, val) => { const el = document.getElementById(idEl); if (el && val !== undefined && val !== null && val !== "") el.value = val; };
       setV("cfg-empresa", cfgNube.nombreEmpresa);
       setV("cfg-proyecto", cfgNube.nombreProyecto);
       setV("cfg-tipo-inmueble", cfgNube.tipoInmueble);
       setV("cfg-wsp", cfgNube.numeroWhatsapp);
       setV("cfg-maps", cfgNube.enlaceGoogleMaps);
-      setV("cfg-firebase-url", "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
+      setV("cfg-firebase-url", fbBase);
       setV("cfg-promo-sep", cfgNube.montoSeparacionPromo);
       setV("cfg-promo-desc", cfgNube.bonoDescuentoPromo);
       setV("cfg-tiempo-fin", cfgNube.tiempoFinanciamientoMeses);
@@ -5276,10 +5317,10 @@ document.addEventListener("input", function(e) {
       setV("cfg-ruc", cfgNube.rucEmpresa);
       setV("cfg-bcp", cfgNube.cuentaBCP);
       const _dl = cfgNube.documentosLegales || {};
-      setV("cfg-doc-sunarp", _dl.sunarp || cfgNube.docSunarp || cfgNube.partidaSunarp);
-      setV("cfg-doc-hab", _dl.habilitacion || cfgNube.docHabilitacion || cfgNube.habilitacionUrbana);
+      setV("cfg-doc-sunarp", _dl.sunarp || cfgNube.docSunarp || cfgNube.partidaSunarp || cfgNube.docPartidaSunarp);
+      setV("cfg-doc-hab", _dl.habilitacion || cfgNube.docHabilitacion || cfgNube.habilitacionUrbana || cfgNube.docHabilitacionUrbana);
       setV("cfg-doc-plano", _dl.planoPerimetrico || cfgNube.docPlanoPerimetrico || cfgNube.planoPerimetrico);
-      setV("cfg-doc-contrato", _dl.contratoSeparacion || cfgNube.docContrato || cfgNube.contratoSeparacion);
+      setV("cfg-doc-contrato", _dl.contratoSeparacion || cfgNube.docContrato || cfgNube.contratoSeparacion || cfgNube.docContratoSeparacion);
       setV("cfg-interbank", cfgNube.cuentaInterbank);
       setV("cfg-caja", cfgNube.cuentaCajaHuancayo);
       setV("cfg-yape", cfgNube.numeroYapePlin);
@@ -5289,10 +5330,6 @@ document.addEventListener("input", function(e) {
         aplicarEstadoBancoUI("caja", cfgNube.activoCaja !== false);
         aplicarEstadoBancoUI("yape", cfgNube.activoYape !== false);
       }
-      setV("cfg-doc-sunarp", cfgNube.docPartidaSunarp);
-      setV("cfg-doc-hab", cfgNube.docHabilitacionUrbana);
-      setV("cfg-doc-plano", cfgNube.docPlanoPerimetrico);
-      setV("cfg-doc-contrato", cfgNube.docContratoSeparacion);
       setV("cfg-meses-sin-interes", cfgNube.mesesSinInteres);
       if (typeof aplicarEstadoReglaUI === "function") {
         aplicarEstadoReglaUI("promo-sep", cfgNube.activoSeparacionPromo !== false);
@@ -5307,11 +5344,11 @@ document.addEventListener("input", function(e) {
       }
       if (typeof renderizarTablaLotes === "function") { try { renderizarTablaLotes(); } catch (_) {} }
     };
-    if (typeof cargarFormulario === "function") { try { cargarFormulario("proyecto-principal"); } catch (_) {} }
+    if (typeof cargarFormulario === "function") { try { cargarFormulario(targetId); } catch (_) {} }
     aplicarCamposDirectos();
     setTimeout(aplicarCamposDirectos, 150);
     setTimeout(aplicarCamposDirectos, 650);
-    if (typeof setEstado === "function") setEstado("✅ Datos cargados desde Firebase Realtime Database", "#4ade80");
+    if (typeof setEstado === "function") setEstado("✅ Proyecto activo sincronizado (" + (cfgNube.nombreProyecto || targetId) + ")", "#4ade80");
   } catch (_) {}
 })();
 
