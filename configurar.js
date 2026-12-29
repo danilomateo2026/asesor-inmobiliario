@@ -1406,7 +1406,7 @@ setTimeout(() => {
 }, 60);
 if (document.getElementById("cfg-ubicacion")) document.getElementById("cfg-ubicacion").value = p.ubicacion || "";
 document.getElementById("cfg-tipo-inmueble").value = p.tipoInmueble || "Lote";
-window.GALERIA_ACTUAL_CFG = Array.isArray(p.galeriaFotos) ? [...p.galeriaFotos] : []; if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
+window.GALERIA_ACTUAL_CFG = Array.isArray(p.galeriaFotos) ? [...p.galeriaFotos] : (p.galeriaFotos && typeof p.galeriaFotos === "object" ? Object.values(p.galeriaFotos).filter(Boolean) : []); if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
 document.getElementById("cfg-wsp").value = p.numeroWhatsapp || "";
 document.getElementById("cfg-maps").value = p.enlaceGoogleMaps || "";
 if (document.getElementById("cfg-coords-maps")) document.getElementById("cfg-coords-maps").value = p.coordenadasMaps || "";
@@ -5295,8 +5295,9 @@ document.addEventListener("input", function(e) {
         aplicarEstadoReglaUI("tiempo-fin", cfgNube.activoTiempoFinanciamiento !== false);
       }
       if (typeof actualizarCamposInteresCfg === "function") actualizarCamposInteresCfg();
-      if (Array.isArray(cfgNube.galeriaFotos)) {
-        window.GALERIA_ACTUAL_CFG = [...cfgNube.galeriaFotos];
+      const _gfNube = Array.isArray(cfgNube.galeriaFotos) ? cfgNube.galeriaFotos : (cfgNube.galeriaFotos && typeof cfgNube.galeriaFotos === "object" ? Object.values(cfgNube.galeriaFotos).filter(Boolean) : null);
+      if (_gfNube) {
+        window.GALERIA_ACTUAL_CFG = [..._gfNube];
         if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
       }
       if (typeof renderizarTablaLotes === "function") { try { renderizarTablaLotes(); } catch (_) {} }
