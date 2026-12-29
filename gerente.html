@@ -69,7 +69,9 @@
       .nav-btns { justify-content: center; width: 100%; }
       .tabs { display: grid; grid-template-columns: 1fr 1fr; }
     }
-  </style>
+  
+@media(max-width:600px){html,body{overflow-x:hidden!important;max-width:100vw!important;}header,.nav-btns,.sel-proyecto-bar,#caja-selector-proyecto{flex-wrap:wrap!important;max-width:100%!important;}#btn-reporte-diario-wa{flex:1 1 auto;justify-content:center;}}
+</style>
   <script src="MARCA_ASESOR.js?v=221"></script>
 <style>
 @media (max-width: 768px) {
@@ -283,6 +285,7 @@
     </div>
     <div class="nav-btns">
       <button type="button" class="btn-top" id="btn-sincronizar" onclick="sincronizarAhora()">🔄 Sincronizar</button>
+      <button type="button" class="btn-top" id="btn-reporte-diario-wa" onclick="enviarCierreWhatsAppGer()" style="background:linear-gradient(135deg,#059669,#10b981)!important;color:#fff!important;border-color:#6ee7b7!important;">📊 Reporte Diario</button>
       <a class="btn-top" href="configurar.html" target="_blank">🛠️ Configuración</a>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
       <select id="sel-vista-gerente" onchange="window.abrirVistaDesdeGerente()" style="background:#0b1221;color:#38bdf8;border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:800;">
