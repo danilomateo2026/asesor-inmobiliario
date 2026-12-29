@@ -1347,6 +1347,10 @@ sel.appendChild(opt);
 });
 if (idActivo && listaProyectos[idActivo] && typeof cargarFormulario === "function") cargarFormulario(idActivo);
 sel.onchange = e => {
+window._cambiandoProyectoCfg = true;
+clearTimeout(window._tmrReleaseCambioProy);
+window._tmrReleaseCambioProy = setTimeout(() => { window._cambiandoProyectoCfg = false; }, 3500);
+try { document.getElementById("banner-restaurar-borrador")?.remove(); } catch(_) {}
 guardarFormularioEnMemoria();
 if (e && e.target && e.target.value) {
   window.RUTA_PROYECTO = "proyectos/" + e.target.value + "/";
@@ -1356,11 +1360,15 @@ try { localStorage.setItem("arcocasas_proyecto_activo_cfg", idActivo); } catch(_
 if (typeof urlsLocalesPlanos === "object") { urlsLocalesPlanos.svg = ""; urlsLocalesPlanos.pc = ""; urlsLocalesPlanos.movil = ""; }
 ESTUDIO_BG_DATAURL = null;
 ESTUDIO_BG_IMG = null;
+["ESTUDIO_POLIGONOS","ESTUDIO_LINEAS","ESTUDIO_CALLES","ESTUDIO_PISTAS","ESTUDIO_MOBILIARIO","ESTUDIO_LINEA_ACTIVA"].forEach(v => { try { if (Array.isArray(window[v])) window[v].length = 0; } catch(_) {} });
+try { if (typeof ESTUDIO_POLIGONOS !== "undefined") ESTUDIO_POLIGONOS.length = 0; if (typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS.length = 0; if (typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES.length = 0; if (typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.length = 0; if (typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.length = 0; if (typeof ESTUDIO_LINEA_ACTIVA !== "undefined") ESTUDIO_LINEA_ACTIVA.length = 0; } catch(_) {}
+if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
 cargarFormulario(idActivo);
 (async () => {
   try {
     const pidNow = idActivo;
-    const r = await fetch("https://firebaseio.com" + encodeURIComponent(pidNow) + "/config.json?t=" + Date.now());
+    const _fbSel = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com");
+    const r = await fetch(_fbSel + "/inmobiliaria/" + encodeURIComponent(pidNow) + "/config.json?t=" + Date.now());
     const d = r.ok ? await r.json() : null;
     if (d && typeof d === "object" && idActivo === pidNow) {
       listaProyectos[pidNow] = Object.assign({}, listaProyectos[pidNow] || {}, d);
@@ -1372,14 +1380,16 @@ cargarFormulario(idActivo);
         if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
       }
     }
-    const _fbSel = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com"); const rEp = await fetch(_fbSel + "/inmobiliaria/" + encodeURIComponent(pidNow) + "/estudio_plano.json?t=" + Date.now());
+    const rEp = await fetch(_fbSel + "/inmobiliaria/" + encodeURIComponent(pidNow) + "/estudio_plano.json?t=" + Date.now());
     const ep = rEp.ok ? await rEp.json() : null;
     if (idActivo === pidNow) {
       const pAct = listaProyectos[pidNow];
+      if (typeof ESTUDIO_POLIGONOS !== "undefined") ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length, ...(ep && Array.isArray(ep.poligonos) ? ep.poligonos : []));
+      if (typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS.splice(0, ESTUDIO_LINEAS.length, ...(ep && Array.isArray(ep.lineas) ? ep.lineas : []));
+      if (typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length, ...(ep && Array.isArray(ep.calles) ? ep.calles : []));
+      if (typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS.splice(0, ESTUDIO_PISTAS.length, ...(ep && Array.isArray(ep.pistas) ? ep.pistas : []));
+      if (typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO.splice(0, ESTUDIO_MOBILIARIO.length, ...(ep && Array.isArray(ep.mobiliario) ? ep.mobiliario : []));
       if (ep && typeof ep === "object") {
-        if (Array.isArray(ep.poligonos) && typeof ESTUDIO_POLIGONOS !== "undefined") ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length, ...ep.poligonos);
-        if (Array.isArray(ep.lineas) && typeof ESTUDIO_LINEAS !== "undefined") ESTUDIO_LINEAS.splice(0, ESTUDIO_LINEAS.length, ...ep.lineas);
-        if (Array.isArray(ep.calles) && typeof ESTUDIO_CALLES !== "undefined") ESTUDIO_CALLES.splice(0, ESTUDIO_CALLES.length, ...ep.calles);
         if (ep.fondoPc) { if (pAct) pAct.fondoPc = ep.fondoPc; urlsLocalesPlanos.pc = ep.fondoPc; try { localStorage.setItem("arcocasas_fondo_pc_" + pidNow, ep.fondoPc); } catch(_) {} }
         if (ep.fondoMovil) { if (pAct) pAct.fondoMovil = ep.fondoMovil; urlsLocalesPlanos.movil = ep.fondoMovil; try { localStorage.setItem("arcocasas_fondo_movil_" + pidNow, ep.fondoMovil); } catch(_) {} }
         if (ep.svgPlano) { if (pAct) pAct.svgPlano = ep.svgPlano; urlsLocalesPlanos.svg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ep.svgPlano); try { localStorage.setItem("arcocasas_svg_local_" + pidNow, ep.svgPlano); } catch(_) {} }
@@ -5134,6 +5144,7 @@ window.generarPinSeguroCfg = function(id, len) {
     window._wrapGuardarPolisNube = true;
     const _origGuardar = guardarTodoSistema;
     window.guardarTodoSistema = async function(silencioso = false) {
+      if (silencioso && window._cambiandoProyectoCfg) return;
       if (!window._generandoSvgAuto && typeof ESTUDIO_POLIGONOS !== "undefined" && (ESTUDIO_POLIGONOS.length || (typeof ESTUDIO_CALLES !== "undefined" && ESTUDIO_CALLES.length))) {
         window._generandoSvgAuto = true;
         try { if (typeof guardarPlanoDesdeEstudio === "function") await guardarPlanoDesdeEstudio(true); } catch(_) {}
@@ -5174,6 +5185,7 @@ window.generarPinSeguroCfg = function(id, len) {
         const r = await fetch(fbUrl.replace(/\/+$/, "") + "/inmobiliaria/" + encodeURIComponent(slug) + "/estudio_plano.json?t=" + Date.now());
         if (!r.ok) return;
         const d = await r.json();
+        if (slug !== idActivo) return;
         if (d && Array.isArray(d.poligonos) && d.poligonos.length > 0) {
           if (typeof ESTUDIO_POLIGONOS !== "undefined" && (!ESTUDIO_POLIGONOS.length || ESTUDIO_POLIGONOS.length < d.poligonos.length)) {
             ESTUDIO_POLIGONOS.splice(0, ESTUDIO_POLIGONOS.length, ...d.poligonos);
@@ -5294,14 +5306,23 @@ async function limpiarPlanoYFondosTotal() {
   ["cfg-arch-svg","cfg-arch-pc","cfg-arch-movil"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   ["cfg-cal-pc","cfg-cal-movil"].forEach(id => { const el = document.getElementById(id); if (el) el.value = "translate(0px, 0px) rotate(0deg) scale(1)"; });
   if (typeof listaProyectos !== "undefined" && listaProyectos[pid]) {
-    listaProyectos[pid].svgPlano = ""; listaProyectos[pid].fondoPc = ""; listaProyectos[pid].fondoMovil = "";
+    listaProyectos[pid].svgPlano = ""; listaProyectos[pid].archivoPlanoSvg = "";
+    listaProyectos[pid].fondoPc = ""; listaProyectos[pid].fondoMovil = "";
     if (listaProyectos[pid].estilos) {
       listaProyectos[pid].estilos.archivoPlanoSvg = "";
       listaProyectos[pid].estilos.archivoTerrenoPc = "";
       listaProyectos[pid].estilos.archivoTerrenoMovil = "";
     }
   }
-  ["arcocasas_svg_local_","arcocasas_fondo_pc_","arcocasas_fondo_movil_","arcocasas_borrador_plano_"].forEach(k => { try { localStorage.removeItem(k + pid); } catch(_) {} });
+  ["arcocasas_svg_local_","arcocasas_bg_local_","arcocasas_fondo_pc_","arcocasas_fondo_movil_","arcocasas_borrador_plano_","arcocasas_borrador_cfg_"].forEach(k => { try { localStorage.removeItem(k + pid); } catch(_) {} });
+  try {
+    const _fbClean = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || "https://firebaseio.com";
+    await fetch(_fbClean + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ svgPlano: "", archivoPlanoSvg: "", fondoPc: "", fondoMovil: "" })
+    }).catch(() => {});
+  } catch(_) {}
   if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
   const _fmGuardado = localStorage.getItem("arcocasas_fondo_movil_" + (typeof idActivo !== "undefined" ? idActivo : "proyecto-ejemplo-1"));
   if (_fmGuardado && _fmGuardado.startsWith("data:")) urlsLocalesPlanos.movil = _fmGuardado;
