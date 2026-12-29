@@ -3921,7 +3921,7 @@ async function borrarProyectoActual() {
     } catch (_) {}
 
     if (huboNuevos) {
-      ["proyecto-principal", "proyecto-ejemplo-1"].forEach(defId => {
+      ["proyecto-ejemplo-1"].forEach(defId => {
         if (listaProyectos[defId] && Object.keys(listaProyectos).length > 1) {
           const pDef = listaProyectos[defId];
           const sinDatos = (!Array.isArray(pDef.inventarioLotes) || !pDef.inventarioLotes.length) && (!pDef.nombreProyecto || pDef.nombreProyecto === "Proyecto Principal");
@@ -3938,6 +3938,7 @@ async function borrarProyectoActual() {
       }
       const fbPurga = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
       Object.keys(listaProyectos).forEach(k => {
+        if (k === "proyecto-principal") return;
         const nomP = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
         const empP = String((listaProyectos[k] && listaProyectos[k].nombreEmpresa) || "").toLowerCase();
         if (/centenario|eucapiltos|eucaliptos/.test(nomP) || /centenario|eucapiltos|eucaliptos/.test(k.toLowerCase()) || /arcocasas/.test(empP)) {
