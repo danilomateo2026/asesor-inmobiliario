@@ -2452,34 +2452,39 @@ async function cargarPdfGuiaEstudio(file) {
   const lbl = document.getElementById("estado-estudio-plano");
   if (lbl) lbl.innerText = "⏳ Convirtiendo plano PDF en alta definición...";
   try {
-    const b64 = await new Promise((res) => {
-      const r = new FileReader();
-      r.onload = () => res(r.result);
-      r.readAsDataURL(file);
-    });
-    const resp = await fetch("/api/convertir-pdf", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contenidoBase64: b64 })
-    });
-    const json = await resp.json();
-    if (!json.ok || !json.imagenBase64) throw new Error(json.error || "No se pudo convertir el PDF");
+    if (!window.pdfjsLib) {
+      await new Promise((ok, err) => {
+        const s = document.createElement("script");
+        s.src = "https://cloudflare.com";
+        s.onload = ok; s.onerror = () => err(new Error("No se pudo cargar motor PDF.js"));
+        document.head.appendChild(s);
+      });
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+    }
+    const buf = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    const page = await pdf.getPage(1);
+    const vp = page.getViewport({ scale: 2.2 });
+    const off = document.createElement("canvas");
+    off.width = Math.round(vp.width); off.height = Math.round(vp.height);
+    await page.render({ canvasContext: off.getContext("2d"), viewport: vp }).promise;
+    const imagenBase64 = off.toDataURL("image/jpeg", 0.92);
     const usarComoFondo = document.getElementById("chk-pdf-como-fondo") && document.getElementById("chk-pdf-como-fondo").checked;
-    if (usarComoFondo) ESTUDIO_BG_DATAURL = json.imagenBase64;
+    if (usarComoFondo) ESTUDIO_BG_DATAURL = imagenBase64;
     const img = new Image();
     img.onload = () => {
       ESTUDIO_BG_IMG = img;
-      const c = document.getElementById('canvas-estudio-plano');
+      const c = document.getElementById("canvas-estudio-plano");
       if (c && img.naturalWidth && img.naturalHeight) { c.width = img.naturalWidth; c.height = img.naturalHeight; ajustarZoomEstudio(0, true); }
       redibujarEstudioPlano();
-      if (lbl) lbl.innerText = "✅ Plano PDF cargado. Usa 'Dibujar Lote' para calcar encima con precisión.";
+      if (lbl) lbl.innerText = "✅ Plano PDF cargado en alta definición. Usa 'Dibujar Lote' para calcar encima.";
     };
-    img.src = json.imagenBase64;
+    img.src = imagenBase64;
   } catch (e) {
-    alert("Error al procesar PDF: " + e.message);
+    if (lbl) lbl.innerText = "❌ Error al procesar PDF.";
+    alert("Error al procesar PDF: " + (e.message || e));
   }
 }
-
 
 function rotarFondoEstudio() {
   if (!ESTUDIO_BG_IMG) return;
