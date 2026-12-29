@@ -1323,6 +1323,7 @@ if (window.PROYECTO && window.PROYECTO.esDinamicoNube) {
 }
 const fbClean = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
 Object.keys(listaProyectos).forEach(k => {
+  if (k === "proyecto-principal") return;
   const nomL = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
   if (/centenario|eucapiltos|eucaliptos|arcocasas/.test(nomL) || /centenario|eucapiltos|eucaliptos/.test(k.toLowerCase())) {
     delete listaProyectos[k];
