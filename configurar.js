@@ -1507,7 +1507,18 @@ setEstado("✨ Nuevo proyecto 100% en blanco listo: " + nombre.trim(), "#38bdf8"
 }
 function setEstado(msg, color = "#4ade80") {
 const el = document.getElementById("estado-guardado");
-if (el) { el.innerText = msg; el.style.color = color; }
+if (el) {
+  el.textContent = "";
+  el.title = String(msg || "Sincronizado");
+  const esProceso = /guardando|sincronizando|optimizando|cargando/i.test(String(msg || ""));
+  el.style.setProperty("width", "16px", "important");
+  el.style.setProperty("height", "16px", "important");
+  el.style.setProperty("padding", "0", "important");
+  el.style.setProperty("font-size", "0", "important");
+  el.style.setProperty("border-radius", "50%", "important");
+  el.style.setProperty("background", esProceso ? "radial-gradient(circle at 35% 35%, #a7f3d0, #34d399 60%, #059669)" : "radial-gradient(circle at 35% 35%, #6ee7b7, #10b981 65%, #047857)", "important");
+  el.style.setProperty("box-shadow", esProceso ? "0 0 16px #34d399, 0 0 28px rgba(52,211,153,0.9)" : "0 0 10px rgba(16,185,129,0.85), 0 0 20px rgba(16,185,129,0.45)", "important");
+}
 }
 function cargarFormulario(id) {
 const p = listaProyectos[id] || BASE_DEFAULT;

@@ -148,7 +148,7 @@
   .barra-proy select { background: #F8FAFC !important; color: #0B1F3A !important; border: 1.5px solid #0B1F3A !important; border-radius: 9px !important; }
   .barra-proy .btn-top[onclick*="crearNuevo"] { background: #F1F5F9 !important; color: #0B1F3A !important; border: 1px solid #CBD5E1 !important; }
   .barra-proy .btn-top[onclick*="borrarProyecto"] { background: #FFF1F2 !important; color: #BE123C !important; border: 1px solid #FDA4AF !important; }
-  #estado-guardado { color: #047857 !important; background: #ECFDF5 !important; padding: 6px 12px; border-radius: 999px; border: 1px solid #A7F3D0; }
+  #estado-guardado { display: inline-block !important; width: 16px !important; height: 16px !important; min-width: 16px !important; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; line-height: 0 !important; color: transparent !important; overflow: hidden !important; flex-shrink: 0 !important; background: radial-gradient(circle at 35% 35%, #6ee7b7, #10b981 65%, #047857) !important; border: 2px solid #ffffff !important; box-shadow: 0 0 10px rgba(16,185,129,0.85), 0 0 20px rgba(16,185,129,0.45) !important; }
   .tab-btn { background: #FFFFFF !important; color: #475569 !important; border: 1.5px solid #CBD5E1 !important; border-radius: 13px !important; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04) !important; transition: all 0.2s !important; }
   .tab-btn.activo { background: linear-gradient(135deg, #0B1F3A 0%, #16335B 100%) !important; color: #FDE68A !important; border: 1.5px solid #D4AF37 !important; box-shadow: 0 8px 20px rgba(11, 31, 58, 0.22) !important; }
   .card { background: #FFFFFF !important; border: 1px solid rgba(11, 31, 58, 0.12) !important; border-top: 3px solid #D4AF37 !important; border-radius: 18px !important; box-shadow: 0 12px 30px rgba(11, 31, 58, 0.07) !important; color: #1E293B !important; }
@@ -265,7 +265,7 @@
         <button type="button" class="btn-top" style="background:linear-gradient(135deg,#059669,#10b981); border-color:#6ee7b7; color:#fff;" onclick="publicarProyectoActual()">🚀 Publicar</button>
         <button type="button" class="btn-top" style="background:rgba(239,68,68,0.18); border-color:rgba(248,113,113,0.55); color:#fca5a5;" onclick="borrarProyectoActual()">🗑️ Borrar</button>
       </div>
-      <span id="estado-guardado" style="font-size:0.8rem; font-weight:800; color:#4ade80;">Listo para editar</span>
+      <span id="estado-guardado" title="Sincronizado en nube"></span>
     </div>
     <div class="tabs">
       <button type="button" class="tab-btn activo" onclick="abrirTabCfg('basica', this)">🏢 Configuracion Basica (Empresa, Nube y Lotes)</button>
