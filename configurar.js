@@ -1724,16 +1724,33 @@ try {
 (function activarAutoGuardadoCamposCfg() {
   if (window.__autoGuardadoCfgActivo) return;
   window.__autoGuardadoCfgActivo = true;
+  if (!document.getElementById("css-autoglow-cfg")) {
+    const st = document.createElement("style");
+    st.id = "css-autoglow-cfg";
+    st.textContent = "@keyframes pulsoAutoVerdeCfg{0%,100%{box-shadow:0 0 10px rgba(34,197,94,0.55),0 0 0 0 rgba(34,197,94,0.45);}50%{box-shadow:0 0 22px rgba(34,197,94,0.92),0 0 0 6px rgba(34,197,94,0);}}#estado-guardado.auto-verde-brillante{display:inline-flex !important;align-items:center;gap:6px;background:linear-gradient(135deg,#15803d,#22c55e) !important;color:#ffffff !important;border:1.5px solid #86efac !important;border-radius:999px !important;padding:6px 14px !important;font-weight:800 !important;letter-spacing:0.01em;animation:pulsoAutoVerdeCfg 1.6s infinite ease-in-out !important;cursor:pointer;}";
+    document.head.appendChild(st);
+  }
+  const aplicarEstiloAutoVerde = (texto, pulsando) => {
+    const el = document.getElementById("estado-guardado");
+    if (!el) return;
+    el.innerText = texto;
+    el.classList.add("auto-verde-brillante");
+    el.style.animationDuration = pulsando ? "0.75s" : "2.1s";
+    el.onclick = () => { if (typeof guardarTodoSistema === "function") guardarTodoSistema(false); };
+  };
   let timerAuto = null;
   const disparar = (e) => {
     const t = e.target;
-    if (!t || !t.id || t.type === "file") return;
+    if (!t || !t.id || t.type === "file" || t.id === "sel-proyecto-cfg") return;
     if (typeof guardarFormularioEnMemoria === "function") guardarFormularioEnMemoria();
-    if (typeof setEstado === "function") setEstado("💾 Guardado automático local...", "#38bdf8");
+    aplicarEstiloAutoVerde("🟢 Autoguardando cambios...", true);
     clearTimeout(timerAuto);
-    timerAuto = setTimeout(() => {
-      if (typeof setEstado === "function") setEstado("✅ Borrador guardado (pulsa Guardar y Sincronizar para nube)", "#4ade80");
-    }, 900);
+    timerAuto = setTimeout(async () => {
+      if (typeof guardarTodoSistema === "function") {
+        try { await guardarTodoSistema(true); } catch (_) {}
+      }
+      aplicarEstiloAutoVerde("🟢 Guardado automático en nube", false);
+    }, 1100);
   };
   document.addEventListener("input", disparar, true);
   document.addEventListener("change", disparar, true);
