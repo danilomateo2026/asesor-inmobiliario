@@ -658,11 +658,11 @@ function mostrarHaloHover(el, idHalo, grosor) {
   clon.setAttribute("stroke-width", grosor || "4.5");
   clon.setAttribute("stroke-linejoin", "round");
   clon.style.pointerEvents = "none";
-  clon.style.filter = "drop-shadow(0 0 3px #ffffff)";
   svgRoot.appendChild(clon);
   svgRoot.querySelectorAll('g[pointer-events="none"], #grupo-etiquetas').forEach(g => svgRoot.appendChild(g));
 }
 document.addEventListener("mouseover", function(e) {
+  if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
   const lote = e.target && e.target.closest ? e.target.closest(".lote") : null;
   if (lote) mostrarHaloHover(lote, "halo-hover-lote", "4.5");
 });
@@ -676,8 +676,7 @@ function resaltarLoteAsesor(id) {
     x.style.removeProperty("stroke");
     x.style.removeProperty("stroke-width");
   });
-  const hOld = document.getElementById("halo-lote-activo");
-  if (hOld) hOld.remove();
+  ["halo-lote-activo", "halo-hover-lote"].forEach(hid => { const hOld = document.getElementById(hid); if (hOld) hOld.remove(); });
   const alt1 = id.replace(/^MZ-([A-Z0-9]+)-L0*([0-9]+)$/i, (_, m, n) => "LOTE-" + m + "-" + n.padStart(2, "0"));
   const alt2 = id.replace(/^LOTE-([A-Z0-9]+)-0*([0-9]+)$/i, (_, m, n) => "MZ-" + m + "-L" + n.padStart(2, "0"));
   const el = document.getElementById(id) || document.getElementById(alt1) || document.getElementById(alt2);
