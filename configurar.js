@@ -2178,9 +2178,26 @@ function renderizarMiniaturasGaleria() {
     return '<div style="position:relative;width:62px;height:48px;border-radius:8px;overflow:hidden;border:1px solid #38bdf8;"><img src="' + src + '"' + onErr + ' style="width:100%;height:100%;object-fit:cover;" /><button type="button" onclick="eliminarFotoGaleria(' + i + ')" style="position:absolute;top:2px;right:2px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:900;cursor:pointer;line-height:1;">✕</button></div>';
   }).join("");
 }
+async function sincronizarGaleriaNubeDirecto() {
+  try {
+    const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (localStorage.getItem("arcocasas_proyecto_activo_cfg") || "proyecto-principal");
+    const arr = Array.isArray(window.GALERIA_ACTUAL_CFG) ? [...window.GALERIA_ACTUAL_CFG] : [];
+    if (typeof listaProyectos === "object" && listaProyectos[pid]) listaProyectos[pid].galeriaFotos = arr;
+    try { localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos)); } catch (_) {}
+    if (typeof setEstado === "function") setEstado("⏳ Sincronizando galería (" + arr.length + " fotos) en nube...", "#38bdf8");
+    const fb = "https://firebaseio.com";
+    const r = await fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ galeriaFotos: arr })
+    });
+    if (r.ok && typeof setEstado === "function") setEstado("✅ Galería guardada en nube (" + arr.length + " fotos)", "#4ade80");
+  } catch (_) {}
+}
 function eliminarFotoGaleria(idx) {
   window.GALERIA_ACTUAL_CFG.splice(idx, 1);
   if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
+  sincronizarGaleriaNubeDirecto();
 }
 function comprimirImagenWebHD(file, maxLado = 1600, calidad = 0.82) {
   return new Promise((resolve) => {
@@ -2212,7 +2229,7 @@ async function procesarFotosSubidas(files) {
   const lbl = document.getElementById("lbl-conteo-fotos");
   if (lbl) lbl.innerText = "Optimizando y subiendo...";
   for (const file of Array.from(files)) {
-    const b64 = await comprimirImagenWebHD(file, 1600, 0.82);
+    const b64 = await comprimirImagenWebHD(file, 1280, 0.72);
     const nombreJpg = file.name.replace(/\.[^.]+$/, "") + ".jpg";
     try {
       if (location.hostname.endsWith("github.io")) throw new Error("gh");
@@ -2228,6 +2245,7 @@ async function procesarFotosSubidas(files) {
     } catch (e) { if (!window.GALERIA_ACTUAL_CFG.includes(b64)) window.GALERIA_ACTUAL_CFG.push(b64); }
   }
   if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
+  await sincronizarGaleriaNubeDirecto();
 }
 
 // === ESTUDIO VISUAL DE PLANOS (IMAN DE ESQUINAS Y CIERRE MAGNETICO) ===
@@ -5373,7 +5391,7 @@ document.addEventListener("input", function(e) {
             Object.keys(payload).forEach(k => {
               if (payload[k] === "" || payload[k] === null || payload[k] === undefined) delete payload[k];
               if (urlStr.includes("/config.json") && ["montoSeparacion","montoSeparacionPromo","activoSeparacionPromo","bonoDescuento","bonoDescuentoPromo","activoBonoDescuento","modoInteres","soloContado","mesesSinInteres","tasaTea","interesMas12"].includes(k)) delete payload[k];
-              if (Array.isArray(payload[k]) && payload[k].length === 0 && (k === "inventarioLotes" || k === "poligonos" || k === "galeriaFotos")) delete payload[k];
+              if (Array.isArray(payload[k]) && payload[k].length === 0 && (k === "inventarioLotes" || k === "poligonos")) delete payload[k];
             });
             init = Object.assign({}, init, { method: "PATCH", body: JSON.stringify(payload) });
             // Guardar copia de seguridad silenciosa en respaldo_seguridad_config.json
