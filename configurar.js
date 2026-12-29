@@ -1370,7 +1370,7 @@ cargarFormulario(idActivo);
         if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
       }
     }
-    const rEp = await fetch("https://firebaseio.com" + encodeURIComponent(pidNow) + "/estudio_plano.json?t=" + Date.now());
+    const _fbSel = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com"); const rEp = await fetch(_fbSel + "/inmobiliaria/" + encodeURIComponent(pidNow) + "/estudio_plano.json?t=" + Date.now());
     const ep = rEp.ok ? await rEp.json() : null;
     if (idActivo === pidNow) {
       const pAct = listaProyectos[pidNow];
@@ -1397,37 +1397,107 @@ async function crearNuevoProyecto() {
 const nombre = prompt("Nombre del nuevo proyecto:");
 if (!nombre || nombre.trim().length < 3) return;
 guardarFormularioEnMemoria();
-const slug = nombre.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("proy-" + Date.now());
-const baseActual = listaProyectos[idActivo] || BASE_DEFAULT;
-listaProyectos[slug] = Object.assign({}, JSON.parse(JSON.stringify(baseActual)), {
+const slug = nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("proy-" + Date.now());
+const fbActual = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || (listaProyectos[idActivo] && listaProyectos[idActivo].urlFirebase) || "";
+["arcocasas_borrador_cfg_", "arcocasas_dom_avanzada_", "arcocasas_svg_local_", "arcocasas_fondo_pc_", "arcocasas_fondo_movil_", "arcocasas_bg_local_", "arcocasas_borrador_plano_", "arcocasas_logo_b64_"].forEach(pref => {
+  try { localStorage.removeItem(pref + slug); } catch (_) {}
+});
+listaProyectos[slug] = {
+  id: slug,
+  nombreEmpresa: "",
   nombreProyecto: nombre.trim(),
+  ubicacion: "",
+  tipoInmueble: "Lote",
+  numeroWhatsapp: "",
+  enlaceGoogleMaps: "",
+  coordenadasMaps: "",
+  urlVideoTour: "",
+  enlaceVideo: "",
+  logoEmpresa: "",
+  pinAsesor: "2026",
+  pinGerente: "225522",
+  urlFirebase: fbActual,
+  titularCuenta: "",
+  rucEmpresa: "",
+  cuentaBCP: "",
+  cuentaInterbank: "",
+  cuentaCajaHuancayo: "",
+  numeroYapePlin: "",
+  activoBCP: true,
+  activoInterbank: true,
+  activoCaja: true,
+  activoYape: true,
+  documentosLegales: { sunarp: "", habilitacion: "", planoPerimetrico: "", contratoSeparacion: "" },
+  docSunarp: "",
+  docPartidaSunarp: "",
+  docHabilitacion: "",
+  docHabilitacionUrbana: "",
+  docPlanoPerimetrico: "",
+  docContrato: "",
+  docContratoSeparacion: "",
+  montoSeparacionPromo: "",
+  bonoDescuentoPromo: "",
+  tiempoFinanciamientoMeses: "",
+  mesesSinInteres: "",
+  modoInteres: "sin_interes",
+  tasaTea: "",
+  garantia1: "",
+  garantia2: "",
+  garantia3: "",
   galeriaFotos: [],
+  galeriaVideos: [],
   inventarioLotes: [],
-  estilos: Object.assign({}, baseActual.estilos || {}, {
+  fondoPc: "",
+  fondoMovil: "",
+  svgPlano: "",
+  estilos: {
+    colorPrimario: "#0B1F3A",
+    colorSecundario: "#D4AF37",
+    colorFondo: "#FAF8F5",
+    colorDisponible: "#16a34a",
+    colorSeparado: "#d97706",
+    colorVendido: "#dc2626",
+    fuente: "Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif",
+    tamanoLetra: "16px",
+    mostrarFiltros: true,
     archivoPlanoSvg: "",
     archivoTerrenoPc: "",
     archivoTerrenoMovil: "",
     calibracionPc: "translate(0px, 0px) rotate(0deg) scale(1)",
     calibracionMovil: "translate(0px, 0px) rotate(0deg) scale(1)"
-  })
-});
+  }
+};
 idActivo = slug;
+window.idActivo = slug;
 try { localStorage.setItem("arcocasas_proyecto_activo_cfg", slug); } catch(_) {}
 window.RUTA_PROYECTO = "proyectos/" + slug + "/";
 if (typeof urlsLocalesPlanos === "object") { urlsLocalesPlanos.svg = ""; urlsLocalesPlanos.pc = ""; urlsLocalesPlanos.movil = ""; }
+window.GALERIA_ACTUAL_CFG = [];
+window.galeriaVideosProyecto = [];
 ESTUDIO_BG_DATAURL = null;
 ESTUDIO_BG_IMG = null;
 ESTUDIO_POLIGONOS = [];
 ESTUDIO_LINEAS = [];
 ESTUDIO_CALLES = [];
+if (typeof ESTUDIO_PISTAS !== "undefined") ESTUDIO_PISTAS = [];
+if (typeof ESTUDIO_MOBILIARIO !== "undefined") ESTUDIO_MOBILIARIO = [];
 ESTUDIO_PUNTOS_ACTIVOS = [];
 ESTUDIO_LINEA_ACTIVA = [];
 localStorage.setItem("arcocasas_excel_" + slug, "[]");
 poblarSelectorProyectos();
 cargarFormulario(idActivo);
+["cfg-empresa","cfg-ubicacion","cfg-wsp","cfg-maps","cfg-coords-maps","cfg-video-tour","cfg-titular","cfg-ruc","cfg-bcp","cfg-interbank","cfg-caja","cfg-yape","cfg-doc-sunarp","cfg-doc-hab","cfg-doc-plano","cfg-doc-contrato","cfg-promo-sep","cfg-promo-desc","cfg-tiempo-fin","cfg-meses-sin-interes","cfg-tasa-tea","cfg-badge-1","cfg-badge-2","cfg-badge-3","cfg-arch-svg","cfg-arch-pc","cfg-arch-movil"].forEach(idEl => {
+  const el = document.getElementById(idEl);
+  if (el) el.value = "";
+});
+const calImg = document.getElementById("cal-img-fondo");
+const calSvg = document.getElementById("cal-img-svg");
+if (calImg) { calImg.style.display = "none"; calImg.removeAttribute("src"); }
+if (calSvg) { calSvg.style.display = "none"; calSvg.removeAttribute("src"); }
+if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
 if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
 if (typeof guardarTodoSistema === "function") await guardarTodoSistema(true);
-setEstado("✨ Nuevo proyecto listo (0 lotes): " + nombre.trim(), "#38bdf8");
+setEstado("✨ Nuevo proyecto 100% en blanco listo: " + nombre.trim(), "#38bdf8");
 }
 function setEstado(msg, color = "#4ade80") {
 const el = document.getElementById("estado-guardado");
