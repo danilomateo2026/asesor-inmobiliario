@@ -492,18 +492,25 @@
       <div class="card">
         <h3>Planos, Fondos Satelitales y Calibracion Exacta</h3>
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Vincula el plano SVG y las fotografías aéreas de PC/Móvil, y alinea con precisión milimétrica el loteo sobre el terreno.</p>
+        <div id="banner-unificar-cal" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:linear-gradient(135deg,#0f172a,#1e293b); border:1px solid #38bdf8; border-radius:10px; padding:11px 14px; margin-bottom:14px;">
+          <label for="cfg-unificar-pc-movil" style="display:flex; align-items:center; gap:10px; cursor:pointer; margin:0; color:#f8fafc; font-weight:800; font-size:0.86rem;">
+            <input type="checkbox" id="cfg-unificar-pc-movil" checked onchange="alternarModoUnificadoCalibracion(true)" style="width:18px; height:18px; accent-color:#38bdf8; cursor:pointer;" />
+            <span>🔗 Usar mismo fondo y calibración en PC y Móvil</span>
+          </label>
+          <span id="lbl-estado-unificado" style="font-size:0.74rem; color:#7dd3fc; font-weight:600;">Activo: Smartphone usa el mismo mapa y calibración de PC</span>
+        </div>
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="campo"><label>Archivo Plano SVG</label><input type="text" id="cfg-arch-svg" value="plano.svg" /><input type="file" accept=".svg,image/svg+xml" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-svg', 'svg')" /></div>
-          <div class="campo"><label>Fondo Satelital PC (1376x768)</label><input type="text" id="cfg-arch-pc" value="terreno.jpg" /><input type="file" accept="image/*" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-pc', 'pc')" /></div>
-          <div class="campo"><label>Fondo Satelital Movil (800x1200)</label><input type="text" id="cfg-arch-movil" value="terreno-movil.jpg" /><input type="file" accept="image/*" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-movil', 'movil')" /></div>
+          <div class="campo"><label>Fondo Satelital PC / Maestro (1376x768)</label><input type="text" id="cfg-arch-pc" value="terreno.jpg" /><input type="file" accept="image/*" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-pc', 'pc')" /></div>
+          <div class="campo" id="wrap-campo-fondo-movil"><label>Fondo Satelital Movil (800x1200)</label><input type="text" id="cfg-arch-movil" value="terreno-movil.jpg" /><input type="file" accept="image/*" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-movil', 'movil')" /></div>
         </div>
         <div class="grid-2" style="margin-bottom:14px;">
-          <div class="campo"><label>Transformacion Calibrada PC</label><input type="text" id="cfg-cal-pc" /></div>
-          <div class="campo"><label>Transformacion Calibrada Movil</label><input type="text" id="cfg-cal-movil" /></div>
+          <div class="campo"><label>Transformacion Calibrada PC / Maestra</label><input type="text" id="cfg-cal-pc" /></div>
+          <div class="campo" id="wrap-campo-cal-movil"><label>Transformacion Calibrada Movil</label><input type="text" id="cfg-cal-movil" /></div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-          <button type="button" class="btn-top" onclick="activarCalibradorCfg('pc')">Calibrar Vista PC (1376x768)</button>
-          <button type="button" class="btn-top" onclick="activarCalibradorCfg('movil')">Calibrar Vista Movil (800x1200)</button>
+          <button type="button" class="btn-top" onclick="activarCalibradorCfg('pc')">Calibrar Vista PC / Maestra (1376x768)</button>
+          <button type="button" id="btn-calibrar-movil" class="btn-top" onclick="activarCalibradorCfg('movil')">Calibrar Vista Movil (800x1200)</button>
         </div>
         <div id="visor-calibrador-cfg" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">

@@ -1479,6 +1479,7 @@ listaProyectos[slug] = {
     archivoPlanoSvg: "",
     archivoTerrenoPc: "",
     archivoTerrenoMovil: "",
+    unificarFondoCalibracion: true,
     calibracionPc: "translate(0px, 0px) rotate(0deg) scale(1)",
     calibracionMovil: "translate(0px, 0px) rotate(0deg) scale(1)"
   }
@@ -1662,6 +1663,11 @@ document.getElementById("cfg-arch-movil").value = est.archivoTerrenoMovil || (_e
 })();
 document.getElementById("cfg-cal-pc").value = est.calibracionPc || (id === "proyecto-principal" ? "translate(-482px, 116px) rotate(19deg) scale(0.42)" : "translate(0px, 0px) rotate(0deg) scale(1)");
 document.getElementById("cfg-cal-movil").value = est.calibracionMovil || (id === "proyecto-principal" ? "translate(-73px, 22px) rotate(16deg) scale(1.75)" : "translate(0px, 0px) rotate(0deg) scale(1)");
+const _chkUnif = document.getElementById("cfg-unificar-pc-movil");
+if (_chkUnif) {
+  _chkUnif.checked = est.unificarFondoCalibracion !== false;
+  if (typeof alternarModoUnificadoCalibracion === "function") alternarModoUnificadoCalibracion(false);
+}
 const _g1Val = (est.garantia1 !== undefined ? est.garantia1 : p.garantia1);
 const _g2Val = (est.garantia2 !== undefined ? est.garantia2 : p.garantia2);
 const _g3Val = (est.garantia3 !== undefined ? est.garantia3 : p.garantia3);
@@ -1733,6 +1739,7 @@ tamanoLetra: document.getElementById("cfg-tamano-letra").value,
 archivoPlanoSvg: document.getElementById("cfg-arch-svg").value.trim(),
 archivoTerrenoPc: document.getElementById("cfg-arch-pc").value.trim(),
 archivoTerrenoMovil: document.getElementById("cfg-arch-movil").value.trim(),
+unificarFondoCalibracion: document.getElementById("cfg-unificar-pc-movil") ? Boolean(document.getElementById("cfg-unificar-pc-movil").checked) : true,
 calibracionPc: document.getElementById("cfg-cal-pc").value.trim(),
 calibracionMovil: document.getElementById("cfg-cal-movil").value.trim(),
 garantia1: document.getElementById("cfg-badge-1").value.trim(),
@@ -1861,6 +1868,7 @@ async function guardarTodoSistema(silencioso = false) {
         archivoPlanoSvg: (document.getElementById("cfg-arch-svg")?.value || "").trim() || ((urlsLocalesPlanos.svg || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].svgPlano)) ? "plano-vinculado.svg" : ""),
         archivoTerrenoPc: (document.getElementById("cfg-arch-pc")?.value || "").trim() || ((urlsLocalesPlanos.pc || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].fondoPc)) ? "fondo-pc-vinculado.jpg" : ""),
         archivoTerrenoMovil: (document.getElementById("cfg-arch-movil")?.value || "").trim() || ((urlsLocalesPlanos.movil || (listaProyectos[_pidDirecto] && listaProyectos[_pidDirecto].fondoMovil)) ? "fondo-movil-vinculado.jpg" : ""),
+        unificarFondoCalibracion: document.getElementById("cfg-unificar-pc-movil") ? Boolean(document.getElementById("cfg-unificar-pc-movil").checked) : true,
         calibracionPc: (document.getElementById("cfg-cal-pc")?.value || "translate(0px, 0px) rotate(0deg) scale(1)").trim(),
         calibracionMovil: (document.getElementById("cfg-cal-movil")?.value || "translate(0px, 0px) rotate(0deg) scale(1)").trim(),
         garantia1: (document.getElementById("cfg-badge-1")?.value || "").trim(),
@@ -2150,7 +2158,37 @@ async function cargarArchivoPlano(input, inputTextoId, tipo) {
   }
   if (typeof activarCalibradorCfg === "function") activarCalibradorCfg(tipo);
 }
+function alternarModoUnificadoCalibracion(autoGuardar = false) {
+  const chk = document.getElementById("cfg-unificar-pc-movil");
+  const unificado = chk ? Boolean(chk.checked) : true;
+  const lbl = document.getElementById("lbl-estado-unificado");
+  if (lbl) {
+    lbl.textContent = unificado
+      ? "Activo: Smartphone usa el mismo mapa y calibración de PC"
+      : "Desactivado: Puedes subir fondo vertical 800×1200 y calibrar móvil aparte";
+    lbl.style.color = unificado ? "#7dd3fc" : "#fbbf24";
+  }
+  ["wrap-campo-fondo-movil", "wrap-campo-cal-movil", "btn-calibrar-movil"].forEach(idWrap => {
+    const el = document.getElementById(idWrap);
+    if (el) {
+      el.style.opacity = unificado ? "0.42" : "1";
+      el.style.pointerEvents = unificado ? "none" : "auto";
+    }
+  });
+  if (unificado && typeof modoCalibradorActual !== "undefined" && modoCalibradorActual === "movil") {
+    const visor = document.getElementById("visor-calibrador-cfg");
+    if (visor && visor.style.display !== "none" && typeof activarCalibradorCfg === "function") {
+      activarCalibradorCfg("pc");
+    }
+  }
+  if (autoGuardar && typeof guardarTodoSistema === "function") {
+    guardarTodoSistema(true);
+  }
+}
+window.alternarModoUnificadoCalibracion = alternarModoUnificadoCalibracion;
+
 function activarCalibradorCfg(modo) {
+if (modo === "movil" && document.getElementById("cfg-unificar-pc-movil")?.checked) modo = "pc";
 modoCalibradorActual = modo;
 const visor = document.getElementById("visor-calibrador-cfg");
 const lienzo = document.getElementById("cal-lienzo");

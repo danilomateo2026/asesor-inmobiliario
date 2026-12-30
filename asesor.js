@@ -305,10 +305,11 @@ function aplicarCalibracionAsesor() {
   const limpiarNom = v => { const s = String(v || "").trim(); return (!s || s.includes("✅")) ? "" : s; };
   const nomPc = limpiarNom(est.archivoTerrenoPc);
   const srcPc = CFG.fondoPc || est.fondoPc || localStorage.getItem("arcocasas_fondo_pc_" + pidAs) || localStorage.getItem("arcocasas_bg_local_" + pidAs) || ((nomPc && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomPc) : "");
+  const unificarPcMovil = est.unificarFondoCalibracion !== false;
   const nomMvCheck = limpiarNom(est.archivoTerrenoMovil);
   const calMov = est.calibracionMovil || est.transformMovil || CFG.calibracionMovil || CFG.transformMovil || "";
   const srcMvCheck = CFG.fondoMovil || est.fondoMovil || localStorage.getItem("arcocasas_fondo_movil_" + pidAs) || ((nomMvCheck && RUTA_PROYECTO) ? (RUTA_PROYECTO + nomMvCheck) : "") || (calMov ? srcPc : "");
-  if (esMovil() && (srcMvCheck || calMov)) {
+  if (!unificarPcMovil && esMovil() && (srcMvCheck || calMov)) {
     if (lienzo) { lienzo.style.width = "800px"; lienzo.style.height = "1200px"; }
     if (caja) { caja.style.width = "800px"; caja.style.height = "1200px"; }
     if (imgPc) imgPc.style.display = "none";
