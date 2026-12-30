@@ -4003,7 +4003,7 @@ async function borrarProyectoActual() {
         if (k === "proyecto-principal") return;
         const nomP = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
         const empP = String((listaProyectos[k] && listaProyectos[k].nombreEmpresa) || "").toLowerCase();
-        if (/eucapiltos_demo_v1/.test(nomP) || /eucapiltos_demo_v1/.test(k.toLowerCase()) || /arcocasas/.test(empP)) {
+        if (/eucapiltos_demo_v1/.test(nomP) || /eucapiltos_demo_v1/.test(k.toLowerCase())) {
           delete listaProyectos[k];
           fetch(fbPurga + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
         }
@@ -5598,7 +5598,7 @@ document.addEventListener("input", function(e) {
       if (typeof poblarSelectorProyectos === "function") { try { poblarSelectorProyectos(); } catch (_) {} }
     }
     const rCfg = await fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(targetId) + "/config.json?t=" + Date.now());
-    const cfgNube = (rCfg.ok ? await rCfg.json() : null) || (allNube && allNube[targetId] && allNube[targetId].config) || null;
+    const cfgNube = (rCfg.ok ? await rCfg.json() : null);
     if (!cfgNube || typeof cfgNube !== "object") return;
     const rEst = await fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(targetId) + "/estudio_plano.json?t=" + Date.now());
     const estNube = rEst.ok ? await rEst.json() : null;
