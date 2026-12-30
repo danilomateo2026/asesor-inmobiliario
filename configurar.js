@@ -1271,16 +1271,6 @@ document.getElementById("hdr-emp").innerText = (MARCA_DEF.nombreAsesor + " - " +
 if (sessionStorage.getItem("arcocasas_cfg_ok") === "1") {
 document.getElementById("modal-login-cfg").style.display = "none";
 poblarSelectorProyectos();
-const _selNp = document.getElementById("sel-proyecto-cfg");
-if (_selNp) {
-  if (!Array.from(_selNp.options).some(o => o.value === slug)) {
-    const _oNp = document.createElement("option");
-    _oNp.value = slug;
-    _oNp.textContent = nombre.trim();
-    _selNp.appendChild(_oNp);
-  }
-  _selNp.value = slug;
-}
 cargarFormulario(idActivo);
 }
 })();
@@ -1511,6 +1501,16 @@ ESTUDIO_PUNTOS_ACTIVOS = [];
 ESTUDIO_LINEA_ACTIVA = [];
 localStorage.setItem("arcocasas_excel_" + slug, "[]");
 poblarSelectorProyectos();
+const _selNp = document.getElementById("sel-proyecto-cfg");
+if (_selNp) {
+  if (!Array.from(_selNp.options).some(o => o.value === slug)) {
+    const _oNp = document.createElement("option");
+    _oNp.value = slug;
+    _oNp.textContent = nombre.trim();
+    _selNp.appendChild(_oNp);
+  }
+  _selNp.value = slug;
+}
 cargarFormulario(idActivo);
 ["cfg-empresa","cfg-ubicacion","cfg-wsp","cfg-maps","cfg-coords-maps","cfg-video-tour","cfg-titular","cfg-ruc","cfg-bcp","cfg-interbank","cfg-caja","cfg-yape","cfg-doc-sunarp","cfg-doc-hab","cfg-doc-plano","cfg-doc-contrato","cfg-promo-sep","cfg-promo-desc","cfg-tiempo-fin","cfg-meses-sin-interes","cfg-tasa-tea","cfg-badge-1","cfg-badge-2","cfg-badge-3","cfg-arch-svg","cfg-arch-pc","cfg-arch-movil"].forEach(idEl => {
   const el = document.getElementById(idEl);
