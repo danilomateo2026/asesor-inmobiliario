@@ -2161,12 +2161,17 @@ async function cargarArchivoPlano(input, inputTextoId, tipo) {
 function alternarModoUnificadoCalibracion(autoGuardar = false) {
   const chk = document.getElementById("cfg-unificar-pc-movil");
   const unificado = chk ? Boolean(chk.checked) : true;
+  const banner = document.getElementById("banner-unificar-cal");
+  if (banner) {
+    banner.style.setProperty("background", unificado ? "#eff6ff" : "#fffbeb", "important");
+    banner.style.setProperty("border-color", unificado ? "#2563eb" : "#d97706", "important");
+  }
   const lbl = document.getElementById("lbl-estado-unificado");
   if (lbl) {
     lbl.textContent = unificado
       ? "Activo: Smartphone usa el mismo mapa y calibración de PC"
       : "Desactivado: Puedes subir fondo vertical 800×1200 y calibrar móvil aparte";
-    lbl.style.color = unificado ? "#7dd3fc" : "#fbbf24";
+    lbl.style.setProperty("color", unificado ? "#1d4ed8" : "#b45309", "important");
   }
   ["wrap-campo-fondo-movil", "wrap-campo-cal-movil", "btn-calibrar-movil"].forEach(idWrap => {
     const el = document.getElementById(idWrap);
@@ -5569,6 +5574,27 @@ document.addEventListener("input", function(e) {
           if (nom && typeof nom === "string") listaProyectos[k].nombreProyecto = nom;
         } catch (_) {}
       }));
+      try {
+        const lpLoc = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
+        Object.keys(lpLoc).forEach(lk => {
+          if (lk && lpLoc[lk] && typeof lpLoc[lk] === "object" && !listaProyectos[lk]) {
+            listaProyectos[lk] = lpLoc[lk];
+          }
+          if (lk && listaProyectos[lk] && !keysNube[lk]) {
+            const pSub = listaProyectos[lk];
+            fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(lk) + "/config.json", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: lk,
+                nombreProyecto: pSub.nombreProyecto || lk,
+                nombreEmpresa: pSub.nombreEmpresa || pSub.empresa || "Inmobiliaria",
+                tipoInmueble: pSub.tipoInmueble || "Lote"
+              })
+            }).catch(() => {});
+          }
+        });
+      } catch (_) {}
       if (typeof poblarSelectorProyectos === "function") { try { poblarSelectorProyectos(); } catch (_) {} }
     }
     const rCfg = await fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(targetId) + "/config.json?t=" + Date.now());

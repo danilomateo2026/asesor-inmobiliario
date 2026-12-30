@@ -492,12 +492,12 @@
       <div class="card">
         <h3>Planos, Fondos Satelitales y Calibracion Exacta</h3>
         <p class="sub-card-cfg" style="font-size:0.78rem; color:#94a3b8; margin:-6px 0 12px;">Vincula el plano SVG y las fotografías aéreas de PC/Móvil, y alinea con precisión milimétrica el loteo sobre el terreno.</p>
-        <div id="banner-unificar-cal" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:linear-gradient(135deg,#0f172a,#1e293b); border:1px solid #38bdf8; border-radius:10px; padding:11px 14px; margin-bottom:14px;">
-          <label for="cfg-unificar-pc-movil" style="display:flex; align-items:center; gap:10px; cursor:pointer; margin:0; color:#f8fafc; font-weight:800; font-size:0.86rem;">
-            <input type="checkbox" id="cfg-unificar-pc-movil" checked onchange="alternarModoUnificadoCalibracion(true)" style="width:18px; height:18px; accent-color:#38bdf8; cursor:pointer;" />
-            <span>🔗 Usar mismo fondo y calibración en PC y Móvil</span>
+        <div id="banner-unificar-cal" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#eff6ff !important; border:1.5px solid #2563eb !important; border-radius:10px; padding:11px 14px; margin-bottom:14px;">
+          <label for="cfg-unificar-pc-movil" style="display:flex; align-items:center; gap:10px; cursor:pointer; margin:0; color:#0f172a !important; font-weight:800; font-size:0.86rem;">
+            <input type="checkbox" id="cfg-unificar-pc-movil" checked onchange="alternarModoUnificadoCalibracion(true)" style="width:18px; height:18px; accent-color:#1d4ed8; cursor:pointer;" />
+            <span style="color:#0f172a !important;">🔗 Usar mismo fondo y calibración en PC y Móvil</span>
           </label>
-          <span id="lbl-estado-unificado" style="font-size:0.74rem; color:#7dd3fc; font-weight:600;">Activo: Smartphone usa el mismo mapa y calibración de PC</span>
+          <span id="lbl-estado-unificado" style="font-size:0.76rem; color:#1d4ed8 !important; font-weight:700;">Activo: Smartphone usa el mismo mapa y calibración de PC</span>
         </div>
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="campo"><label>Archivo Plano SVG</label><input type="text" id="cfg-arch-svg" value="plano.svg" /><input type="file" accept=".svg,image/svg+xml" style="margin-top:6px; font-size:0.74rem;" onchange="cargarArchivoPlano(this, 'cfg-arch-svg', 'svg')" /></div>
