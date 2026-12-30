@@ -5690,7 +5690,8 @@ window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-
 
     const wrap = document.createElement("div");
     wrap.id = "pw-sel-proy-wrap";
-    wrap.style.cssText = "position:relative; display:inline-block; flex:1 1 240px; min-width:210px; max-width:100%;";
+    wrap.style.cssText = "position:relative; display:inline-block; flex:0 1 275px; min-width:210px; max-width:100%;";
+    if (wrap.parentElement) { wrap.parentElement.style.flex = "1 1 auto"; wrap.parentElement.style.gap = "8px"; }
     sel.parentNode.insertBefore(wrap, sel);
     wrap.appendChild(sel);
     sel.style.cssText = "position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;";
