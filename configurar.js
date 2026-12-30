@@ -5679,3 +5679,72 @@ document.addEventListener("input", function(e) {
 })();
 
 window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-video-tour"),u=(inp?.value||"").trim();if(!u)return alert("Pega primero la URL del video (YouTube/TikTok/MP4).");if(!window.galeriaVideosProyecto)window.galeriaVideosProyecto=[];window.galeriaVideosProyecto.push(u);inp.value="";if(typeof renderizarGaleriaVideosCfg==="function")renderizarGaleriaVideosCfg();else if(typeof guardarConfiguracion==="function")guardarConfiguracion();alert("✅ Video agregado a la galería.");};
+
+
+// === SELECTOR DESPLEGABLE PRIVATE WEALTH (SIEMPRE ABRE HACIA ABAJO CON FONDO SOLIDO) ===
+(function() {
+  function montarDropdownProyPW() {
+    const sel = document.getElementById("sel-proyecto-cfg");
+    if (!sel || sel.dataset.pwDropdownInit) return;
+    sel.dataset.pwDropdownInit = "1";
+
+    const wrap = document.createElement("div");
+    wrap.id = "pw-sel-proy-wrap";
+    wrap.style.cssText = "position:relative; display:inline-block; flex:1 1 240px; min-width:210px; max-width:100%;";
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.style.cssText = "position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "pw-sel-proy-btn";
+    btn.style.cssText = "width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-radius:11px; border:1.5px solid #D4AF37; background:#FFFFFF; color:#0B1F3A; font-weight:800; font-size:0.88rem; cursor:pointer; box-shadow:0 3px 10px rgba(11,31,58,0.08); text-align:left;";
+    btn.innerHTML = '<span id="pw-sel-proy-lbl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Cargando...</span><span style="color:#B48A1E;font-size:0.75rem;flex-shrink:0;">▼</span>';
+
+    const menu = document.createElement("div");
+    menu.id = "pw-sel-proy-menu";
+    menu.style.cssText = "display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:9999; background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; box-shadow:0 14px 32px rgba(11,31,58,0.22); padding:6px; max-height:260px; overflow-y:auto;";
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+
+    const sincronizarVisual = () => {
+      const optSel = sel.options[sel.selectedIndex];
+      const lbl = document.getElementById("pw-sel-proy-lbl");
+      if (lbl) lbl.textContent = optSel ? optSel.textContent : "Seleccionar proyecto";
+      menu.innerHTML = "";
+      Array.from(sel.options).forEach(opt => {
+        const item = document.createElement("div");
+        const activo = opt.value === sel.value;
+        item.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:9px; font-size:0.86rem; font-weight:" + (activo ? "800" : "600") + "; cursor:pointer; margin-bottom:2px; background:" + (activo ? "#0B1F3A" : "#FFFFFF") + "; color:" + (activo ? "#FFFFFF" : "#0F172A") + "; border:1px solid " + (activo ? "#D4AF37" : "transparent") + ";";
+        item.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + opt.textContent + '</span>' + (activo ? '<span style="color:#E6C766;font-weight:900;">✓</span>' : '');
+        item.onmouseenter = () => { if (!activo) item.style.background = "#F8F5EE"; };
+        item.onmouseleave = () => { if (!activo) item.style.background = "#FFFFFF"; };
+        item.onclick = (e) => {
+          e.stopPropagation();
+          menu.style.display = "none";
+          if (sel.value !== opt.value) {
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          sincronizarVisual();
+        };
+        menu.appendChild(item);
+      });
+    };
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      sincronizarVisual();
+      menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    };
+    document.addEventListener("click", () => { menu.style.display = "none"; });
+
+    const obs = new MutationObserver(sincronizarVisual);
+    obs.observe(sel, { childList: true, subtree: true, characterData: true, attributes: true });
+    setInterval(sincronizarVisual, 700);
+    sincronizarVisual();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montarDropdownProyPW);
+  else montarDropdownProyPW();
+})();
