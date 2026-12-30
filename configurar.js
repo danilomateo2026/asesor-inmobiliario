@@ -1995,7 +1995,8 @@ const url = document.getElementById("cfg-firebase-url").value.trim().replace(new
 if (!url.startsWith("http")) return alert("Ingresa una URL válida de Firebase (ej. firebaseio.com)");
 setEstado("⏳ Probando conexión con Firebase...", "#facc15");
 try {
-const res = await fetch(url + "/.json?shallow=true");
+const _pidTest = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal";
+const res = await fetch(url + "/inmobiliaria/" + encodeURIComponent(_pidTest) + "/config.json?shallow=true");
 if (res.ok) {
 setEstado("✅ Conexión exitosa con Firebase Realtime Database");
 alert("✅ ¡Conexión exitosa con Firebase!");
