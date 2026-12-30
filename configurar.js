@@ -1513,6 +1513,15 @@ if (calImg) { calImg.style.display = "none"; calImg.removeAttribute("src"); }
 if (calSvg) { calSvg.style.display = "none"; calSvg.removeAttribute("src"); }
 if (typeof renderizarMiniaturasGaleria === "function") renderizarMiniaturasGaleria();
 if (typeof redibujarEstudioPlano === "function") redibujarEstudioPlano();
+try { localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos)); } catch(_) {}
+try {
+  const _fbNp = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com");
+  await fetch(_fbNp + "/inmobiliaria/" + encodeURIComponent(slug) + "/config.json", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: slug, nombreProyecto: nombre.trim(), nombreEmpresa: "", tipoInmueble: "Lote", creadoEn: Date.now() })
+  }).catch(() => {});
+} catch(_) {}
 if (typeof guardarTodoSistema === "function") await guardarTodoSistema(true);
 setEstado("✨ Nuevo proyecto 100% en blanco listo: " + nombre.trim(), "#38bdf8");
 }
