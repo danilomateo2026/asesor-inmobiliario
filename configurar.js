@@ -1271,6 +1271,16 @@ document.getElementById("hdr-emp").innerText = (MARCA_DEF.nombreAsesor + " - " +
 if (sessionStorage.getItem("arcocasas_cfg_ok") === "1") {
 document.getElementById("modal-login-cfg").style.display = "none";
 poblarSelectorProyectos();
+const _selNp = document.getElementById("sel-proyecto-cfg");
+if (_selNp) {
+  if (!Array.from(_selNp.options).some(o => o.value === slug)) {
+    const _oNp = document.createElement("option");
+    _oNp.value = slug;
+    _oNp.textContent = nombre.trim();
+    _selNp.appendChild(_oNp);
+  }
+  _selNp.value = slug;
+}
 cargarFormulario(idActivo);
 }
 })();
@@ -1316,9 +1326,8 @@ if (window.PROYECTO && window.PROYECTO.esDinamicoNube) {
     claveGerente: window.PROYECTO.claveGerente || (window.SeguridadAuth ? SeguridadAuth.generarPinAleatorio(4) : ""),
     inventarioLotes: []
   }, window.PROYECTO);
-  listaProyectos = {};
-  listaProyectos[pidNube] = baseLimpia;
-  idActivo = pidNube;
+  if (!listaProyectos[pidNube]) listaProyectos[pidNube] = baseLimpia;
+  if (!idActivo) idActivo = pidNube;
   window.RUTA_PROYECTO = "proyectos/" + pidNube + "/";
 }
 const fbClean = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
