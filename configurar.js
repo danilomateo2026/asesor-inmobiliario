@@ -5519,14 +5519,18 @@ document.addEventListener("input", function(e) {
     const fbBase = "https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com";
     const savedId = localStorage.getItem("arcocasas_proyecto_activo_cfg");
     const targetId = (savedId && savedId.trim()) ? savedId.trim() : ((typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal");
-    const rAll = await fetch(fbBase + "/inmobiliaria.json?t=" + Date.now());
-    const allNube = rAll.ok ? await rAll.json() : null;
-    if (allNube && typeof allNube === "object" && typeof listaProyectos === "object") {
-      Object.keys(allNube).forEach(k => {
-        if (allNube[k] && allNube[k].config && typeof allNube[k].config === "object") {
-          listaProyectos[k] = Object.assign({}, listaProyectos[k] || {}, allNube[k].config);
-        }
-      });
+    const rShallow = await fetch(fbBase + "/inmobiliaria.json?shallow=true&t=" + Date.now());
+    const keysNube = rShallow.ok ? await rShallow.json() : null;
+    if (keysNube && typeof keysNube === "object" && typeof listaProyectos === "object") {
+      await Promise.all(Object.keys(keysNube).map(async (k) => {
+        if (!k || k === "matriz_saas") return;
+        try {
+          const rNom = await fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(k) + "/config/nombreProyecto.json?t=" + Date.now());
+          const nom = rNom.ok ? await rNom.json() : null;
+          if (!listaProyectos[k]) listaProyectos[k] = Object.assign({}, typeof BASE_DEFAULT === "object" ? BASE_DEFAULT : {}, { id: k });
+          if (nom && typeof nom === "string") listaProyectos[k].nombreProyecto = nom;
+        } catch (_) {}
+      }));
       if (typeof poblarSelectorProyectos === "function") { try { poblarSelectorProyectos(); } catch (_) {} }
     }
     const rCfg = await fetch(fbBase + "/inmobiliaria/" + encodeURIComponent(targetId) + "/config.json?t=" + Date.now());
