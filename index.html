@@ -180,7 +180,7 @@
     .nav-btns > * { width: 100% !important; }
     .nav-btns .btn-guardar { grid-column: 1 / -1 !important; }
     .nav-btns > div > button { width: 100% !important; justify-content: center !important; }
-    .barra-proy > div, .barra-proy select { width: 100% !important; }
+    .barra-proy { flex-wrap: wrap !important; } .barra-proy-inner { flex-wrap: wrap !important; width: 100% !important; } #pw-sel-proy-wrap { flex: 1 1 100% !important; } .barra-proy-inner > button { flex: 1 1 auto !important; justify-content: center !important; }
     .tab-btn { min-width: 100% !important; }
   }
 
@@ -257,13 +257,13 @@
     </div>
   </header>
   <div class="contenedor">
-    <div class="barra-proy">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <div class="barra-proy" style="flex-wrap:nowrap !important; gap:12px !important;">
+      <div class="barra-proy-inner" style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; flex:1 1 auto; min-width:0;">
         <span style="font-size:0.82rem; font-weight:800; color:#94a3b8;">Proyecto en edicion:</span>
         <select id="sel-proyecto-cfg"></select>
-        <button type="button" class="btn-top" onclick="crearNuevoProyecto()">+ Nuevo Proyecto</button>
-        <button type="button" class="btn-top" style="background:linear-gradient(135deg,#059669,#10b981); border-color:#6ee7b7; color:#fff;" onclick="publicarProyectoActual()">🚀 Publicar</button>
-        <button type="button" class="btn-top" style="background:rgba(239,68,68,0.18); border-color:rgba(248,113,113,0.55); color:#fca5a5;" onclick="borrarProyectoActual()">🗑️ Borrar</button>
+        <button type="button" class="btn-top" style="white-space:nowrap;flex-shrink:0;" onclick="crearNuevoProyecto()">+ Nuevo Proyecto</button>
+        <button type="button" class="btn-top" style="white-space:nowrap;flex-shrink:0;background:linear-gradient(135deg,#059669,#10b981); border-color:#6ee7b7; color:#fff;" onclick="publicarProyectoActual()">🚀 Publicar</button>
+        <button type="button" class="btn-top" style="white-space:nowrap;flex-shrink:0;background:rgba(239,68,68,0.18); border-color:rgba(248,113,113,0.55); color:#fca5a5;" onclick="borrarProyectoActual()">🗑️ Borrar</button>
       </div>
       <span id="estado-guardado" title="Sincronizado en nube"></span>
     </div>
