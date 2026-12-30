@@ -1324,7 +1324,7 @@ const fbClean = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.
 Object.keys(listaProyectos).forEach(k => {
   if (k === "proyecto-principal") return;
   const nomL = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
-  if (/centenario|eucapiltos|eucaliptos|arcocasas/.test(nomL) || /centenario|eucapiltos|eucaliptos/.test(k.toLowerCase())) {
+  if (/eucapiltos_demo_v1/.test(nomL) || /eucapiltos_demo_v1/.test(k.toLowerCase())) {
     delete listaProyectos[k];
     try {
       const lp = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
@@ -3960,7 +3960,7 @@ async function borrarProyectoActual() {
         if (k === "proyecto-principal") return;
         const nomP = String((listaProyectos[k] && listaProyectos[k].nombreProyecto) || k).toLowerCase();
         const empP = String((listaProyectos[k] && listaProyectos[k].nombreEmpresa) || "").toLowerCase();
-        if (/centenario|eucapiltos|eucaliptos/.test(nomP) || /centenario|eucapiltos|eucaliptos/.test(k.toLowerCase()) || /arcocasas/.test(empP)) {
+        if (/eucapiltos_demo_v1/.test(nomP) || /eucapiltos_demo_v1/.test(k.toLowerCase()) || /arcocasas/.test(empP)) {
           delete listaProyectos[k];
           fetch(fbPurga + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
         }
@@ -5432,7 +5432,7 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
   const esBasura = (k, obj) => {
     const nom = String((obj && obj.nombreProyecto) || k || "").toLowerCase();
     const emp = String((obj && obj.nombreEmpresa) || "").toLowerCase();
-    return /centenario|eucapiltos|eucaliptos/.test(nom) || /centenario|eucapiltos|eucaliptos/.test(String(k).toLowerCase()) || /arcocasas/.test(emp);
+    return /eucapiltos_demo_v1/.test(nom) || /eucapiltos_demo_v1/.test(String(k).toLowerCase()) || /arcocasas/.test(emp);
   };
   try {
     const lp = JSON.parse(localStorage.getItem("arcocasas_proyectos_local") || "{}");
@@ -5449,14 +5449,14 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(actualizarDemoMarca
   fetch(FB + "/inmobiliaria.json?shallow=true&t=" + Date.now()).then(r => r.ok ? r.json() : null).then(keys => {
     if (!keys || typeof keys !== "object") return;
     Object.keys(keys).forEach(k => {
-      if (/centenario|eucapiltos|eucaliptos/.test(k.toLowerCase()) || (k !== "hualianta-1" && k.toLowerCase().startsWith("hualianta-1-"))) {
+      if (/eucapiltos_demo_v1/.test(k.toLowerCase()) || (k !== "hualianta-1" && k.toLowerCase().startsWith("hualianta-1-"))) {
         fetch(FB + "/inmobiliaria/" + k + ".json", { method: "DELETE" }).catch(()=>{});
       }
     });
     const sel = document.getElementById("sel-proyecto-cfg");
     if (sel) {
       Array.from(sel.options).forEach(opt => {
-        if (opt.value !== "proyecto-principal" && /centenario|eucapiltos|eucaliptos/.test(opt.textContent.toLowerCase())) {
+        if (opt.value !== "proyecto-principal" && /eucapiltos_demo_v1/.test(opt.textContent.toLowerCase())) {
           opt.remove();
         }
       });
