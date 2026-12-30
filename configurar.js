@@ -5783,3 +5783,12 @@ window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montarDropdownProyPW);
   else montarDropdownProyPW();
 })();
+
+
+// === SINCRONIZADOR MEDIDORES PX Y GRADOS DE ETIQUETA LOTE ===
+setInterval(() => {
+  [["lote-edit-tam","lote-edit-tam-val","px"],["lote-edit-ang","lote-edit-ang-val","°"],["lote-lbl-tam","lote-lbl-tam-val","px"],["lote-lbl-ang","lote-lbl-ang-val","°"]].forEach(([inpId, spId, suf]) => {
+    const inp = document.getElementById(inpId), sp = document.getElementById(spId);
+    if (inp && sp && sp.textContent !== inp.value + suf) sp.textContent = inp.value + suf;
+  });
+}, 180);
