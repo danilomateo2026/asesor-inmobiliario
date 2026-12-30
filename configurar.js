@@ -5681,17 +5681,20 @@ document.addEventListener("input", function(e) {
 window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-video-tour"),u=(inp?.value||"").trim();if(!u)return alert("Pega primero la URL del video (YouTube/TikTok/MP4).");if(!window.galeriaVideosProyecto)window.galeriaVideosProyecto=[];window.galeriaVideosProyecto.push(u);inp.value="";if(typeof renderizarGaleriaVideosCfg==="function")renderizarGaleriaVideosCfg();else if(typeof guardarConfiguracion==="function")guardarConfiguracion();alert("✅ Video agregado a la galería.");};
 
 
-// === SELECTOR DESPLEGABLE PRIVATE WEALTH (SIEMPRE ABRE HACIA ABAJO CON FONDO SOLIDO) ===
+// === SELECTOR DESPLEGABLE PRIVATE WEALTH (FLOTANTE SOBRE TODO CON SCROLL Y FLECHAS) ===
 (function() {
   function montarDropdownProyPW() {
     const sel = document.getElementById("sel-proyecto-cfg");
     if (!sel || sel.dataset.pwDropdownInit) return;
     sel.dataset.pwDropdownInit = "1";
 
+    const oldM = document.getElementById("pw-sel-proy-menu");
+    if (oldM) oldM.remove();
+
     const wrap = document.createElement("div");
     wrap.id = "pw-sel-proy-wrap";
     wrap.style.cssText = "position:relative; display:inline-block; flex:0 1 275px; min-width:210px; max-width:100%;";
-    if (wrap.parentElement) { wrap.parentElement.style.flex = "1 1 auto"; wrap.parentElement.style.gap = "8px"; }
+    if (sel.parentElement) { sel.parentElement.style.flex = "1 1 auto"; sel.parentElement.style.gap = "8px"; }
     sel.parentNode.insertBefore(wrap, sel);
     wrap.appendChild(sel);
     sel.style.cssText = "position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;";
@@ -5704,10 +5707,17 @@ window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-
 
     const menu = document.createElement("div");
     menu.id = "pw-sel-proy-menu";
-    menu.style.cssText = "display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:9999; background:#FFFFFF; border:1.5px solid #D4AF37; border-radius:12px; box-shadow:0 14px 32px rgba(11,31,58,0.22); padding:6px; max-height:260px; overflow-y:auto;";
+    menu.style.cssText = "display:none; position:fixed; z-index:999999; background:#FFFFFF; border:2px solid #D4AF37; border-radius:13px; box-shadow:0 18px 42px rgba(11,31,58,0.28); padding:6px; max-height:280px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;";
 
     wrap.appendChild(btn);
-    wrap.appendChild(menu);
+    document.body.appendChild(menu);
+
+    const posicionarMenu = () => {
+      const r = btn.getBoundingClientRect();
+      menu.style.left = Math.max(8, r.left) + "px";
+      menu.style.width = Math.max(220, r.width) + "px";
+      menu.style.top = (r.bottom + 6) + "px";
+    };
 
     const sincronizarVisual = () => {
       const optSel = sel.options[sel.selectedIndex];
@@ -5717,9 +5727,10 @@ window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-
       Array.from(sel.options).forEach(opt => {
         const item = document.createElement("div");
         const activo = opt.value === sel.value;
-        item.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:9px; font-size:0.86rem; font-weight:" + (activo ? "800" : "600") + "; cursor:pointer; margin-bottom:2px; background:" + (activo ? "#0B1F3A" : "#FFFFFF") + "; color:" + (activo ? "#FFFFFF" : "#0F172A") + "; border:1px solid " + (activo ? "#D4AF37" : "transparent") + ";";
+        item.dataset.val = opt.value;
+        item.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:9px; font-size:0.86rem; font-weight:" + (activo ? "800" : "600") + "; cursor:pointer; margin-bottom:3px; transition:background 0.12s; background:" + (activo ? "#0B1F3A" : "#FFFFFF") + "; color:" + (activo ? "#FFFFFF" : "#0F172A") + "; border:1px solid " + (activo ? "#D4AF37" : "transparent") + ";";
         item.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + opt.textContent + '</span>' + (activo ? '<span style="color:#E6C766;font-weight:900;">✓</span>' : '');
-        item.onmouseenter = () => { if (!activo) item.style.background = "#F8F5EE"; };
+        item.onmouseenter = () => { if (!activo) item.style.background = "#F1EBD9"; };
         item.onmouseleave = () => { if (!activo) item.style.background = "#FFFFFF"; };
         item.onclick = (e) => {
           e.stopPropagation();
@@ -5737,9 +5748,32 @@ window.agregarUrlVideoGaleria=function(){const inp=document.getElementById("cfg-
     btn.onclick = (e) => {
       e.stopPropagation();
       sincronizarVisual();
-      menu.style.display = (menu.style.display === "block") ? "none" : "block";
+      if (menu.style.display === "block") {
+        menu.style.display = "none";
+      } else {
+        posicionarMenu();
+        menu.style.display = "block";
+        const actEl = menu.querySelector('[data-val="' + sel.value + '"]');
+        if (actEl) actEl.scrollIntoView({ block: "nearest" });
+      }
     };
-    document.addEventListener("click", () => { menu.style.display = "none"; });
+
+    btn.onkeydown = (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const dir = e.key === "ArrowDown" ? 1 : -1;
+        const nextIdx = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + dir));
+        if (nextIdx !== sel.selectedIndex) {
+          sel.selectedIndex = nextIdx;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          sincronizarVisual();
+        }
+      }
+    };
+
+    window.addEventListener("resize", () => { if (menu.style.display === "block") posicionarMenu(); });
+    window.addEventListener("scroll", () => { if (menu.style.display === "block") posicionarMenu(); }, true);
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target) && e.target !== btn) menu.style.display = "none"; });
 
     const obs = new MutationObserver(sincronizarVisual);
     obs.observe(sel, { childList: true, subtree: true, characterData: true, attributes: true });
