@@ -299,23 +299,32 @@
   </header>
 
   <div class="contenedor">
-    <div class="sel-proyecto-bar">
-<div style="font-size:0.84rem; font-weight:800; color:#cbd5e1;" id="lbl-fecha-hoy">Panel Multi-Proyecto Activo</div>
-<div style="display:flex; align-items:center; gap:8px;" id="caja-selector-proyecto">
-<span style="font-size:0.78rem; color:#94a3b8; font-weight:700;">Proyecto:</span>
-<select id="select-proyecto"></select>
-<div id="pill-regimen-gerente" style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:8px;background:linear-gradient(135deg,#F8FAFC,#EFF6FF);border:1.5px solid #BFDBFE;padding:6px 12px;border-radius:12px;">
-<span id="lbl-regimen-titulo" style="font-size:0.75rem;font-weight:800;color:#0F172A;">💳 Régimen:</span>
-<select id="ger-modo-interes" onchange="actualizarCamposRegimenGer()" style="padding:5px 10px;border-radius:8px;border:1.5px solid #93C5FD;background:#FFF;color:#0F172A;font-size:0.77rem;font-weight:800;cursor:pointer;">
-<option value="solo_contado">💵 Solo Pago al Contado</option><option value="sin_interes">🟢 En Partes · Sin Interés (0%)</option><option value="mixto">🟡 Mixto (Meses 0% + TEA)</option><option value="desde_mes_1">🟠 En Partes · Con Interés (% TEA)</option>
-</select>
-<span id="wrap-ger-msin" style="display:none;align-items:center;gap:4px;font-size:0.74rem;font-weight:700;color:#1E293B;background:#FFF;border:1px solid #CBD5E1;padding:3px 7px;border-radius:8px;">0% hasta: <input type="number" id="ger-meses-sin" min="1" max="120" value="12" style="width:44px;border:1px solid #94A3B8;border-radius:5px;text-align:center;font-weight:800;color:#0F172A;" />m</span>
-<span id="wrap-ger-tea" style="display:none;align-items:center;gap:4px;font-size:0.74rem;font-weight:700;color:#1E293B;background:#FFF;border:1px solid #CBD5E1;padding:3px 7px;border-radius:8px;">TEA: <input type="number" id="ger-tasa-tea" min="0" max="100" step="0.5" value="12" style="width:46px;border:1px solid #94A3B8;border-radius:5px;text-align:center;font-weight:800;color:#0F172A;" />%</span>
-<span id="wrap-ger-plazo" style="display:none;align-items:center;gap:4px;font-size:0.74rem;font-weight:700;color:#1E293B;background:#FFF;border:1px solid #CBD5E1;padding:3px 7px;border-radius:8px;">Plazo: <input type="number" id="ger-plazo-meses" min="1" max="180" value="24" style="width:44px;border:1px solid #94A3B8;border-radius:5px;text-align:center;font-weight:800;color:#0F172A;" />m</span>
-<button type="button" id="btn-guardar-regimen-ger" onclick="guardarRegimenGerencia()" style="padding:5px 11px;font-size:0.75rem;font-weight:800;color:#FFF;background:#0F172A;border:none;border-radius:8px;cursor:pointer;">💾 Guardar</button>
-</div></div>
-</div>
-</div>
+    <div class="sel-proyecto-bar" style="display:grid !important; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)) !important; gap:14px !important; align-items:stretch !important; padding:14px 16px !important;">
+      <div style="background:#FAF7F0; border:1px solid #E2D9C8; border-radius:12px; padding:10px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.7rem; font-weight:800; color:#64748B; text-transform:uppercase; letter-spacing:0.5px;">🏢 Proyecto Activo</span>
+          <span id="lbl-fecha-hoy" style="font-size:0.72rem !important; padding:3px 9px !important;">Panel Multi-Proyecto</span>
+        </div>
+        <div id="caja-selector-proyecto" style="display:flex; align-items:center; width:100%;">
+          <select id="select-proyecto" style="width:100% !important; height:38px !important; font-size:0.86rem !important; font-weight:800 !important; color:#0B1F3A !important; background:#FFFFFF !important; border:1.5px solid #CBD5E1 !important; border-radius:9px !important; padding:0 10px !important;"></select>
+        </div>
+      </div>
+      <div id="pill-regimen-gerente" style="background:linear-gradient(135deg,#F8FAFC 0%,#EFF6FF 100%); border:1.5px solid #BFDBFE; border-radius:12px; padding:10px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; margin:0 !important;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span id="lbl-regimen-titulo" style="font-size:0.7rem; font-weight:800; color:#1E3A8A; text-transform:uppercase; letter-spacing:0.5px;">💳 Régimen Financiero del Proyecto</span>
+          <span style="font-size:0.68rem; font-weight:700; color:#64748B;">Independiente por proyecto</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <select id="ger-modo-interes" onchange="actualizarCamposRegimenGer()" style="flex:1 1 185px; height:38px; padding:0 10px; border-radius:9px; border:1.5px solid #93C5FD; background:#FFFFFF; color:#0F172A; font-size:0.8rem; font-weight:800; cursor:pointer;">
+            <option value="solo_contado">💵 Solo Pago al Contado</option><option value="sin_interes">🟢 En Partes · Sin Interés (0%)</option><option value="mixto">🟡 Mixto (Meses 0% + TEA)</option><option value="desde_mes_1">🟠 En Partes · Con Interés (% TEA)</option>
+          </select>
+          <span id="wrap-ger-msin" style="display:none; align-items:center; gap:4px; height:38px; padding:0 8px; border-radius:9px; background:#FFFFFF; border:1px solid #CBD5E1; font-size:0.73rem; font-weight:700; color:#334155;">0% hasta <input type="number" id="ger-meses-sin" min="1" max="120" value="12" style="width:40px; border:none; border-bottom:1.5px solid #3B82F6; text-align:center; font-weight:800; color:#0F172A; background:transparent;" />m</span>
+          <span id="wrap-ger-tea" style="display:none; align-items:center; gap:4px; height:38px; padding:0 8px; border-radius:9px; background:#FFFFFF; border:1px solid #CBD5E1; font-size:0.73rem; font-weight:700; color:#334155;">TEA <input type="number" id="ger-tasa-tea" min="0" max="100" step="0.5" value="12" style="width:42px; border:none; border-bottom:1.5px solid #3B82F6; text-align:center; font-weight:800; color:#0F172A; background:transparent;" />%</span>
+          <span id="wrap-ger-plazo" style="display:none; align-items:center; gap:4px; height:38px; padding:0 8px; border-radius:9px; background:#FFFFFF; border:1px solid #CBD5E1; font-size:0.73rem; font-weight:700; color:#334155;">Plazo <input type="number" id="ger-plazo-meses" min="1" max="180" value="24" style="width:40px; border:none; border-bottom:1.5px solid #3B82F6; text-align:center; font-weight:800; color:#0F172A; background:transparent;" />m</span>
+          <button type="button" id="btn-guardar-regimen-ger" onclick="guardarRegimenGerencia()" style="height:38px; padding:0 14px; font-size:0.78rem; font-weight:800; color:#FFFFFF; background:#0F172A; border:none; border-radius:9px; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.16); white-space:nowrap;">💾 Guardar</button>
+        </div>
+      </div>
+    </div>
 <div class="grid-kpis">
 <div class="kpi-card">
 <div class="kpi-tit">🟢 Lotes Disponibles</div>
