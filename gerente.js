@@ -1170,13 +1170,7 @@ async function refrescarRegimenDesdeNubeGer() {
     const est = cfg.estilos || {};
     const modo = cfg.modoInteres || est.modoInteres || "";
     const esCont = (modo === "solo_contado" || cfg.soloContado === true || est.soloContado === true);
-    const badge = document.getElementById("badge-regimen") || Array.from(document.querySelectorAll("span,div")).find(el => el.children.length === 0 && /Régimen:/i.test(el.textContent));
-    if (badge) {
-      if (esCont) badge.textContent = "💵 Régimen: Solo Pago al Contado";
-      else if (modo === "mixto") badge.textContent = `🟡 Sin interés ${cfg.mesesSinInteres || 6}m · Luego TEA ${cfg.tasaTea || 0}%`;
-      else if (modo === "desde_mes_1" || Number(cfg.tasaTea || 0) > 0) badge.textContent = `🟠 Con ${cfg.tasaTea || 0}% interés desde mes 1`;
-      else badge.textContent = `🟢 Régimen: Sin Interés (0%) · Hasta ${cfg.tiempoFinanciamientoMeses || cfg.tiempoFinanciamiento || 24} meses`;
-    }
+    if (typeof window.aplicarRegimenEnUIGer === "function") window.aplicarRegimenEnUIGer(cfg);
   } catch (_) {}
 }
 document.addEventListener("DOMContentLoaded", refrescarRegimenDesdeNubeGer);
@@ -1234,3 +1228,42 @@ window.enviarCierreWhatsAppGer=function(){
 window.guardarBannerUrgenciaGer=async function(){const msg=(document.getElementById("ger-banner-urgencia")?.value||"").trim(),pid=proyectoActualId||"proyecto-principal",fb=(typeof window.obtenerUrlFirebaseSegura==="function"?window.obtenerUrlFirebaseSegura():"")||"https://firebaseio.com";if(typeof CFG==="object"&&CFG)CFG.mensajeUrgencia=msg;await fetch(`${fb}/inmobiliaria/${pid}/config.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({mensajeUrgencia:msg})});alert(msg?("🔥 Banner publicado en vivo: "+msg):"✅ Banner desactivado.");};
 
 window.guardarRegimenGerencia=async function(){const modo=document.getElementById("ger-modo-interes")?.value||"sin_interes",msin=Number(document.getElementById("ger-meses-sin")?.value||12),tea=Number(document.getElementById("ger-tasa-tea")?.value||10),pid=proyectoActualId||"proyecto-principal",fb=(typeof window.obtenerUrlFirebaseSegura==="function"?window.obtenerUrlFirebaseSegura():"")||"https://firebaseio.com";if(typeof CFG==="object"&&CFG){CFG.modoInteres=modo;CFG.mesesSinInteres=msin;CFG.tasaAnual=tea;}await fetch(`${fb}/inmobiliaria/${pid}/config.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({modoInteres:modo,mesesSinInteres:msin,tasaAnual:tea})});alert("✅ Régimen financiero guardado y sincronizado.");};
+
+window.actualizarCamposRegimenGer = function() {
+  const v = document.getElementById("ger-modo-interes")?.value || "solo_contado";
+  const sh = (id, cond) => { const el = document.getElementById(id); if (el) el.style.display = cond ? "inline-flex" : "none"; };
+  sh("wrap-ger-msin", v === "mixto");
+  sh("wrap-ger-tea", v === "mixto" || v === "desde_mes_1");
+  sh("wrap-ger-plazo", v !== "solo_contado");
+};
+window.aplicarRegimenEnUIGer = function(cfg) {
+  if (!cfg || typeof cfg !== "object") return;
+  const est = cfg.estilos || {}, t = document.getElementById("lbl-regimen-titulo");
+  if (t) t.textContent = "💳 Régimen:";
+  let m = cfg.modoInteres || est.modoInteres || ((cfg.soloContado || est.soloContado) ? "solo_contado" : (Number(cfg.tasaTea || 0) > 0 ? (Number(cfg.mesesSinInteres || 0) > 0 ? "mixto" : "desde_mes_1") : "sin_interes"));
+  if (m === "sin_intereses") m = "sin_interes";
+  const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  setV("ger-modo-interes", m);
+  setV("ger-meses-sin", Number(cfg.mesesSinInteres || est.mesesSinInteres || 12) || 12);
+  setV("ger-tasa-tea", Number(cfg.tasaTea ?? est.tasaTea ?? 12));
+  setV("ger-plazo-meses", Number(cfg.tiempoFinanciamientoMeses || cfg.tiempoFinanciamiento || est.tiempoFinanciamiento || 24) || 24);
+  window.actualizarCamposRegimenGer();
+};
+window.cargarRegimenProyectoGer = async function(pidF) {
+  const pid = pidF || document.getElementById("select-proyecto")?.value || (typeof proyectoActualId !== "undefined" ? proyectoActualId : "proyecto-principal");
+  try { const loc = JSON.parse(localStorage.getItem("arcocasas_regimen_" + pid) || "null"); if (loc) window.aplicarRegimenEnUIGer(loc); } catch (_) {}
+  const fb = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com");
+  const r = await fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json?t=" + Date.now()).catch(() => null);
+  if (r && r.ok) { const cfg = await r.json(); if (cfg) { window.aplicarRegimenEnUIGer(cfg); try { localStorage.setItem("arcocasas_regimen_" + pid, JSON.stringify(cfg)); } catch (_) {} } }
+};
+window.guardarRegimenGerencia = async function() {
+  const pid = document.getElementById("select-proyecto")?.value || (typeof proyectoActualId !== "undefined" ? proyectoActualId : "proyecto-principal");
+  const modo = document.getElementById("ger-modo-interes")?.value || "solo_contado", esC = modo === "solo_contado";
+  const pay = { modoInteres: modo, soloContado: esC, mesesSinInteres: modo === "mixto" ? Number(document.getElementById("ger-meses-sin")?.value || 12) : 0, tasaTea: (modo === "mixto" || modo === "desde_mes_1") ? Number(document.getElementById("ger-tasa-tea")?.value || 0) : 0, tiempoFinanciamientoMeses: esC ? 1 : Number(document.getElementById("ger-plazo-meses")?.value || 24), tiempoFinanciamiento: esC ? 1 : Number(document.getElementById("ger-plazo-meses")?.value || 24) };
+  try { localStorage.setItem("arcocasas_regimen_" + pid, JSON.stringify(pay)); } catch (_) {}
+  const btn = document.getElementById("btn-guardar-regimen-ger"), fb = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com");
+  if (btn) { btn.textContent = "⏳..."; btn.style.background = "#2563EB"; }
+  await Promise.all(Object.entries(pay).map(([k, v]) => fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config/" + k + ".json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) })));
+  if (btn) { btn.textContent = "✅ Guardado"; btn.style.background = "#16A34A"; setTimeout(() => { btn.textContent = "💾 Guardar"; btn.style.background = "#0F172A"; }, 2200); }
+};
+document.addEventListener("DOMContentLoaded", () => { const sp = document.getElementById("select-proyecto"); if (sp) sp.addEventListener("change", () => window.cargarRegimenProyectoGer(sp.value)); setTimeout(() => window.cargarRegimenProyectoGer(), 450); });
