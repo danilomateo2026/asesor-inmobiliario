@@ -1,4 +1,67 @@
 
+window.actualizarVistaLogoEmpresa = function(logoB64) {
+  const img = document.getElementById("preview-logo-empresa");
+  const est = document.getElementById("estado-logo-empresa");
+  const btnQ = document.getElementById("btn-quitar-logo-empresa");
+  const logoAsesorDef = localStorage.getItem("arcocasas_marca_logo_b64") || "logo-gerente.png";
+  if (logoB64 && String(logoB64).startsWith("data:image")) {
+    if (img) img.src = logoB64;
+    if (est) { est.textContent = "✅ Logo personalizado de empresa activo en el catálogo"; est.style.color = "#15803D"; est.style.fontWeight = "700"; }
+    if (btnQ) btnQ.style.display = "inline-flex";
+  } else {
+    if (img) img.src = logoAsesorDef;
+    if (est) { est.textContent = "Usando logo del Asesor Principal por defecto"; est.style.color = "#475569"; est.style.fontWeight = "500"; }
+    if (btnQ) btnQ.style.display = "none";
+  }
+};
+window.subirLogoEmpresaProyecto = function(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const im = new Image();
+    im.onload = function() {
+      const c = document.createElement("canvas");
+      const max = 240;
+      let w = im.width, h = im.height;
+      if (w > max || h > max) {
+        if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; }
+      }
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(im, 0, 0, w, h);
+      const b64 = c.toDataURL("image/png", 0.9);
+      const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal";
+      if (typeof listaProyectos === "object" && listaProyectos[pid]) listaProyectos[pid].logoEmpresa = b64;
+      try {
+        localStorage.setItem("arcocasas_logo_emp_" + pid, b64);
+        localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
+      } catch(_) {}
+      window.actualizarVistaLogoEmpresa(b64);
+      const fb = "https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com";
+      fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ logoEmpresa: b64 })
+      }).catch(() => {});
+    };
+    im.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+window.quitarLogoEmpresaProyecto = function() {
+  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal";
+  if (typeof listaProyectos === "object" && listaProyectos[pid]) listaProyectos[pid].logoEmpresa = "";
+  try {
+    localStorage.removeItem("arcocasas_logo_emp_" + pid);
+    localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
+  } catch(_) {}
+  window.actualizarVistaLogoEmpresa("");
+  const fb = "https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com";
+  fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ logoEmpresa: "" })
+  }).catch(() => {});
+};
+
+
 (function(){
   try {
     const u = localStorage.getItem("arcocasas_firebase_url") || "";
@@ -1553,6 +1616,7 @@ if (el) {
 function cargarFormulario(id) {
 const p = listaProyectos[id] || BASE_DEFAULT;
 document.getElementById("cfg-empresa").value = p.nombreEmpresa || "";
+try { const _le = p.logoEmpresa || localStorage.getItem("arcocasas_logo_emp_" + id) || ""; if (typeof window.actualizarVistaLogoEmpresa === "function") window.actualizarVistaLogoEmpresa(_le); } catch(_) {}
 try {
   const bLocal = JSON.parse(localStorage.getItem("arcocasas_borrador_cfg_" + id) || "null");
   if (bLocal && typeof bLocal === "object") {
@@ -1919,6 +1983,7 @@ const mapaLotes = {};
 guardadoNube = await NubeInmobiliaria.subirDatos("lotes", mapaLotes, proy.urlFirebase);
     await NubeInmobiliaria.subirDatos("config", {
       nombreEmpresa: proy.nombreEmpresa,
+      logoEmpresa: (proy.logoEmpresa || localStorage.getItem("arcocasas_logo_emp_" + idActivo) || ""),
       nombreProyecto: proy.nombreProyecto,
       tipoInmueble: proy.tipoInmueble || "Lote",
       modoInteres: proy.modoInteres || "sin_intereses",
@@ -2478,7 +2543,7 @@ async function sincronizarGaleriaNubeDirecto() {
       localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
     } catch (_) {}
     if (typeof setEstado === "function") setEstado("⏳ Sincronizando galería (" + arr.length + " fotos) en nube...", "#38bdf8");
-    const fb = "https://firebaseio.com";
+    const fb = "https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com";
     const r = await fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -5633,6 +5698,7 @@ document.addEventListener("input", function(e) {
         }
         sel.value = targetId;
       }
+      if (typeof window.actualizarVistaLogoEmpresa === "function") window.actualizarVistaLogoEmpresa(cfgNube.logoEmpresa || "");
       if (typeof idActivo !== "undefined") idActivo = targetId;
       window.RUTA_PROYECTO = "proyectos/" + targetId + "/";
       const setV = (idEl, val) => { const el = document.getElementById(idEl); if (el && val !== undefined && val !== null && val !== "") el.value = val; };
