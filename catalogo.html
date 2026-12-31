@@ -351,6 +351,7 @@
         try {
           const rc = await fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 3000).then(r => r.ok ? r.json() : null).catch(() => null);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
+          if (!baseC.logoEmpresa) { const _leCat = localStorage.getItem("arcocasas_logo_emp_" + item.id); if (_leCat && _leCat.startsWith("data:")) baseC.logoEmpresa = _leCat; }
           if (fbCat.includes("firebaseio.com")) {
             const fLigera = await fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano/fondoPc.json?t=${Date.now()}`, 1800).then(r => r.ok ? r.json() : null).catch(() => null);
             if (typeof fLigera === "string" && fLigera) baseC.imagenTerreno = fLigera;

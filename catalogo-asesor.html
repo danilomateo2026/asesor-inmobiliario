@@ -546,6 +546,7 @@
             fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano/fondoPc.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
           if (rc && typeof rc === "object") Object.assign(baseC, rc);
+          if (!baseC.logoEmpresa) { const _leCat = localStorage.getItem("arcocasas_logo_emp_" + item.id); if (_leCat && _leCat.startsWith("data:")) baseC.logoEmpresa = _leCat; }
           if (typeof rp === "string" && rp) baseC.imagenTerreno = rp;
           if (!baseC.imagenTerreno && Array.isArray(baseC.galeriaFotos) && baseC.galeriaFotos[0]) baseC.imagenTerreno = baseC.galeriaFotos[0];
         } catch (_) {}

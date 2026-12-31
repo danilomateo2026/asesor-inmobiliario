@@ -16,48 +16,56 @@ window.actualizarVistaLogoEmpresa = function(logoB64) {
 };
 window.subirLogoEmpresaProyecto = function(file) {
   if (!file) return;
+  const est = document.getElementById("estado-logo-empresa");
+  if (est) { est.textContent = "⏳ Comprimiendo y sincronizando logo en la nube..."; est.style.color = "#2563EB"; est.style.fontWeight = "700"; }
   const reader = new FileReader();
   reader.onload = function(ev) {
     const im = new Image();
-    im.onload = function() {
+    im.onload = async function() {
       const c = document.createElement("canvas");
-      const max = 240;
+      const max = 220;
       let w = im.width, h = im.height;
       if (w > max || h > max) {
         if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; }
       }
       c.width = w; c.height = h;
       c.getContext("2d").drawImage(im, 0, 0, w, h);
-      const b64 = c.toDataURL("image/png", 0.9);
-      const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal";
+      const b64 = c.toDataURL("image/webp", 0.88);
+      const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (localStorage.getItem("arcocasas_proyecto_activo_cfg") || "proyecto-principal");
       if (typeof listaProyectos === "object" && listaProyectos[pid]) listaProyectos[pid].logoEmpresa = b64;
       try {
         localStorage.setItem("arcocasas_logo_emp_" + pid, b64);
         localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
       } catch(_) {}
       window.actualizarVistaLogoEmpresa(b64);
-      const fb = "https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com";
-      fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ logoEmpresa: b64 })
-      }).catch(() => {});
+      const fb = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com");
+      try {
+        const rPut = await fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config/logoEmpresa.json", {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(b64)
+        });
+        if (rPut.ok && est) { est.textContent = "✅ Logo personalizado guardado y sincronizado en la nube"; est.style.color = "#15803D"; }
+        else if (est) { est.textContent = "⚠️ Guardado local (revisa conexión Firebase)"; est.style.color = "#B45309"; }
+      } catch (_) {
+        if (est) { est.textContent = "⚠️ Guardado local (sin respuesta de nube)"; est.style.color = "#B45309"; }
+      }
     };
     im.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 };
-window.quitarLogoEmpresaProyecto = function() {
-  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : "proyecto-principal";
+window.quitarLogoEmpresaProyecto = async function() {
+  const pid = (typeof idActivo !== "undefined" && idActivo) ? idActivo : (localStorage.getItem("arcocasas_proyecto_activo_cfg") || "proyecto-principal");
   if (typeof listaProyectos === "object" && listaProyectos[pid]) listaProyectos[pid].logoEmpresa = "";
   try {
     localStorage.removeItem("arcocasas_logo_emp_" + pid);
     localStorage.setItem("arcocasas_proyectos_local", JSON.stringify(listaProyectos));
   } catch(_) {}
   window.actualizarVistaLogoEmpresa("");
-  const fb = "https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com";
-  fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
-    method: "PATCH", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ logoEmpresa: "" })
+  const fb = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || ("https://proyectos-inmobiliarios-danilo-default-rtdb" + ".firebaseio.com");
+  await fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config/logoEmpresa.json", {
+    method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify("")
   }).catch(() => {});
 };
 
