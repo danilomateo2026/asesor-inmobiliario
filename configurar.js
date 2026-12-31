@@ -5453,7 +5453,7 @@ async function limpiarPlanoYFondosTotal() {
   }
   ["arcocasas_svg_local_","arcocasas_bg_local_","arcocasas_fondo_pc_","arcocasas_fondo_movil_","arcocasas_borrador_plano_","arcocasas_borrador_cfg_"].forEach(k => { try { localStorage.removeItem(k + pid); } catch(_) {} });
   try {
-    const _fbClean = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || (window.obtenerUrlFirebaseSegura ? window.obtenerUrlFirebaseSegura() : "");
+    const _fbClean = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     await fetch(_fbClean + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -5810,7 +5810,7 @@ document.addEventListener("input", function(e) {
         }
       }
     } catch (_) {}
-    const dom_roto_auto = (window.obtenerUrlFirebaseSegura ? window.obtenerUrlFirebaseSegura() : "");
+    const dom_roto_auto = "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com";
     if (typeof input === "string" && input.startsWith(dom_roto_auto)) input = input.replace(dom_roto_auto, "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
     return origFetch.call(this, input, init);
   };
@@ -5930,3 +5930,34 @@ setInterval(() => {
     if (inp && sp && sp.textContent !== inp.value + suf) sp.textContent = inp.value + suf;
   });
 }, 180);
+
+window.hidratarCamposDesdeNubeSeguro = async function(pidForzado) {
+  const sel = document.getElementById("sel-proyecto-cfg");
+  const pid = pidForzado || (sel && sel.value) || (typeof idActivo !== "undefined" ? idActivo : "proyecto-principal");
+  if (!pid) return;
+  const fb = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || "";
+  if (!fb || !fb.includes("firebaseio.com")) return;
+  try {
+    const r = await fetch(fb + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json?t=" + Date.now());
+    if (!r.ok) return;
+    const c = await r.json();
+    if (!c || typeof c !== "object") return;
+    if (typeof listaProyectos === "object") listaProyectos[pid] = Object.assign(listaProyectos[pid] || {}, c);
+    const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null && String(v).trim() !== "") el.value = v; };
+    put("cfg-empresa", c.nombreEmpresa); put("cfg-proyecto", c.nombreProyecto); put("cfg-tipo-inmueble", c.tipoInmueble);
+    put("cfg-whatsapp", c.numeroWhatsapp); put("cfg-maps", c.enlaceGoogleMaps); put("cfg-coords", c.coordenadasSatelite);
+    put("cfg-pin-asesor", c.pinAsesor || c.claveAsesor); put("cfg-pin-gerente", c.pinGerente || c.claveGerente);
+    put("cfg-titular", c.titularCuentas); put("cfg-ruc", c.rucEmpresa); put("cfg-bcp", c.cuentaBcp);
+    put("cfg-interbank", c.cuentaInterbank); put("cfg-caja", c.cuentaCajaHuancayo); put("cfg-yape", c.numeroYapePlin);
+    put("cfg-doc-sunarp", c.docSunarp); put("cfg-doc-habilitacion", c.docHabilitacion);
+    put("cfg-doc-perimetrico", c.docPerimetrico); put("cfg-doc-contrato", c.docContrato);
+    if (typeof window.actualizarVistaLogoEmpresa === "function") window.actualizarVistaLogoEmpresa(c.logoEmpresa || "");
+    if (Array.isArray(c.galeriaFotos) && typeof renderizarGaleriaFotos === "function") { window._fotosProyecto = c.galeriaFotos; renderizarGaleriaFotos(); }
+  } catch (_) {}
+};
+document.addEventListener("DOMContentLoaded", () => {
+  const s = document.getElementById("sel-proyecto-cfg");
+  if (s) s.addEventListener("change", () => window.hidratarCamposDesdeNubeSeguro(s.value));
+  setTimeout(() => window.hidratarCamposDesdeNubeSeguro(), 500);
+  setTimeout(() => window.hidratarCamposDesdeNubeSeguro(), 1400);
+});
