@@ -369,8 +369,8 @@
         const esVacia = (it.id === "proyecto-ejemplo-1") && (!tieneLotes) && (emp === "" || emp === "Tu Inmobiliaria S.A.C." || emp === "Inmobiliaria Ejemplo S.A.C.") && (nomP === "Proyecto Principal" || nomP === "Proyecto: Residencial Ejemplo I");
         let _pubsLoc = {}; try { _pubsLoc = JSON.parse(localStorage.getItem("arcocasas_publicados") || "{}"); } catch (_) {} const _slugP = String(nomP || it.id).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); const estaPublicado = Boolean(c.publicado === true || _pubsLoc[it.id] === true || _pubsLoc[_slugP] === true || (window._PUBS_NUBE && (window._PUBS_NUBE[it.id] === true || window._PUBS_NUBE[_slugP] === true)));
         if (!esVacia && estaPublicado) {
-          const b64P = localStorage.getItem("arcocasas_logo_b64_" + it.id) || _logoLocalReal || "";
-          if (b64P.startsWith("data:")) c.logoEmpresa = b64P;
+          const b64P = localStorage.getItem("arcocasas_logo_emp_" + it.id) || "";
+          if (!c.logoEmpresa && b64P.startsWith("data:")) c.logoEmpresa = b64P;
           reales.push({ it, cfg: c });
         }
       });
