@@ -5453,7 +5453,7 @@ async function limpiarPlanoYFondosTotal() {
   }
   ["arcocasas_svg_local_","arcocasas_bg_local_","arcocasas_fondo_pc_","arcocasas_fondo_movil_","arcocasas_borrador_plano_","arcocasas_borrador_cfg_"].forEach(k => { try { localStorage.removeItem(k + pid); } catch(_) {} });
   try {
-    const _fbClean = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || "https://firebaseio.com";
+    const _fbClean = (typeof window.obtenerUrlFirebaseSegura === "function" && window.obtenerUrlFirebaseSegura()) || (window.obtenerUrlFirebaseSegura ? window.obtenerUrlFirebaseSegura() : "");
     await fetch(_fbClean + "/inmobiliaria/" + encodeURIComponent(pid) + "/config.json", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -5810,7 +5810,7 @@ document.addEventListener("input", function(e) {
         }
       }
     } catch (_) {}
-    const dom_roto_auto = "https://firebaseio.com";
+    const dom_roto_auto = (window.obtenerUrlFirebaseSegura ? window.obtenerUrlFirebaseSegura() : "");
     if (typeof input === "string" && input.startsWith(dom_roto_auto)) input = input.replace(dom_roto_auto, "https://proyectos-inmobiliarios-danilo-default-rtdb.firebaseio.com");
     return origFetch.call(this, input, init);
   };
