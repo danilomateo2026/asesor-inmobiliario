@@ -541,11 +541,12 @@
       const configs = await Promise.all(listaSub.map(async item => {
         const baseC = item._localCfg ? Object.assign({}, item._localCfg) : {};
         if (fbCat && fbCat.includes("firebaseio.com")) try {
-          const [rc, rp] = await Promise.all([
-            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 2800).then(r => r.ok ? r.json() : null).catch(() => null),
+          const [rc, rLD, rp] = await Promise.all([
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config.json?t=${Date.now()}`, 9000).then(r => r.ok ? r.json() : null).catch(() => null),
+            fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/config/logoEmpresa.json?t=${Date.now()}`, 9000).then(r => r.ok ? r.json() : null).catch(() => null),
             fetchConTimeout(`${fbCat}/inmobiliaria/${item.id}/estudio_plano/fondoPc.json?t=${Date.now()}`, 2200).then(r => r.ok ? r.json() : null).catch(() => null)
           ]);
-          if (rc && typeof rc === "object") Object.assign(baseC, rc);
+          if (rc && typeof rc === "object") Object.assign(baseC, rc); if (typeof rLD === "string" && rLD.startsWith("data:")) baseC.logoEmpresa = rLD;
           if (!baseC.logoEmpresa) { const _leCat = localStorage.getItem("arcocasas_logo_emp_" + item.id); if (_leCat && _leCat.startsWith("data:")) baseC.logoEmpresa = _leCat; }
           if (typeof rp === "string" && rp) baseC.imagenTerreno = rp;
           if (!baseC.imagenTerreno && Array.isArray(baseC.galeriaFotos) && baseC.galeriaFotos[0]) baseC.imagenTerreno = baseC.galeriaFotos[0];
